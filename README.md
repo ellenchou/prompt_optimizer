@@ -1,14 +1,14 @@
-# DeepSeek Harness
+# Prompt Optimizer
 
 English | [中文](README.zh.md)
 
-DeepSeek Harness (`dsh`) is an open-source agent harness developed by [DeepSeek AI](https://deepseek.com).
+Prompt Optimizer is an autonomous prompt-optimization project built on the [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) source baseline.
 
-It uses an architecture where **everything is a plugin**, and is powered by [Cordis](https://github.com/cordiverse/cordis), whose design is described in [_A Programming Paradigm for Spatiotemporal Composability_](https://github.com/cordiverse/paper).
+The project retains the Harness architecture where **everything is a plugin** and uses [Cordis](https://github.com/cordiverse/cordis). The [architecture decision](ADR/0001-harness-native-autonomous-prompt-optimization.md) defines the autonomous-agent responsibilities, deterministic controls, repository independence, and implementation stages.
 
 ## Developer preview
 
-DeepSeek Harness is currently in _developer preview_ and is iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
+Prompt Optimizer and its DeepSeek Harness baseline are currently in _developer preview_ and are iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
 ## Run
 
@@ -27,8 +27,8 @@ The command starts the Web UI, served at `http://127.0.0.1:3080` by default. See
 To run from a repository checkout:
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+git clone https://github.com/ellenchou/prompt_optimizer.git
+cd prompt_optimizer
 pnpm install
 pnpm run build
 pnpm dsh web

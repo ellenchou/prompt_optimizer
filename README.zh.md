@@ -1,14 +1,14 @@
-# DeepSeek Harness
+# Prompt Optimizer
 
 [English](README.md) | 中文
 
-DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的开源 agent harness（智能体框架）。
+Prompt Optimizer 是一个基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 源码基线建设的自主 Prompt 优化项目。
 
-它采用**一切皆插件**的架构，并由 [Cordis](https://github.com/cordiverse/cordis) 驱动，其设计参见论文 [_A Programming Paradigm for Spatiotemporal Composability_](https://github.com/cordiverse/paper)。
+项目保留 Harness 的**一切皆插件**架构并使用 [Cordis](https://github.com/cordiverse/cordis)。[架构决策](ADR/0001-harness-native-autonomous-prompt-optimization.md)定义了自主 Agent 权责、确定性控制、仓库独立性和实施阶段。
 
 ## 开发者预览
 
-DeepSeek Harness 目前处于 _开发者预览_ 阶段，正在快速迭代。**未来将出现破坏兼容性的变更。**
+Prompt Optimizer 及其 DeepSeek Harness 基线目前处于 _开发者预览_ 阶段，正在快速迭代。**未来将出现破坏兼容性的变更。**
 
 ## 运行
 
@@ -27,8 +27,8 @@ npx @deepseek-ai/dsh web
 如需从仓库源码运行：
 
 ```sh
-git clone https://github.com/deepseek-ai/deepseek-harness.git
-cd deepseek-harness
+git clone https://github.com/ellenchou/prompt_optimizer.git
+cd prompt_optimizer
 pnpm install
 pnpm run build
 pnpm dsh web
