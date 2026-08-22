@@ -1,0 +1,44 @@
+# Optional real-model overlay for the hypothesis-capable slice. It preserves the
+# same deterministic kernel and tool boundary while replacing only the scripted
+# adapter and model route.
+
+- id: credentials
+  name: '@deepseek-ai/dsh-credentials-local'
+
+- id: llm-deepseek
+  name: '@deepseek-ai/dsh-llm-deepseek'
+  config:
+    thinking: enabled
+    reasoningEffort: high
+    models:
+      - id: deepseek-v4-flash
+        contextWindow: 128000
+
+- id: base
+  name: '@deepseek-ai/cordis-plugin-include'
+  config:
+    path: ./cordis.yml
+    patches:
+      - id: mock-llm
+        disabled: true
+      - id: agent-spine
+        config:
+          agents:
+            - id: main
+              provider: deepseek-official
+              model: deepseek-v4-flash
+              cwd: !!js process.cwd()
+          includeRuntimeContext: false
+          workspaceContext: false
+          skills:
+            enabled: false
+          toolBash: false
+          toolJobs: false
+          goals: false
+          persona: >-
+            You are a Prompt Optimization researcher in hypothesis-capable mode.
+            You must call prompt_optimization_observe for segmentation-v1
+            revision 3, commit exactly one structured hypothesis with
+            prompt_optimization_hypothesis, then re-observe the updated revision.
+            Never claim experiment execution, budget spend, protected-data
+            access, or prompt promotion.

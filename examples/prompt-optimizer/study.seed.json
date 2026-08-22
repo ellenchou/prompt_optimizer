@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "study": {
+    "id": "segmentation-v1",
+    "revision": 3,
+    "state": "exploring",
+    "objective": "Improve Chinese product-query segmentation precision.",
+    "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "aggregate_metrics": {
+      "baseline_score_bps": 8210,
+      "current_score_bps": 8340,
+      "evaluated_cases": 120
+    }
+  },
+  "failure_clusters": [
+    {
+      "cluster_id": "cluster-model-suffix",
+      "label": "model suffix boundaries",
+      "count": 18,
+      "rate_bps": 1500,
+      "evidence_ref": "artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "hypothesis-1",
+      "status": "active",
+      "statement": "Explicit suffix counterexamples may reduce over-segmentation.",
+      "falsification_condition": "Reject if the cluster score does not improve by 50 bps.",
+      "target_cluster_ids": [
+        "cluster-model-suffix"
+      ],
+      "evidence_refs": [
+        "artifact:sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "rationale": "The aggregate suffix cluster remains the largest observed failure mode."
+    }
+  ],
+  "budgets": [
+    {
+      "name": "episodes",
+      "hard_limit": 8,
+      "used": 2
+    },
+    {
+      "name": "candidates",
+      "hard_limit": 32,
+      "used": 7
+    }
+  ],
+  "artifact_refs": [
+    "artifact:sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  ],
+  "protected_samples": [
+    {
+      "sample_id": "protected-1",
+      "payload": "TOP_SECRET_PROTECTED_SAMPLE"
+    }
+  ]
+}

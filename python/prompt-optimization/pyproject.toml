@@ -1,0 +1,10 @@
+[project]
+name = "prompt-optimizer-kernel"
+version = "0.1.0"
+description = "Deterministic study store and blind observation runtime for Prompt Optimizer"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

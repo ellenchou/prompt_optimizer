@@ -42,6 +42,14 @@ import LocalJobRegistry from '@deepseek-ai/dsh-jobs-local'
 import * as ToolAskUser from '@deepseek-ai/dsh-tool-ask-user'
 import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
 import * as ToolPwsh from '@deepseek-ai/dsh-tool-pwsh'
+import {
+  PromptOptimizationService,
+  type HypothesisAction,
+  type HypothesisRequest,
+  type Observation,
+  type ObserveRequest,
+} from '@deepseek-ai/dsh-prompt-optimization'
+import * as ToolPromptOptimization from '@deepseek-ai/dsh-tool-prompt-optimization'
 import * as ToolBashPersistent from '@deepseek-ai/dsh-tool-bash-persistent'
 import CordisHostRunner from '@deepseek-ai/dsh-cordis-host-runner'
 import * as ToolCordis from '@deepseek-ai/dsh-tool-cordis'
@@ -85,6 +93,17 @@ class CatalogAttachmentStore extends AttachmentStore {
 
   override readImage(_ref: ImageAttachmentRef): Promise<StoredImageAttachment> {
     return Promise.reject(new Error('gen-tool-catalog: attachment reads are unreachable during schema harvest'))
+  }
+}
+
+/** Schema-harvest Service Provider; execution is unreachable during catalog generation. */
+class CatalogPromptOptimizationService extends PromptOptimizationService {
+  override observe(_request: ObserveRequest): Promise<Observation> {
+    return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization observation is unreachable during schema harvest'))
+  }
+
+  override commitHypothesis(_request: HypothesisRequest): Promise<HypothesisAction> {
+    return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization hypothesis is unreachable during schema harvest'))
   }
 }
 
@@ -420,6 +439,19 @@ const TOOL_PACKAGES: ToolPackage[] = [
       })
       await ctx.plugin(ToolSkill)
     },
+  },
+  {
+    pkg: '@deepseek-ai/dsh-tool-prompt-optimization',
+    dir: 'tool-prompt-optimization',
+    source: 'packages/prompt-optimization/tool-prompt-optimization/src/index.ts',
+    requires: ['ctx.tools', 'ctx.promptOptimization', 'ctx.systemPrompt'],
+    writes: ['tool/call', 'tool/result containing a blind aggregate observation'],
+    async mount(ctx) {
+      await ctx.plugin(CatalogPromptOptimizationService)
+      await ctx.plugin(ToolPromptOptimization)
+    },
+    note:
+      'Hypothesis-capable mode exposes blind observation plus one atomic hypothesis write; only hypothesis writes may carry execute authority, while experiment and stop directions remain suggest-only.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-session-query',

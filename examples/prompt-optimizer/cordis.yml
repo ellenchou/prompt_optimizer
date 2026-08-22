@@ -1,0 +1,56 @@
+# Keyless hypothesis-capable slice: a scripted model observes one trusted study,
+# commits one atomic hypothesis, and re-observes the new revision through the
+# real Tool -> Service -> Python/SQLite path without running experiments.
+
+- id: mock-llm
+  name: './tests/fixtures/mock-llm.ts'
+
+- id: subprocess
+  name: '@deepseek-ai/dsh-subprocess-local'
+
+- id: agent-spine
+  name: '@deepseek-ai/dsh-agent-spine-demo'
+  config:
+    agents:
+      - id: main
+        provider: prompt-optimizer-mock
+        model: prompt-optimizer-mock
+        cwd: !!js process.cwd()
+    includeRuntimeContext: false
+    workspaceContext: false
+    skills:
+      enabled: false
+    toolBash: false
+    toolJobs: false
+    goals: false
+    persona: >-
+      You are a Prompt Optimization researcher with authority to commit one
+      hypothesis mutation. Observe the study first, use its executable action
+      and current revision, commit exactly one structured hypothesis with
+      in-study evidence, then re-observe. Never claim experiment execution,
+      candidate generation, budget spend, protected-data access, or promotion.
+
+- id: prompt-optimization
+  name: cordis:group
+  group: true
+  isolate:
+    promptOptimization: true
+  config:
+    - id: local-provider
+      name: '@deepseek-ai/dsh-prompt-optimization-local'
+      config:
+        kernelRoot: !!js process.env.DSH_PROMPT_OPTIMIZER_KERNEL_ROOT ?? './python/prompt-optimization/src'
+        databasePath: './prompt-optimizer.sqlite'
+        seedFile: !!js process.env.DSH_PROMPT_OPTIMIZER_SEED_FILE ?? './examples/prompt-optimizer/study.seed.json'
+
+    - id: observe-tool
+      name: '@deepseek-ai/dsh-tool-prompt-optimization'
+
+- id: persistence
+  name: '@deepseek-ai/dsh-session-persistence-jsonl'
+  config:
+    root: './.sessions'
+    compression: none
+
+- id: checkpoint-policy
+  name: '@deepseek-ai/dsh-session-checkpoint-policy'

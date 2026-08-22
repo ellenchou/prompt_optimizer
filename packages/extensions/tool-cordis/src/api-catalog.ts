@@ -970,6 +970,25 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'promptOptimization',
+    summary: 'Abstract blind-observation service; implementations own persistence and protocol mechanics.',
+    description: 'Abstract blind-observation service; implementations own persistence and protocol mechanics.',
+    methods: [
+      {
+        signature: 'abstract observe(request: ObserveRequest): Promise<Observation>',
+        description: 'Read a revision-fenced observation containing only aggregate, model-safe facts.',
+        parameters: [{ name: 'request', description: 'study identity, optional revision fence, and cancellation.' }],
+        returns: 'the complete blind observation.',
+      },
+      {
+        signature: 'abstract commitHypothesis(request: HypothesisRequest): Promise<HypothesisAction>',
+        description: 'Commit one atomic hypothesis operation under a revision fence and idempotency key.',
+        parameters: [{ name: 'request', description: 'study identity, revision fence, operation, and cancellation.' }],
+        returns: 'the committed hypothesis action.',
+      },
+    ],
+  },
+  {
     key: 'sandbox',
     summary: 'Abstract process-sandbox service.',
     description: 'Abstract process-sandbox service. confine must return enforcing argv or fail closed at wrap or runner-execution time; silent unconfined passthrough is forbidden. Functional probes arbitrate multi-runner chains and may be skipped for a sole candidate, whose own refusal remains the fail-closed end.',
@@ -2404,6 +2423,22 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'options', description: 'the full request. A LOOP-built request carries the process-local {@link markAgentLoopRequest} identity and arrives deep-frozen (mutation throws): its content is a pure function of the session log (the reconstructability Agent Note), so listeners read it, never rewrite it. Hand-built calls do not carry that marker; their messages already obey the immutable creation contract.' }],
   },
   {
+    name: 'prompt-optimization/hypothesis-committed',
+    mode: 'emit',
+    signature: '\'prompt-optimization/hypothesis-committed\'(action: HypothesisAction): void',
+    summary: 'Announce one committed hypothesis action after the provider returns its new revision and complete idempotent commit record.',
+    description: 'Announce one committed hypothesis action after the provider returns its new revision and complete idempotent commit record.',
+    parameters: [{ name: 'action', description: 'validated hypothesis action returned to the caller.' }],
+  },
+  {
+    name: 'prompt-optimization/observed',
+    mode: 'emit',
+    signature: '\'prompt-optimization/observed\'(observation: Observation): void',
+    summary: 'Observe one successfully validated blind study snapshot after the provider has accepted its complete RPC response.',
+    description: 'Observe one successfully validated blind study snapshot after the provider has accepted its complete RPC response.',
+    parameters: [{ name: 'observation', description: 'validated observation returned to the caller.' }],
+  },
+  {
     name: 'session-telemetry/record',
     mode: 'waterfall',
     signature: '\'session-telemetry/record\'(record: SessionTelemetryRecord, next: () => SessionTelemetryRecord): SessionTelemetryRecord',
@@ -2656,6 +2691,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type AgentStatus = \'idle\' | \'running\';',
   },
   {
+    name: 'AggregateMetric',
+    declaration: 'export interface AggregateMetric {\n    name: string;\n    value: number;\n}',
+  },
+  {
+    name: 'AllowedAction',
+    declaration: 'export interface AllowedAction {\n    kind: AllowedActionKind;\n    mode: AllowedActionMode;\n    reason: string;\n}',
+  },
+  {
+    name: 'AllowedActionKind',
+    declaration: 'export type AllowedActionKind = \'propose_hypothesis\' | \'request_experiment\' | \'stop\';',
+  },
+  {
+    name: 'AllowedActionMode',
+    declaration: 'export type AllowedActionMode = \'execute\' | \'suggest_only\';',
+  },
+  {
     name: 'ApprovalOutcome',
     declaration: 'export type ApprovalOutcome = \'allowed-once\' | \'rejected\' | \'cancelled\' | \'unavailable\';',
   },
@@ -2738,6 +2789,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'Branded',
     declaration: 'export type Branded<B extends string> = string & {\n    readonly [BRAND]: B;\n};',
+  },
+  {
+    name: 'BudgetCounter',
+    declaration: 'export interface BudgetCounter {\n    name: string;\n    hardLimit: number;\n    used: number;\n    remaining: number;\n}',
+  },
+  {
+    name: 'BudgetSnapshot',
+    declaration: 'export interface BudgetSnapshot {\n    counters: BudgetCounter[];\n}',
   },
   {
     name: 'CancelOptions',
@@ -3036,6 +3095,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EpochHeader {\n    config: LlmCallConfig;\n    adapterDefaults?: LlmCallConfigAdapterDefaults;\n    system?: string;\n    tools?: ToolSchema[];\n}',
   },
   {
+    name: 'FailureCluster',
+    declaration: 'export interface FailureCluster {\n    clusterId: string;\n    label: string;\n    count: number;\n    rateBps: number;\n    evidenceRef: string;\n}',
+  },
+  {
     name: 'FileDiff',
     declaration: 'export interface FileDiff {\n    path: string;\n    oldText: string | null;\n    newText: string;\n}',
   },
@@ -3134,6 +3197,38 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'GoalView',
     declaration: 'export interface GoalView extends GoalSnapshot {\n    readonly roundsStarted: number;\n    readonly createdAt: number;\n    readonly updatedAt: number;\n    readonly activation: GoalActivation;\n}',
+  },
+  {
+    name: 'Hypothesis',
+    declaration: 'export interface Hypothesis {\n    hypothesisId: HypothesisId;\n    status: HypothesisState;\n    statement: string;\n    falsificationCondition: string;\n    targetClusterIds: string[];\n    evidenceRefs: string[];\n}',
+  },
+  {
+    name: 'HypothesisAction',
+    declaration: 'export interface HypothesisAction {\n    schemaVersion: 1;\n    actionId: HypothesisActionId;\n    studyId: StudyId;\n    hypothesisId: HypothesisId;\n    operation: HypothesisOperation;\n    status: HypothesisState;\n    previousRevision: number;\n    newRevision: number;\n}',
+  },
+  {
+    name: 'HypothesisActionId',
+    declaration: 'export type HypothesisActionId = Branded<\'PromptOptimizationHypothesisActionId\'>;',
+  },
+  {
+    name: 'HypothesisId',
+    declaration: 'export type HypothesisId = Branded<\'PromptOptimizationHypothesisId\'>;',
+  },
+  {
+    name: 'HypothesisOperation',
+    declaration: 'export type HypothesisOperation = \'propose\' | \'revise\' | \'retire\';',
+  },
+  {
+    name: 'HypothesisRequest',
+    declaration: 'export type HypothesisRequest = ProposeHypothesisRequest | ReviseHypothesisRequest | RetireHypothesisRequest;',
+  },
+  {
+    name: 'HypothesisRequestBase',
+    declaration: 'export interface HypothesisRequestBase {\n    studyId: StudyId;\n    expectedRevision: number;\n    idempotencyKey: string;\n    hypothesisId: HypothesisId;\n    evidenceRefs: string[];\n    rationale: string;\n    signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'HypothesisState',
+    declaration: 'export type HypothesisState = \'proposed\' | \'active\' | \'supported\' | \'rejected\' | \'inconclusive\' | \'retired\';',
   },
   {
     name: 'ImageAttachmentLimits',
@@ -3476,6 +3571,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type ObjectJsonSchema = JsonSchemaNode & {\n    type: \'object\';\n};',
   },
   {
+    name: 'Observation',
+    declaration: 'export interface Observation {\n    schemaVersion: 1;\n    studyId: StudyId;\n    revision: number;\n    state: StudyState;\n    objective: string;\n    prompt: {\n        sha256: string;\n    };\n    aggregateMetrics: AggregateMetric[];\n    failureClusters: FailureCluster[];\n    hypotheses: Hypothesis[];\n    budget: BudgetSnapshot;\n    allowedActions: AllowedAction[];\n    artifactRefs: string[];\n    protection: ObservationProtection;\n}',
+  },
+  {
+    name: 'ObservationProtection',
+    declaration: 'export interface ObservationProtection {\n    rawExamplesIncluded: false;\n    perExampleOutputsIncluded: false;\n    protectedMetricsIncluded: false;\n}',
+  },
+  {
+    name: 'ObserveRequest',
+    declaration: 'export interface ObserveRequest {\n    studyId: StudyId;\n    expectedRevision?: number;\n    signal?: AbortSignal;\n}',
+  },
+  {
     name: 'OneShotSubagentDescriptorData',
     declaration: 'export interface OneShotSubagentDescriptorData extends SubagentDescriptorBase {\n    readonly mode: \'one-shot\';\n    readonly label?: string;\n}',
   },
@@ -3550,6 +3657,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'PromptSection',
     declaration: 'export interface PromptSection {\n    readonly name: string;\n    readonly order: number;\n    readonly text: string | ((context: AssembleContext) => string);\n    readonly complete?: boolean;\n}',
+  },
+  {
+    name: 'ProposeHypothesisRequest',
+    declaration: 'export interface ProposeHypothesisRequest extends HypothesisRequestBase {\n    operation: \'propose\';\n    statement: string;\n    falsificationCondition: string;\n    targetClusterIds: string[];\n}',
   },
   {
     name: 'ProviderRequestId',
@@ -3634,6 +3745,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ResumeAgentOptions',
     declaration: 'export interface ResumeAgentOptions {\n    readonly resumeSessionId: SessionId;\n    readonly agentOptions?: AgentOptions;\n    readonly signal?: AbortSignal;\n    readonly setup?: AgentSetup;\n}',
+  },
+  {
+    name: 'RetireHypothesisRequest',
+    declaration: 'export interface RetireHypothesisRequest extends HypothesisRequestBase {\n    operation: \'retire\';\n}',
+  },
+  {
+    name: 'ReviseHypothesisRequest',
+    declaration: 'export interface ReviseHypothesisRequest extends HypothesisRequestBase {\n    operation: \'revise\';\n    statement: string;\n    falsificationCondition: string;\n    targetClusterIds: string[];\n}',
   },
   {
     name: 'RpcError',
@@ -4102,6 +4221,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'StreamChunk',
     declaration: 'export type StreamChunk = {\n    type: \'block-start\';\n    index: number;\n    blockType: ContentBlockType;\n} | {\n    type: \'text-delta\';\n    index: number;\n    text: string;\n} | {\n    type: \'reasoning-delta\';\n    index: number;\n    text: string;\n} | {\n    type: \'tool-call-delta\';\n    index: number;\n    id: CallId;\n    name?: string;\n    argumentsDelta: string;\n} | {\n    type: \'block-end\';\n    index: number;\n    block: ContentBlock;\n} | {\n    type: \'usage\';\n    usage: TokenUsage;\n} | {\n    type: \'finish\';\n    reason: FinishReason;\n    replayState?: ReplayEnvelope;\n};',
+  },
+  {
+    name: 'StudyId',
+    declaration: 'export type StudyId = Branded<\'PromptOptimizationStudyId\'>;',
+  },
+  {
+    name: 'StudyState',
+    declaration: 'export type StudyState = \'ready\' | \'exploring\' | \'gate_ready\' | \'completed\' | \'exhausted\' | \'blocked\' | \'failed\';',
   },
   {
     name: 'SubagentCapabilities',

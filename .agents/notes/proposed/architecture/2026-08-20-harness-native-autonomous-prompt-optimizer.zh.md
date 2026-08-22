@@ -14,7 +14,11 @@ Prompt 优化需要一个 agent，使其能够跨多个 Round 自主选择研究
 
 在本仓库内基于已经纳入的 DeepSeek Harness 源码基线建设 Prompt Optimizer。专用 Harness agent 负责研究决策，确定性优化内核负责持久化 Study 状态、动作校验、数据隔离、硬预算、评估和晋级证书。
 
-通过 Cordis Service Definition、Service Provider、Consumer、策略、preset 和 opt-in 组合包增加该能力，不修改核心 agent loop。详细架构、分阶段实施和验收检查见 [ADR-0001](../../../../ADR/0001-harness-native-autonomous-prompt-optimization.md)。
+每个模型可见命令最多执行一个战略动作。新的 Candidate、评估、Evidence、预算或 revision 事实产生后，控制权返回 Harness agent，由 Agent 观察新状态并选择下一步。Kernel 发布允许动作并拒绝非法选择，但不会在多个合法研究方向之间替 Agent 决策，强制安全转换和终态转换除外。
+
+Experiment Worker 可以在一个 Job 内保留确定性的提交、轮询、对齐、指标计算和原子写入步骤，但不能把 hypothesis、Candidate 生成、Screen、selection evaluation、continuation 或 promotion evaluation 串成完整优化 Workflow。现有 Graph Node 可以转化为 Operator；原 Runner、Routing 和战略边不能成为 Harness 控制面。
+
+通过 Cordis Service Definition、Service Provider、Consumer、策略、preset 和 opt-in 组合包增加该能力，不修改核心 agent loop。详细架构、分阶段实施和验收检查见 [ADR-0001](../../../../ADR/0001-harness-native-autonomous-prompt-optimization.md#strategic-routing-ownership)。
 
 ## 仓库所有权
 
@@ -23,6 +27,8 @@ Prompt 优化需要一个 agent，使其能够跨多个 Round 自主选择研究
 ## 考虑过的替代方案
 
 **扩展固定 Python 工作流。** 该方案保留现有拓扑，但不能让 agent 持久地掌握跨实验研究决策。
+
+**让 Agent 启动完整 Graph。** 该方案只把启动权交给模型，启动后的战略边仍由 Graph 决定，因此本质上仍是 Workflow，而不是自主研究循环。
 
 **从 Harness 调用原仓库。** 该方案减少初始实现工作，但会产生未声明的路径、环境和产物依赖，项目无法独立构建。
 
@@ -39,7 +45,9 @@ Prompt 优化需要一个 agent，使其能够跨多个 Round 自主选择研究
 5. 原 Prompt 优化仓库不存在时，本仓库仍能构建、测试和运行。
 6. 不存在指向原 Prompt 优化仓库的软链接、导入路径、配置或产物路径。
 7. 能力通过插件组合实现，不修改核心 agent loop。
+8. 每个产生新研究证据的动作都在下一战略动作开始前将控制权返回 Agent。
+9. 任何 Tool 或 Experiment Spec 都不能表达完整优化 Round、Graph 节点序列、自动 continuation 或自动 promotion request。
 
 ## 风险
 
-本仓库需要承担确定性优化内核的维护成本，不能在运行时复用原仓库。维护 DeepSeek Harness 源码基线还需要有计划地同步上游并审查冲突。策略或观测脱敏缺陷可能向模型暴露 protected 证据，因此无人值守运行前必须依次通过 observe-only、shadow、bounded-control 和 autonomous 阶段。
+本仓库需要承担确定性优化内核的维护成本，不能在运行时复用原仓库。与完整 Graph Run 相比，原子战略动作会增加 Agent Turn、Session Event 和恢复点。维护 DeepSeek Harness 源码基线还需要有计划地同步上游并审查冲突。策略或观测脱敏缺陷可能向模型暴露 protected 证据，因此无人值守运行前必须依次通过 observe-only、shadow、bounded-control 和 autonomous 阶段。

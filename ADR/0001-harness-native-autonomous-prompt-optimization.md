@@ -1,6 +1,6 @@
 # ADR-0001：基于 DeepSeek Harness 的原生自主 Prompt 优化项目
 
-- 状态：Proposed
+- 状态：Accepted；盲化观测与 Hypothesis Ledger 开发切片已实现
 - 日期：2026-08-20
 - 决策范围：DeepSeek Harness 内的 Prompt 自优化能力、自治协议、数据隔离、预算治理和晋级机制
 - 目标仓库：`/Users/zhoufenghan.1/Documents/10 工作/prompt_optimizer`
@@ -21,7 +21,7 @@ DeepSeek Harness 提供 Goal、Goal Round Driver、Job、Tool、Policy、Approva
 
 原始 Prompt 自优化仓库只用于阅读和设计参考。新项目不得通过软链接、运行时 Python 路径、动态导入、相对目录穿越、共享虚拟环境、共享配置目录或共享 artifact 目录依赖原始仓库。需要复用的算法、数据结构或测试思想必须以新项目自身的代码、文档和测试重新实现，并保留适合 DeepSeek Harness 架构的明确所有权。
 
-新能力通过 Cordis 插件和已有扩展点组合，不修改核心 agent loop。能力按照 Service Definition、Service Provider 和 Consumer 三个角色建设，并由专用 Policy 和 Agent Preset 限制权限。
+新能力通过 Cordis 插件和已有扩展点组合，不修改核心 agent loop。能力按照 Service Definition、Service Provider 和 Consumer 三个角色建设；专用 Policy 和 Agent Preset 必须等待 Controller Lease 与 Harness Session/Goal 绑定完成后才能授予产品写权限。
 
 ## 权责划分
 
@@ -91,9 +91,31 @@ Kernel 保存 Study、Action、Hypothesis、Budget、Controller Lease、Job 和 
 
 Agent 可以申请 Goal 完成，但 Policy 只有在 Kernel 返回与当前 Study revision 匹配的 completion certificate 时才允许 `update_goal` 进入完成状态。
 
+<a id="strategic-routing-ownership"></a>
+
+## 战略路由所有权与原子动作
+
+Harness Agent 是研究策略的唯一主动路由器。每次模型工具调用最多提交一个会改变研究状态的原子动作；动作产生新的 Candidate、指标、Evidence、预算事实或状态 revision 后，控制权必须返回 Agent，由 Agent 重新 `observe` 并选择下一步。系统不得在一次工具调用内部自动跨越 hypothesis、candidate generation、screen、selection evaluation、continuation 和 gate request 等多个研究决策点。
+
+Kernel 返回当前 revision 下的 `allowed_actions`，并验证 Agent 选择的动作、预算、证据引用、数据权限和状态前置条件。Kernel 不在多个合法研究方向之间替 Agent 选择，只有非法输入、硬预算耗尽、Job 完成事实、Gate 裁决和原子提交结果等确定性情况可以强制状态转换。
+
+`ExperimentRequest` 只能被解析为一个 `AtomicExperimentSpec`。该 Spec 描述一次有界实验的输入 identity、假设引用、候选或证据范围、资源预留、执行参数和期望产物，不得携带后继节点、整轮执行路线、自动 continuation、自动 finalist 选择或自动 Gate 请求。Job 完成只提交该原子实验的事实和 artifact，然后唤醒下一轮 Agent 决策。
+
+原 Prompt 自优化 Graph 以“复用算子、不复用战略连线”的方式迁移。指标计算、数据对齐、批任务提交与恢复、Candidate 物化、Screen、selection evaluation、Artifact 写入和其他确定性节点可以成为内部 Operator；`runner.py`、`routing.py`、端到端 `workflow.py` 和内嵌 LLM 决策节点不得成为新系统的顶层控制器。一个 Operator 内部可以保留提交、轮询、对齐、计算和原子落盘等机械步骤，但不能自动选择下一个研究动作。
+
+| Agent 动作 | 确定性系统职责 | 控制权归还点 |
+|---|---|---|
+| 提出、修订或淘汰 hypothesis | 校验 schema、证伪条件、revision 和引用 | Hypothesis Ledger 提交后 |
+| 生成或物化 Candidate | 校验作用域、lineage、配额和 Artifact identity | Candidate 提交后 |
+| 请求 Screen 或 selection evaluation | 预留硬预算、隔离数据、执行评估并计算指标 | 评估事实提交后 |
+| continue、reframe 或 switch domain | 校验父代、Cluster、预算和合法状态转换 | Directive 提交后 |
+| request gate | 校验 gate-ready identity 并执行隔离评估 | Gate 结果与终态提交后 |
+
+模型工具不得暴露 `run_optimization`、Graph 节点名、任意脚本或可以表达整轮固定路线的通用执行参数。自主性的验收依据不是 Agent 是否启动了旧 Workflow，而是每个新证据点之后，下一条战略边是否由 Agent 在当时的 Observation 上选择。
+
 ## 模型工具
 
-第一阶段只向 Prompt Optimizer Agent 暴露以下工具：
+完整架构的目标工具集合如下。当前开发切片只实现前两个工具，并且只在 `examples/prompt-optimizer/` 开发组合中授予假设写权限：
 
 | 工具 | 作用 | 主要限制 |
 |---|---|---|
@@ -158,23 +180,31 @@ Prompt Optimization Policy 拒绝没有有效 completion certificate 的 Goal �
 | `packages/prompt-optimization/tool-prompt-optimization/` | 模型工具 Consumer 和展示逻辑 |
 | `packages/prompt-optimization/prompt-optimization-policy/` | 权限、审批、Goal 完成和控制权策略 |
 | `packages/bundle/prompt-optimizer/` | opt-in 组合包 |
-| `apps/cli/config/agent-presets/prompt-optimizer/` | 最小权限 Agent Preset |
+| `apps/cli/config/agent-presets/prompt-optimizer/` | Controller Lease 与 Harness Session/Goal 绑定完成后再引入的最小权限 Agent Preset |
 | `examples/prompt-optimizer/` | 可运行示例和 keyless snapshot 场景 |
-| `python/deepseek_harness/prompt_optimization/` | 独立确定性优化内核和实验协议 |
+| `python/prompt-optimization/` | 独立确定性优化内核和实验协议 |
 
 实际包名遵守 `@deepseek-ai/dsh-<name>` 命名规则，每个新 package 包含 invariant companion、严格 TypeScript 配置、README 和必要测试。
 
 ## Agent 权限
 
-专用 Preset 包含 Goal、Job、Prompt Optimization tools、Ask User 和 compaction。第一阶段不包含 bash、通用文件系统、Web、subagent 或运行时自修改工具，防止 Agent 绕过确定性接口。
+目标专用 Preset 包含 Goal、Job、Prompt Optimization tools、Ask User 和 compaction，并排除 bash、通用文件系统、Web、subagent 与运行时自修改工具。当前 Hypothesis Ledger 尚无 Controller Lease 或 Harness Session/Goal 绑定，因此仓库不发布可写产品 Preset；写工具只存在于开发示例中。
 
 Provider 使用 `ctx.subprocess` 管理本地进程、取消和进程树。配置仅允许项目内部入口和明确的环境变量引用，不允许模型提交 executable、cwd、module path 或任意环境变量。
 
 ## 实施阶段
 
-### 阶段一：独立基础和 Observe-only
+### 2026-08-20 实施记录
 
-建立项目内部 Python package、Artifact Store、SQLite schema、RPC 协议、Service Definition、Local Provider 和只读观测工具。加入独立性 gate，并验证所有测试在参考仓库不可见时运行。
+当前开发切片落地了盲化观测与 Hypothesis Ledger。仓库自有的 Python/SQLite Study Store 使用 schema version 2，拒绝旧数据库且不提供 pre-release migration；它在一个 `BEGIN IMMEDIATE` 事务中执行幂等重放检查、revision fence、状态与动作权限校验、结构与引用校验、账本修改、canonical 请求／结果审计写入和 revision 递增。`retire` 产生显式 `retired` 状态，每个结果携带稳定 action identity 与前后 revision。
+
+版本化 RPC 同时承载 `observe` 与 `hypothesis`。`ctx.promptOptimization` Service Definition 暴露 `observe` 与 `commitHypothesis`，本地 Provider 严格解析 wire 响应，两个模型 Tool（`prompt_optimization_observe`、`prompt_optimization_hypothesis`）组成开发用无密钥 Loader/agent loop 示例。Kernel 根据当前 Study 事实派生动作权限：假设修改为 `execute`，实验与停止仍为 `suggest_only`。自然语言拒绝条件只做有界、非平凡的结构校验，不声明语义可证伪性判断。
+
+该切片只赋予开发示例“读取盲化事实并提交一个结构化假设动作”的权限；每次成功后必须重新 Observe。Controller Lease、Harness Session/Goal 绑定、实验、Candidate、预算写入、晋级和完成证书仍未实现，因此仓库不发布可写产品 Preset。Keyless e2e 与正式 snapshot 都通过真实 Tool -> Service -> subprocess -> SQLite 路径运行，并从进程外查询 SQLite 事实；独立性 gate 继续拒绝参考仓库路径和 capability 源码软链接。
+
+### 阶段一：独立基础、盲化观测和 Hypothesis Ledger
+
+建立项目内部 Python package、SQLite Study Store、版本化 RPC、Service Definition、Local Provider、盲化观测工具、原子假设写工具和独立性 gate。当前完成范围到此为止；Artifact Store、实验协议和后续治理能力属于后续阶段。
 
 ### 阶段二：Shadow
 
@@ -190,11 +220,11 @@ Agent 自主组织多轮实验并申请晋级，确定性系统独立裁决，Po
 
 ## 验证策略
 
-Python 测试覆盖 schema migration、CAS、幂等、Controller Lease、预算竞争、假设转换、观测脱敏、protected 泄漏、实验恢复、candidate identity、重复晋级评估和 completion certificate。
+当前 Python 测试覆盖 schema version 1 拒绝、version 2 表结构、bootstrap、revision fence、幂等重放与冲突、假设状态转换、动态动作权限、结构与引用校验、canonical 审计记录、路径拒绝和 protected canary 泄漏检查。
 
-TypeScript 测试覆盖 Service/Provider composition、RPC framing、配置验证、输出限制、取消、HMR dispose、工具 schema、Session resume、fork 只读、Policy 拒绝和 Job ownership。
+当前 TypeScript 测试覆盖 Service/Provider 组合、严格 RPC 解析、稳定错误映射、观测与动作 invariant、工具参数约束、插件 dispose，以及真实 Python 子进程的提交、重放、淘汰和拒绝路径。
 
-真实 Loader 组合测试证明包在无模型密钥环境下正确装配。Keyless snapshot 使用可重放模型输出覆盖完整的 observe、hypothesis、experiment、gate 和 complete 交互。真实模型 E2E 在没有密钥时自跳过。
+真实 Loader keyless e2e 与 `test:snapshot` 场景覆盖 observe → hypothesis → observe，并从 Session JSONL 和 SQLite 两个来源核对动作与 revision。真实模型 e2e 在没有密钥时自跳过，并以 SQLite 状态而不是模型声明判定写入成功。Controller Lease、预算竞争、实验恢复、Candidate identity、晋级和 completion certificate 的验证随对应能力一起实现。
 
 独立性测试扫描 Git symlink、禁止路径字符串、package dependency、Cordis 配置、Python import path 和产物目录，并在临时环境中仅复制 `prompt_optimizer` 仓库运行关键集成测试。
 
@@ -251,5 +281,5 @@ TypeScript 测试覆盖 Service/Provider composition、RPC framing、配置验�
 12. 建立权限、审批、Lease 和 Goal 完成 Policy。
 13. 建立专用 Prompt Optimizer Preset 和 opt-in Bundle。
 14. 建立独立可运行 example、keyless fixture 和 snapshot。
-15. 完成 Observe-only、Shadow、Bounded control 和 Autonomous 四阶段验证。
+15. 完成基础观测与账本、Shadow、Bounded control 和 Autonomous 四阶段验证。
 16. 通过独立性、数据隔离、预算、恢复、晋级和 Goal 完成验收。

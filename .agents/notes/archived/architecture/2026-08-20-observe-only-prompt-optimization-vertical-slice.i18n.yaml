@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   archived Agent Notes are frozen; do not re-record after sealing
+2026-08-20-observe-only-prompt-optimization-vertical-slice.md: 0f48cb36f0199fbe1414559282526708f236e397
+2026-08-20-observe-only-prompt-optimization-vertical-slice.zh.md: b63ee249c7430d6c0e87227e74ccb926c8a34b82

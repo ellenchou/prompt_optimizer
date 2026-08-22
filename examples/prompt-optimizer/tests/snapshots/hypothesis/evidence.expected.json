@@ -1,0 +1,250 @@
+{
+  "event_types": [
+    "agent/inbox/spliced",
+    "turn/start",
+    "agent/inbox/spliced",
+    "step/start",
+    "user/message",
+    "session/title",
+    "request/header",
+    "request/context",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "step/end",
+    "turn/end"
+  ],
+  "tool_calls": [
+    {
+      "name": "prompt_optimization_observe",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":3}"
+    },
+    {
+      "name": "prompt_optimization_hypothesis",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":3,\"idempotency_key\":\"agent-propose-1\",\"operation\":\"propose\",\"hypothesis_id\":\"hypothesis-2\",\"statement\":\"Adding explicit compound-noun counterexamples should reduce over-segmentation.\",\"falsification_condition\":\"Reject when the model-suffix cluster score does not improve by 50 bps.\",\"target_cluster_ids\":[\"cluster-model-suffix\"],\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Cluster evidence shows suffix boundaries dominate remaining failures.\"}"
+    },
+    {
+      "name": "prompt_optimization_observe",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4}"
+    }
+  ],
+  "tool_results": [
+    {
+      "revision": 3,
+      "hypothesis_ids": [
+        "hypothesis-1"
+      ],
+      "allowed_actions": [
+        {
+          "kind": "propose_hypothesis",
+          "mode": "execute",
+          "reason": "The study accepts one revision-fenced hypothesis mutation."
+        },
+        {
+          "kind": "request_experiment",
+          "mode": "suggest_only",
+          "reason": "A mutable hypothesis exists, but no experiment executor is installed."
+        },
+        {
+          "kind": "stop",
+          "mode": "suggest_only",
+          "reason": "The agent may recommend stopping, but this slice cannot terminate the study."
+        }
+      ]
+    },
+    {
+      "action_id": "hypothesis-action-4a1057fe617dabe26fa4fb623090948a527aadc7db6196a7ae959beb08a03a72",
+      "hypothesis_id": "hypothesis-2",
+      "operation": "propose",
+      "status": "proposed",
+      "previous_revision": 3,
+      "new_revision": 4
+    },
+    {
+      "revision": 4,
+      "hypotheses": [
+        {
+          "hypothesis_id": "hypothesis-1",
+          "status": "active"
+        },
+        {
+          "hypothesis_id": "hypothesis-2",
+          "status": "proposed"
+        }
+      ],
+      "allowed_actions": [
+        {
+          "kind": "propose_hypothesis",
+          "mode": "execute",
+          "reason": "The study accepts one revision-fenced hypothesis mutation."
+        },
+        {
+          "kind": "request_experiment",
+          "mode": "suggest_only",
+          "reason": "A mutable hypothesis exists, but no experiment executor is installed."
+        },
+        {
+          "kind": "stop",
+          "mode": "suggest_only",
+          "reason": "The agent may recommend stopping, but this slice cannot terminate the study."
+        }
+      ]
+    }
+  ],
+  "protection_flags_false": true,
+  "final_output": "Committed hypothesis-2 and re-observed segmentation-v1 at revision 4. The kernel enforced the revision fence; still no experiment execution, candidate generation, budget spend, protected-data access, or promotion occurred.",
+  "persistence": {
+    "event_types": [
+      "session",
+      "agent/inbox/spliced",
+      "turn/start",
+      "agent/inbox/spliced",
+      "step/start",
+      "user/message",
+      "session/title",
+      "request/header",
+      "request/context",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "step/end",
+      "turn/end"
+    ],
+    "tool_call_count": 3,
+    "tool_result_count": 3
+  },
+  "database": {
+    "schema_version": 2,
+    "study_revision": 4,
+    "hypotheses": [
+      {
+        "hypothesis_id": "hypothesis-1",
+        "status": "active",
+        "statement": "Explicit suffix counterexamples may reduce over-segmentation.",
+        "falsification_condition": "Reject if the cluster score does not improve by 50 bps.",
+        "target_cluster_ids": [
+          "cluster-model-suffix"
+        ],
+        "evidence_refs": [
+          "artifact:sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ],
+        "rationale": "The aggregate suffix cluster remains the largest observed failure mode."
+      },
+      {
+        "hypothesis_id": "hypothesis-2",
+        "status": "proposed",
+        "statement": "Adding explicit compound-noun counterexamples should reduce over-segmentation.",
+        "falsification_condition": "Reject when the model-suffix cluster score does not improve by 50 bps.",
+        "target_cluster_ids": [
+          "cluster-model-suffix"
+        ],
+        "evidence_refs": [
+          "artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ],
+        "rationale": "Cluster evidence shows suffix boundaries dominate remaining failures."
+      }
+    ],
+    "actions": [
+      {
+        "action_id": "hypothesis-action-4a1057fe617dabe26fa4fb623090948a527aadc7db6196a7ae959beb08a03a72",
+        "operation": "propose",
+        "hypothesis_id": "hypothesis-2",
+        "expected_revision": 3,
+        "committed_revision": 4,
+        "request_sha256": "65f2c0bcdb2eeaabef5ea609814759d85fdee3641e5e5c8d1f66c65060b162ae",
+        "request": {
+          "evidence_refs": [
+            "artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "expected_revision": 3,
+          "falsification_condition": "Reject when the model-suffix cluster score does not improve by 50 bps.",
+          "hypothesis_id": "hypothesis-2",
+          "idempotency_key": "agent-propose-1",
+          "operation": "propose",
+          "rationale": "Cluster evidence shows suffix boundaries dominate remaining failures.",
+          "statement": "Adding explicit compound-noun counterexamples should reduce over-segmentation.",
+          "study_id": "segmentation-v1",
+          "target_cluster_ids": [
+            "cluster-model-suffix"
+          ]
+        },
+        "result": {
+          "action_id": "hypothesis-action-4a1057fe617dabe26fa4fb623090948a527aadc7db6196a7ae959beb08a03a72",
+          "hypothesis_id": "hypothesis-2",
+          "new_revision": 4,
+          "operation": "propose",
+          "previous_revision": 3,
+          "schema_version": 1,
+          "status": "proposed",
+          "study_id": "segmentation-v1"
+        }
+      }
+    ]
+  }
+}

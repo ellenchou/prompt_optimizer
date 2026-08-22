@@ -1,0 +1,7 @@
+{
+  "name": "prompt-optimizer-example",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Runnable hypothesis-ledger Prompt Optimization vertical slice"
+}

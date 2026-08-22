@@ -77,6 +77,7 @@ const GROUP_ORDER = [
   'compact',
   'subagent',
   'tasks',
+  'prompt-optimization',
   'workflow',
   'web',
   'spill',
@@ -477,6 +478,15 @@ const SERVICE_ROLES: ServiceRole[] = [
     implementations: ['jobs-local'],
     consumers: ['tool-bash', 'tool-terminal', 'tool-subagent', 'tool-jobs'],
     note: 'Producers (background bash, PTY sends, and subagent delegations) register running work; tool-jobs is the model-facing controller that reads, lists, and kills it; jobs-local is the process-local registry.',
+  },
+  {
+    key: 'promptOptimization',
+    pkg: 'prompt-optimization',
+    title: 'Blind Prompt Optimization hypothesis ledger',
+    mode: 'seam',
+    implementations: ['prompt-optimization-local'],
+    consumers: ['tool-prompt-optimization'],
+    note: 'The local provider validates repository-owned Python/SQLite observations and atomic hypothesis commits; the Consumer exposes blind aggregate evidence plus revision-fenced hypothesis writes, but no experiment, candidate, budget, or promotion executor.',
   },
   {
     key: 'web',

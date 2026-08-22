@@ -1374,6 +1374,34 @@ export interface PlanModeConfig {
 
 来源：[`packages/plan/plan-mode/src/index.ts:70`](../packages/plan/plan-mode/src/index.ts)
 
+<a id="deepseek-aidsh-prompt-optimization-local"></a>
+
+## `@deepseek-ai/dsh-prompt-optimization-local`
+
+需要：`subprocess`
+
+```ts config-catalog
+/** Trusted deployment configuration for the local deterministic kernel. */
+export interface Config {
+  /** Python executable selected by the deployment, default `python3`. */
+  pythonExecutable?: string
+  /** Repository-owned module root containing `prompt_optimizer_kernel`. */
+  kernelRoot: string
+  /** SQLite study database path; resolved from the Harness process cwd. */
+  databasePath: string
+  /** Optional trusted seed imported idempotently before the service becomes injectable. */
+  seedFile?: string
+  /** Per-request timeout in milliseconds. */
+  timeoutMs?: number
+  /** Complete stdout and diagnostic-tail byte cap. */
+  maxOutputBytes?: number
+  /** Process-tree termination grace in milliseconds. */
+  graceMs?: number
+}
+```
+
+来源：[`packages/prompt-optimization/prompt-optimization-local/src/index.ts:26`](../packages/prompt-optimization/prompt-optimization-local/src/index.ts)
+
 <a id="deepseek-aidsh-pwsh-local"></a>
 
 ## `@deepseek-ai/dsh-pwsh-local`
@@ -3089,6 +3117,7 @@ export interface Config {
 - `@deepseek-ai/dsh-tool-ask-user` — 需要 `tools` · `userInteraction`（[`packages/interaction/tool-ask-user/src/index.ts`](../packages/interaction/tool-ask-user/src/index.ts)）
 - `@deepseek-ai/dsh-tool-call-timeout-policy` — 需要 `tools`（[`packages/guard/timeout-policy/src/index.ts`](../packages/guard/timeout-policy/src/index.ts)）
 - `@deepseek-ai/dsh-tool-cordis` — 需要 `tools` · `systemPrompt` · `dynamicCordisRunner` · `cordisInspect`（[`packages/extensions/tool-cordis/src/index.ts`](../packages/extensions/tool-cordis/src/index.ts)）
+- `@deepseek-ai/dsh-tool-prompt-optimization` — 需要 `promptOptimization` · `tools` · `systemPrompt`（[`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)）
 - `@deepseek-ai/dsh-tool-subagent-control` — 需要 `tools` · `subagents`（[`packages/subagent/tool-subagent-control/src/index.ts`](../packages/subagent/tool-subagent-control/src/index.ts)）
 - `@deepseek-ai/dsh-user-questions`（[`packages/interaction/user-questions/src/index.ts`](../packages/interaction/user-questions/src/index.ts)）
 - `@deepseek-ai/dsh-workspace` — 需要 `storageDomain` · `sessionPersistence`（[`packages/workspace/workspace/src/index.ts`](../packages/workspace/workspace/src/index.ts)）
@@ -3104,6 +3133,7 @@ export interface Config {
 - `@deepseek-ai/dsh-fs` — 抽象 `FileSystem`（[`packages/fs/fs/src/index.ts`](../packages/fs/fs/src/index.ts)）
 - `@deepseek-ai/dsh-host-directory-picker` — 抽象 `DirectoryPicker`（[`packages/host/directory-picker/src/index.ts`](../packages/host/directory-picker/src/index.ts)）
 - `@deepseek-ai/dsh-jobs` — 抽象 `JobRegistry`（[`packages/jobs/jobs/src/index.ts`](../packages/jobs/jobs/src/index.ts)）
+- `@deepseek-ai/dsh-prompt-optimization` — 抽象 `PromptOptimizationService`（[`packages/prompt-optimization/prompt-optimization/src/index.ts`](../packages/prompt-optimization/prompt-optimization/src/index.ts)）
 - `@deepseek-ai/dsh-sandbox` — 抽象 `SandboxProvider`（[`packages/sandbox/sandbox/src/index.ts`](../packages/sandbox/sandbox/src/index.ts)）
 - `@deepseek-ai/dsh-session-persistence` — 抽象 `SessionPersistence`（[`packages/session/session-persistence/src/index.ts`](../packages/session/session-persistence/src/index.ts)）
 - `@deepseek-ai/dsh-session-query` — 抽象 `SessionQueryEngine`（[`packages/session-query/session-query/src/index.ts`](../packages/session-query/session-query/src/index.ts)）
