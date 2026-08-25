@@ -531,6 +531,84 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 
 来源：[`packages/plan/plan-mode/src/index.ts:53`](../packages/plan/plan-mode/src/index.ts)
 
+### `prompt-optimization/*`
+
+<a id="prompt-optimizationcontroller-change--log-only"></a>
+
+#### `prompt-optimization/controller-change` — log-only
+
+```ts persistence-catalog
+/** Complete Controller Lease mutation committed for this Session and Goal. */
+'prompt-optimization/controller-change': {
+  version: 1
+  actionId: ControllerLeaseActionId
+  studyId: StudyId
+  operation: ControllerLeaseOperation
+  leaseId: ControllerLeaseId
+  leaseGeneration: number
+  status: ControllerLeaseStatus
+  harnessSessionId: SessionId
+  goalId: GoalId
+  previousRevision: number
+  newRevision: number
+}
+```
+
+来源：[`packages/prompt-optimization/prompt-optimization/src/types.ts:683`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+
+<a id="prompt-optimizationevaluation-job--log-only"></a>
+
+#### `prompt-optimization/evaluation-job` — log-only
+
+```ts persistence-catalog
+/** Durable correlation between an Evaluation attempt and its process-local Harness Job. */
+'prompt-optimization/evaluation-job': {
+  version: 1
+  actionId: EvaluationActionId
+  studyId: StudyId
+  evaluationRunId: EvaluationRunId
+  candidateId: CandidateId
+  attempt: number
+  jobId: JobId
+  harnessSessionId: SessionId
+  goalId: GoalId
+  previousRevision: number
+  newRevision: number
+}
+```
+
+来源：[`packages/prompt-optimization/prompt-optimization/src/types.ts:697`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+
+<a id="prompt-optimizationevaluation-llm-request--log-only"></a>
+
+#### `prompt-optimization/evaluation-llm-request` — log-only
+
+```ts persistence-catalog
+/** Private-data-safe reconstruction record appended before one Selection model dispatch. */
+'prompt-optimization/evaluation-llm-request': {
+  version: 1
+  studyId: StudyId
+  evaluationRunId: EvaluationRunId
+  candidateId: CandidateId
+  attempt: number
+  callId: EvaluationCallId
+  arm: 'baseline' | 'candidate'
+  repeatIndex: number
+  requestTemplate: 'segmentation-boundaries-v1'
+  promptArtifactRef: ArtifactRef
+  selectionManifestRef: ArtifactRef
+  selectionManifestSha256: string
+  evaluatorProvider: string
+  evaluatorModel: string
+  evaluatorMaxTokens: number
+  evaluatorReasoningEffort?: string
+  systemPromptSha256: string
+  userPromptSha256: string
+}
+```
+
+来源：[`packages/prompt-optimization/prompt-optimization/src/types.ts:711`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+
 ### `request/*`
 
 <a id="requestcontext--log-only"></a>

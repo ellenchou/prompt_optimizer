@@ -2,17 +2,23 @@
 
 English | [中文](README.zh.md)
 
-Hypothesis-capable Consumer for [`ctx.promptOptimization`](../prompt-optimization/README.md). It registers one system-prompt policy and two tools: `prompt_optimization_observe(study_id, expected_revision?)` and `prompt_optimization_hypothesis(study_id, expected_revision, idempotency_key, operation, hypothesis_id, evidence_refs, rationale, ...)`.
+Controller-aware model Consumer for [`ctx.promptOptimization`](../prompt-optimization/README.md). It registers one system-prompt policy and four tools: `prompt_optimization_observe`, `prompt_optimization_hypothesis`, `prompt_optimization_experiment`, and `prompt_optimization_recover`.
 
-Both tools validate the closed Study identity format. The write tool also requires a caller-owned hypothesis identity, a positive safe revision, a retry-safe idempotency key, at least one opaque evidence reference, and a rationale. `propose` and `revise` require statement, rejection-condition, and target-cluster fields; `retire` rejects those replacement fields. The Service owns the atomic commit after tool-side structural validation.
+Every tool requires the calling Agent supplied by the Harness tool pipeline. No schema accepts Session id, Goal id, Lease id, Lease generation, executable, working directory, or Artifact Store path. The Service Provider derives authority from the exact live Agent and current Goal. Observation returns `controller.status` as `owned`, `unbound`, or `held_by_other`, plus the active generation when bound. Writes and recovery are executable only for an `owned` Controller with an active Goal; otherwise guidance directs the model to request human `attach` or `transfer`.
+
+`prompt_optimization_hypothesis` validates a caller-owned hypothesis identity, positive safe revision, retry-stable idempotency key, in-Study evidence references, and rationale. `propose` and `revise` require statement, falsification condition, and target clusters; `retire` rejects those fields.
+
+`prompt_optimization_experiment` accepts exactly one `materialize_candidate`, `screen_candidate`, or `evaluate_candidate` operation. Materialization validates the Hypothesis, ordered parents, 10 to 131072 UTF-8 bytes of Prompt content, evidence, and rationale, then returns Candidate lineage, immutable Prompt Artifact identity, one committed `candidates` unit, and the revision transition. Screening validates a materialized Candidate and `static-v1`. Selection validates a successfully screened Candidate and `selection-v1`. Evaluation results return the durable Run, scope, attempt, process-local Harness Job identity, all reserved resources, and frozen checkpoint, manifest, and evaluator identities for Selection.
+
+`prompt_optimization_recover` is a separate non-concurrency-safe tool for one observed recoverable Evaluation Run. It cannot select a Candidate or profile, reserve another budget unit, or recover while the recorded Job is still live. After a Screen, Selection, or recovery launch, guidance tells the model to collect the returned Job once with `job_output` when blocked and then re-observe before choosing another research action.
 
 ## Model Experience
 
-### Hypothesis guidance
+### Controller-aware Evaluation guidance
 
 #### What the model sees
 
-Every request in the plugin scope says to observe before a write, use the observed revision and current action authority, submit one mutation, and re-observe after success. The guidance states that the kernel checks bounded fields and references but does not semantically prove falsifiability, run experiments, spend budgets, or promote prompts.
+Every request in the plugin scope says to observe before each write, proceed only with executable authority, submit one atomic hypothesis, Candidate, Screen, Selection, or recovery action, and re-observe after each committed or settled fact. The guidance distinguishes a durable Evaluation Run from its process-local Harness Job and states that `static-v1` is structural evidence while `selection-v1` is a non-protected paired quality comparison, neither of which authorizes promotion.
 
 #### Token effect
 
@@ -26,25 +32,25 @@ Prefix-stable while the plugin scope and guidance text are unchanged. Activation
 
 #### What the model sees
 
-The generated [`prompt_optimization_observe` and `prompt_optimization_hypothesis` schemas](../../../docs/tool-catalog.md#deepseek-aidsh-tool-prompt-optimization). The observation contains aggregate facts and `execute` or `suggest_only` authority; the action result contains the action identity, affected hypothesis, status, operation, and exact revision transition. No tool accepts an executable, path, arbitrary action, experiment, candidate, budget, or promotion input.
+The generated [Prompt Optimization tool schemas](../../../docs/tool-catalog.md#deepseek-aidsh-tool-prompt-optimization). Observation schema version 5 contains aggregate Study facts, checkpoint and Candidate identities, durable Screen and Selection summaries, used/reserved/remaining hard-budget counters, caller-relative Controller status, and `execute` or `suggest_only` authority. Candidate Prompt content appears only as the explicit input to materialization and remains in Session Tool history. Selection results expose frozen hashes, evaluator identity, budget reservations, and aggregate metrics, never trusted inputs, expected outputs, per-call outputs, or evaluation prompts.
 
 #### Token effect
 
-Fixed schema cost on every request where the tools are visible.
+Fixed schema cost on every request where the tools are visible. Candidate materialization adds variable input tokens proportional to the bounded Prompt text; observations grow with aggregate clusters, hypotheses, Candidates, Evaluations, counters, and references.
 
 #### KV Cache effect
 
-Prefix-stable while tool definitions and visibility are unchanged. Registration lifecycle or scoped restrictions may invalidate reuse from the changed schema tokens.
+Prefix-stable while tool definitions and visibility are unchanged. Tool calls and results append after the reusable request prefix.
 
 ### Observation and action results
 
 #### What the model sees
 
-Pretty-printed JSON containing blind aggregate Study facts or one committed action. Observation protection flags remain false, and only `propose_hypothesis` may currently carry `execute` authority; experiment and stop directions remain `suggest_only`.
+Pretty-printed JSON containing blind aggregate Study facts, one committed hypothesis or Candidate action, or one started Evaluation attempt. Job output and the following observation expose only terminal status, aggregate metrics, stable reason codes, budget settlement, and opaque evidence references.
 
 #### Token effect
 
-Variable result cost proportional to aggregate clusters, hypotheses, counters, references, and action history returned in the current call. Results remain in Session history until another configured subsystem compacts them.
+Variable result cost proportional to the current aggregate state and action metadata. Results remain in Session history until another configured subsystem compacts them.
 
 #### KV Cache effect
 
@@ -52,7 +58,7 @@ Append-only; new results follow the reusable request prefix and do not invalidat
 
 ## Known Limitations and Deferred Work
 
-- **No experiment execution exists** — hypothesis commits do not start candidates, jobs, or budget reservations.
-- **No writable product preset exists** — the tool remains in the development example until controller ownership is implemented.
-- **Aggregate arrays are not paginated** — trusted Study construction must keep version-1 observations within the provider output cap.
-- **Deterministic checks do not ensure research quality** — they protect authority, references, and data exposure rather than judging the hypothesis.
+- **Selection is not a promotion Gate** — `selection-v1` evaluates trusted non-protected samples; protected evaluation, Gate, promotion, and completion remain absent.
+- **No writable product preset exists** — the tools remain in the development example until the autonomous loop and remaining deterministic governance capabilities exist.
+- **Aggregate arrays are not paginated** — trusted Study construction must keep version-5 observations within the Provider output cap.
+- **Deterministic checks do not ensure research quality** — they protect authority, references, bounds, lifecycle, budget, and data exposure rather than judging a hypothesis or Prompt.

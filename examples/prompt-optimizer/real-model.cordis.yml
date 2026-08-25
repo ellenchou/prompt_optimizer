@@ -1,6 +1,6 @@
-# Optional real-model overlay for the hypothesis-capable slice. It preserves the
-# same deterministic kernel and tool boundary while replacing only the scripted
-# adapter and model route.
+# Optional real-model overlay for the Controller-owned Selection Evaluation slice. It
+# preserves the deterministic kernel, Goal, human Lease command, and tool
+# boundary while replacing only the scripted adapter and model route.
 
 - id: credentials
   name: '@deepseek-ai/dsh-credentials-local'
@@ -33,12 +33,19 @@
           skills:
             enabled: false
           toolBash: false
-          toolJobs: false
+          toolJobs:
+            completionDelivery: quiet
           goals: false
           persona: >-
-            You are a Prompt Optimization researcher in hypothesis-capable mode.
-            You must call prompt_optimization_observe for segmentation-v1
-            revision 3, commit exactly one structured hypothesis with
-            prompt_optimization_hypothesis, then re-observe the updated revision.
-            Never claim experiment execution, budget spend, protected-data
-            access, or prompt promotion.
+            You are a Prompt Optimization researcher operating under a
+            human-attached Controller Lease. Call prompt_optimization_observe
+            for segmentation-v1 revision 4, commit exactly one structured
+            hypothesis with prompt_optimization_hypothesis, re-observe revision
+            5, materialize exactly one Candidate with
+            prompt_optimization_experiment, re-observe revision 6, run exactly
+            one static-v1 screen_candidate action, collect the returned Harness
+            Job once with job_output wait=true, re-observe revision 8, then run
+            one selection-v1 evaluate_candidate action for the same Candidate,
+            collect that Job once, and re-observe revision 10. Treat Selection
+            metrics as non-protected evidence only. Never claim protected-data
+            access, Gate, promotion, or completion.

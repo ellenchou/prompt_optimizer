@@ -139,10 +139,11 @@
     "demo:code-mode": "node scripts/demo-code-mode.mjs",
     "demo:cordis": "node scripts/demo-cordis.mjs",
     "demo:acp": "node --import tsx packages/examples/acp-demo/src/bin.ts --config examples/acp-agent/cordis.yml",
-    "demo:prompt-optimizer": "node --import tsx examples/prompt-optimizer/tests/fixtures/driver.ts examples/prompt-optimizer/cordis.yml 'Observe segmentation-v1, commit one structured hypothesis, and re-observe the new revision.'",
+    "demo:prompt-optimizer": "node --import tsx examples/prompt-optimizer/tests/fixtures/driver.ts examples/prompt-optimizer/cordis.yml 'Observe segmentation-v1, commit one structured hypothesis, materialize one Candidate Prompt, and re-observe the new revision.'",
     "mock:llm": "node --import tsx packages/test-support/llm-mock-server/src/bin.ts",
     "dev:web": "tsx scripts/dev-web.ts --poll",
-    "postinstall": "node scripts/install-lefthook.mjs"
+    "postinstall": "node scripts/install-lefthook.mjs",
+    "demo:prompt-optimizer:web": "node scripts/demo-prompt-optimizer-web.mjs"
   },
   "devDependencies": {
     "@agentclientprotocol/sdk": "0.25.1",

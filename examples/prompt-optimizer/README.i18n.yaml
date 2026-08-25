@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write examples/prompt-optimizer/README.md
-README.md: cdd5d63c36c1d17c971686ea155b570657bbb94b
-README.zh.md: 80e7c82fa5ee46b1cd717930e55ec0047b59bd52
+README.md: 88ae24376d1ca657724c48cdcb0774837754fc0f
+README.zh.md: 6cda5b635b95416b92c05af995c425524da1ffcd

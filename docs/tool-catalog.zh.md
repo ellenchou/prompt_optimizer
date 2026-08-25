@@ -33,7 +33,7 @@
 | `@deepseek-ai/dsh-tool-lsp` | `lsp` | `ctx.tools`、`ctx.lsp`、`ctx.systemPrompt` | `tool/call`、`tool/result` | - | lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，因此其模型可见 schema 在更换提供方时保持稳定。运行时要求已注册提供方，例如 `@deepseek-ai/dsh-lsp-stdio`；如果没有提供方，查询会返回结构化 `LSP_UNAVAILABLE` 错误，而不会改变 schema。 |
 | `@deepseek-ai/dsh-tool-ralph` | `ralph` | `ctx.tools`、`ctx.workflowEngine`、`ctx.subagents`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents every fresh round)` | `tool/call`、`tool/result`、`workflow and child session events during execution` | - | 固定的前台工作流会在每个 Round 启动一个全新的结构化子级；模型只能选择不可变目标和可选的 Round 上限。 |
 | `@deepseek-ai/dsh-tool-skill` | `skill` | `ctx.tools`、`ctx.agents`、`ctx.skills` | `tool/call`、`tool/result`、`user/message replacement catalogs via agent.inject()` | - | - |
-| `@deepseek-ai/dsh-tool-prompt-optimization` | `prompt_optimization_hypothesis`、`prompt_optimization_observe` | `ctx.tools`、`ctx.promptOptimization`、`ctx.systemPrompt` | `tool/call`、`tool/result containing a blind aggregate observation` | - | 假设可写模式提供盲化观测和一次原子假设写入；只有假设写入可以携带 execute 权限，实验与停止方向保持 suggest-only。 |
+| `@deepseek-ai/dsh-tool-prompt-optimization` | `prompt_optimization_experiment`、`prompt_optimization_hypothesis`、`prompt_optimization_observe`、`prompt_optimization_recover` | `ctx.tools`、`ctx.promptOptimization`、`ctx.systemPrompt`、`a calling Agent with a current Goal` | `tool/call`、`tool/result containing a blind observation or committed action` | - | Controller 所有模式提供盲化观测、原子假设写入、有界 Candidate 物化、静态 Screen 和显式 recovery；人类 attach 或 transfer Study 后，当前 Session 与 active Goal 才会获得 execute 权限。 |
 | `@deepseek-ai/dsh-tool-session-query` | `session_event_read`、`session_event_search`、`session_event_trace`、`session_search`、`session_trace` | `ctx.tools`、`ctx.systemPrompt`、`ctx.sessionQuery`、`a calling Agent for workspace authority` | `tool/call`、`tool/result` | - | 这 5 个只读工具会隐藏提供方游标，并根据不可变的调用 agent 会话为每个结果授权。该包需要选择启用；需要强制截止时间或限制行内输出的组合还会挂载通用超时或 spill 策略。 |
 | `@deepseek-ai/dsh-tool-subagent` | `subagent` | `ctx.tools`、`ctx.subagents`、`ctx.systemPrompt` | `tool/call`、`tool/result`、`child session events through the chosen provider` | `subagent`、`subagent_fork` | 注册的工具名称取决于加载时 `toolName` 配置（默认为 `subagent`）；上述 schema 对应默认值。随产品发布的组合会为每个 subagent 后端加载一次该包，因此模型还会看到绑定到 fork 后端的 `subagent_fork`。每个实例的描述、`run_in_background` 参数与 system prompt 策略取决于它自己的 `backgroundMode` 和 `enableRunInBackground`，因此两个随附 schema 并不相同：`subagent` 为 `continuable`，省略参数时默认后台运行，并由 runtime 自动投递结束结果；`subagent_fork` 保持 `one-shot`，省略参数时默认前台运行。详见 `packages/bundle/base/cordis.patch.yml` 和 `examples/acp-agent/cordis.yml`。 |
 | `@deepseek-ai/dsh-tool-subagent-control` | `interrupt_agent`、`list_agents`、`send_message` | `ctx.tools`、`ctx.subagents`、`ctx.agents and ctx.sessionProjections (list_agents only)` | `tool/call`、`tool/result`、`child session events through ctx.subagents` | - | 这些是控制可继续后台 subagent 的全局命名工具：绑定提供方的 `tool-subagent` 实例注册不同的委派工具；本包注册一次 `send_message` 和 `interrupt_agent`，另由 `list_agents` 通过单独加载的 `/list-agents` 插件提供，其目录行使用 sessionProjections 和实时 Agent 注册表。 |
@@ -1242,6 +1242,87 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 ## `@deepseek-ai/dsh-tool-prompt-optimization`
 
+### `prompt_optimization_experiment`
+
+提交一个 Prompt Optimization 实验动作。`materialize_candidate` 持久化有界 Candidate Prompt 并消耗一个 `candidates` 预算单位；`screen_candidate` 预留一个 `episodes` 预算单位，并启动 Harness 后台 Job 生成确定性静态结构证据。收到 Job 完成通知后，先重新观测再选择下一个研究动作。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "study_id": {
+      "type": "string",
+      "description": "Exact Study id supplied by the human or trusted deployment."
+    },
+    "expected_revision": {
+      "type": "integer",
+      "description": "Positive Study revision consumed by this atomic experiment action."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Retry-stable identity for exactly-once preparation."
+    },
+    "operation": {
+      "type": "string",
+      "description": "Materialize one Candidate, start a deterministic Screen, or start a paired Selection Evaluation.",
+      "enum": [
+        "materialize_candidate",
+        "screen_candidate",
+        "evaluate_candidate"
+      ]
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "description": "Required only for materialize_candidate: existing mutable Hypothesis tested by the Candidate."
+    },
+    "parent_candidate_ids": {
+      "type": "array",
+      "description": "Required only for materialize_candidate: ordered in-Study parents; empty creates generation one.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "candidate_prompt": {
+      "type": "string",
+      "description": "Required only for materialize_candidate: bounded Prompt persisted as a private Artifact."
+    },
+    "candidate_id": {
+      "type": "string",
+      "description": "Required for screen_candidate and evaluate_candidate: materialized Candidate identity."
+    },
+    "evaluation_profile": {
+      "type": "string",
+      "description": "Required for evaluation actions: static-v1 for Screen or selection-v1 for paired quality comparison.",
+      "enum": [
+        "static-v1",
+        "selection-v1"
+      ]
+    },
+    "evidence_refs": {
+      "type": "array",
+      "description": "One or more in-Study opaque evidence references motivating the action.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Non-sensitive research rationale for the action."
+    }
+  },
+  "required": [
+    "study_id",
+    "expected_revision",
+    "idempotency_key",
+    "operation",
+    "evidence_refs",
+    "rationale"
+  ]
+}
+```
+
+来源：[`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
+
 ### `prompt_optimization_hypothesis`
 
 在严格的 revision fence 与幂等键下提交一个原子假设 operation。确定性 Kernel 校验有界请求字段、Study 内引用、生命周期状态和动作权限。该调用返回已持久化动作及 revision 转换，不执行实验，也不会运行 Candidate。
@@ -1318,7 +1399,7 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 ### `prompt_optimization_observe`
 
-读取一个带 revision fence 的盲化 Prompt Optimization Study 快照。结果只包含聚合指标、失败簇、假设摘要、硬预算计数器、当前动作权限和 opaque artifact reference。它绝不返回原始 dev/protected 样本、逐样本输出、protected 指标或文件系统路径。
+读取一个带 revision fence 的盲化 Prompt Optimization Study 快照。结果包含聚合指标、失败簇、假设摘要、Candidate identity 与 lineage、Evaluation Run、硬预算计数、当前动作权限和 opaque Artifact reference。它绝不返回 Candidate Prompt 内容、原始 dev/protected 样本、逐样本输出、protected 指标、worker 诊断或文件系统路径。
 
 ```json
 {
@@ -1341,7 +1422,48 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 来源：[`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
 
-假设可写模式提供盲化观测和一次原子假设写入；只有假设写入可以携带 execute 权限，实验与停止方向保持 suggest-only。
+### `prompt_optimization_recover`
+
+为一个已记录进程内 Job 不再存在的持久化非终态 Evaluation Run 启动新的 Harness Job attempt。Kernel 会保留同一个 Evaluation Run 与预算 reservation，将前一 attempt 标记为 lost，并推进 Study revision。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "study_id": {
+      "type": "string",
+      "description": "Study containing the recoverable Evaluation Run."
+    },
+    "expected_revision": {
+      "type": "integer",
+      "description": "Current positive Study revision."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Retry-stable identity for this recovery attempt."
+    },
+    "evaluation_run_id": {
+      "type": "string",
+      "description": "Durable Evaluation Run identity from observation."
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Non-sensitive reason the prior Harness Job is considered lost."
+    }
+  },
+  "required": [
+    "study_id",
+    "expected_revision",
+    "idempotency_key",
+    "evaluation_run_id",
+    "rationale"
+  ]
+}
+```
+
+来源：[`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
+
+Controller 所有模式提供盲化观测、原子假设写入、有界 Candidate 物化、静态 Screen 和显式 recovery；人类 attach 或 transfer Study 后，当前 Session 与 active Goal 才会获得 execute 权限。
 
 <a id="deepseek-aidsh-tool-session-query"></a>
 

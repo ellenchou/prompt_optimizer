@@ -44,6 +44,12 @@ import * as ToolBash from '@deepseek-ai/dsh-tool-bash'
 import * as ToolPwsh from '@deepseek-ai/dsh-tool-pwsh'
 import {
   PromptOptimizationService,
+  type ExperimentAction,
+  type EvaluationAction,
+  type EvaluationRecoveryRequest,
+  type ControllerLeaseAction,
+  type ControllerLeaseRequest,
+  type ExperimentRequest,
   type HypothesisAction,
   type HypothesisRequest,
   type Observation,
@@ -98,12 +104,27 @@ class CatalogAttachmentStore extends AttachmentStore {
 
 /** Schema-harvest Service Provider; execution is unreachable during catalog generation. */
 class CatalogPromptOptimizationService extends PromptOptimizationService {
-  override observe(_request: ObserveRequest): Promise<Observation> {
+  override observe(_agent: Agent, _request: ObserveRequest): Promise<Observation> {
     return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization observation is unreachable during schema harvest'))
   }
 
-  override commitHypothesis(_request: HypothesisRequest): Promise<HypothesisAction> {
+  override commitControllerLease(
+    _agent: Agent,
+    _request: ControllerLeaseRequest,
+  ): Promise<ControllerLeaseAction> {
+    return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization Controller Lease is unreachable during schema harvest'))
+  }
+
+  override commitHypothesis(_agent: Agent, _request: HypothesisRequest): Promise<HypothesisAction> {
     return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization hypothesis is unreachable during schema harvest'))
+  }
+
+  override commitExperiment(_agent: Agent, _request: ExperimentRequest): Promise<ExperimentAction> {
+    return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization experiment is unreachable during schema harvest'))
+  }
+
+  override recoverEvaluation(_agent: Agent, _request: EvaluationRecoveryRequest): Promise<EvaluationAction> {
+    return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization recovery is unreachable during schema harvest'))
   }
 }
 
@@ -444,14 +465,14 @@ const TOOL_PACKAGES: ToolPackage[] = [
     pkg: '@deepseek-ai/dsh-tool-prompt-optimization',
     dir: 'tool-prompt-optimization',
     source: 'packages/prompt-optimization/tool-prompt-optimization/src/index.ts',
-    requires: ['ctx.tools', 'ctx.promptOptimization', 'ctx.systemPrompt'],
-    writes: ['tool/call', 'tool/result containing a blind aggregate observation'],
+    requires: ['ctx.tools', 'ctx.promptOptimization', 'ctx.systemPrompt', 'a calling Agent with a current Goal'],
+    writes: ['tool/call', 'tool/result containing a blind observation or committed action'],
     async mount(ctx) {
       await ctx.plugin(CatalogPromptOptimizationService)
       await ctx.plugin(ToolPromptOptimization)
     },
     note:
-      'Hypothesis-capable mode exposes blind observation plus one atomic hypothesis write; only hypothesis writes may carry execute authority, while experiment and stop directions remain suggest-only.',
+      'Controller-owned mode exposes blind observation, one atomic hypothesis write, and bounded Candidate materialization; a human attaches or transfers the Study before the current Session and active Goal receive execute authority.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-session-query',

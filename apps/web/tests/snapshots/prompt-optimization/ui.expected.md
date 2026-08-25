@@ -1,0 +1,410 @@
+- group "命令输入": /goal Improve the segmentation-v1 prompt through one falsifiable hypothesis, Candidate, Screen, and Selection Evaluation.
+- 'button "goal Goal created Status: active Objective: Improve the segmentation-v1 prompt through one falsifiable hypothesis, Candidate, Screen, and Selection Evaluation. Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"':
+  - img
+  - img
+  - text: "goal Goal created Status: active Objective: Improve the segmentation-v1 prompt through one falsifiable hypothesis, Candidate, Screen, and Selection Evaluation. Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"
+- group "Prompt 自优化命令输入": /prompt-optimizer attach segmentation-v1
+- 'button "prompt-optimizer Prompt Optimization Controller Lease attached. Study: segmentation-v1 Revision: 4 Lease generation: 1"':
+  - img
+  - img
+  - text: "prompt-optimizer Prompt Optimization Controller Lease attached. Study: segmentation-v1 Revision: 4 Lease generation: 1"
+- text: 观察 segmentation-v1，提交一个可证伪假设，物化一个 Candidate，完成静态 Screen，再完成一次 selection-v1 配对评估，分别收集 Job 输出，最后重新观察 revision 10。不要执行 protected evaluation、Gate、晋级或完成判定。 {{clock}}
+- button "复制":
+  - img
+- button "观察 Prompt Study segmentation-v1 · r4 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r4 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "4"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: Candidate frontier
+- list:
+  - listitem: 无
+- text: Evaluation runs
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 2/8 · reserved 0 · 6"
+  - listitem: "candidates: 7/32 · reserved 0 · 25"
+  - listitem: "model_calls: 0/20 · reserved 0 · 20"
+  - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may materialize one Candidate.
+  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
+- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "提出假设 propose hypothesis-web-1 · r4 → r5" [expanded]:
+  - img
+  - text: 提出假设 propose hypothesis-web-1 · r4 → r5
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: propose
+- term: 假设 ID
+- definition: hypothesis-web-1
+- term: 假设陈述
+- definition: Adding explicit compound-noun counterexamples should reduce over-segmentation.
+- term: 证伪条件
+- definition: Reject when the model-suffix cluster score does not improve by 50 bps.
+- term: 目标失败簇
+- definition: cluster-model-suffix
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: The aggregate suffix cluster remains the largest observed failure mode.
+- term: 提交后状态
+- definition: proposed
+- term: Revision 变化
+- definition: 4 → 5
+- button "检查调用"
+- button "观察 Prompt Study segmentation-v1 · r5 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r5 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "5"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: Candidate frontier
+- list:
+  - listitem: 无
+- text: Evaluation runs
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 2/8 · reserved 0 · 6"
+  - listitem: "candidates: 7/32 · reserved 0 · 25"
+  - listitem: "model_calls: 0/20 · reserved 0 · 20"
+  - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may materialize one Candidate.
+  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
+- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "物化 Candidate candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · r5 → r6" [expanded]:
+  - img
+  - text: 物化 Candidate candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · r5 → r6
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: materialize_candidate
+- term: 假设 ID
+- definition: hypothesis-web-1
+- term: Candidate ID
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: 提交后状态
+- definition: materialized
+- term: Candidate generation
+- definition: "1"
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Materialize one bounded Prompt that directly tests the proposed suffix-boundary hypothesis.
+- term: Prompt Artifact
+- definition: artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+- term: Prompt 哈希
+- definition: 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+- term: 硬预算
+- definition: candidates · committed 1 · remaining 24
+- term: Revision 变化
+- definition: 5 → 6
+- text: 专属摘要和后续观测不显示 Candidate Prompt；原文仍保留在会话工具参数中，并作为 Candidate 内容写入私有 Artifact Store。
+- button "检查调用"
+- button "观察 Prompt Study segmentation-v1 · r6 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r6 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "6"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: Candidate frontier
+- list:
+  - listitem: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · materialized · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+- text: Evaluation runs
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 2/8 · reserved 0 · 6"
+  - listitem: "candidates: 8/32 · reserved 0 · 24"
+  - listitem: "model_calls: 0/20 · reserved 0 · 20"
+  - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may materialize one Candidate or screen one materialized Candidate.
+  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
+- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "运行 Candidate Screen evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · r6 → r7" [expanded]:
+  - img
+  - text: 运行 Candidate Screen evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · r6 → r7
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: screen_candidate
+- term: Candidate ID
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: Evaluation Run ID
+- definition: evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917
+- term: Evaluation scope
+- definition: screen
+- term: Evaluation profile
+- definition: static-v1
+- term: Attempt
+- definition: "1"
+- term: Harness Job
+- definition: prompt-optimization-evaluation-1
+- term: 提交后状态
+- definition: running
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Run one deterministic structural Screen before choosing the next research action.
+- term: 硬预算
+- definition: episodes · reserved 1 · remaining 5
+- term: Revision 变化
+- definition: 6 → 7
+- text: 这里只显示 Evaluation Run、Harness Job 和聚合证据；原始样本、逐样本输出、worker 日志与文件路径均不会进入会话展示。
+- button "检查调用"
+- button "Tool call job_output · prompt-optimization-evaluation-1":
+  - img
+  - img
+  - text: Tool call job_output · prompt-optimization-evaluation-1
+- button "观察 Prompt Study segmentation-v1 · r8 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r8 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "8"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: Candidate frontier
+- list:
+  - listitem: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · materialized · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/static-v1 · Attempt 1 · episodes: 1 committed / 0 released / 0 reserved · prompt_bytes: 118, prompt_nonempty_lines: 1, prompt_unique_terms: 16, static_screen_pass_bps: 10000 · artifact:sha256:8911ec809c8f3003621e1034aa99431ef4f0379614b38b982b1ccabc393f4512"
+- text: 硬预算
+- list:
+  - listitem: "episodes: 3/8 · reserved 0 · 5"
+  - listitem: "candidates: 8/32 · reserved 0 · 24"
+  - listitem: "model_calls: 0/20 · reserved 0 · 20"
+  - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may materialize one Candidate or evaluate one screened Candidate on selection-v1.
+  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
+- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "运行 Candidate Selection evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · r8 → r9" [expanded]:
+  - img
+  - text: 运行 Candidate Selection evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · r8 → r9
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: evaluate_candidate
+- term: Candidate ID
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: Evaluation Run ID
+- definition: evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12
+- term: Evaluation scope
+- definition: selection
+- term: Evaluation profile
+- definition: selection-v1
+- term: Attempt
+- definition: "1"
+- term: Harness Job
+- definition: prompt-optimization-evaluation-2
+- term: 提交后状态
+- definition: running
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Compare the screened Candidate against the frozen checkpoint on trusted Selection data.
+- term: 硬预算
+- definition: episodes · reserved 1 · remaining 4 model_calls · reserved 2 · remaining 18 selection_samples · reserved 4 · remaining 96
+- term: Checkpoint Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Selection manifest
+- definition: 546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256
+- term: Selection 样本 × 重复次数
+- definition: 2 × 1
+- term: Evaluator 路由
+- definition: deepseek-official / deepseek-v4-flash
+- term: Revision 变化
+- definition: 8 → 9
+- text: 这里只显示 Evaluation Run、Harness Job 和聚合证据；原始样本、逐样本输出、worker 日志与文件路径均不会进入会话展示。
+- button "检查调用"
+- button "Tool call job_output · prompt-optimization-evaluation-2":
+  - img
+  - img
+  - text: Tool call job_output · prompt-optimization-evaluation-2
+- button "观察 Prompt Study segmentation-v1 · r10 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r10 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "10"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: Candidate frontier
+- list:
+  - listitem: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · materialized · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/static-v1 · Attempt 1 · episodes: 1 committed / 0 released / 0 reserved · prompt_bytes: 118, prompt_nonempty_lines: 1, prompt_unique_terms: 16, static_screen_pass_bps: 10000 · artifact:sha256:8911ec809c8f3003621e1034aa99431ef4f0379614b38b982b1ccabc393f4512"
+  - listitem: "evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · selection/selection-v1 · Attempt 1 · Selection manifest 546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, selection_samples: 4 committed / 0 released / 0 reserved · guard_baseline_f1_bps: 10000, guard_candidate_f1_bps: 10000, guard_delta_f1_bps: 0, guard_sample_count: 1, overall_baseline_f1_bps: 8334, overall_candidate_f1_bps: 10000, overall_delta_f1_bps: 1666, parse_failure_count: 0, selection_call_count: 2, selection_repeat_count: 1, selection_sample_count: 2, target_baseline_f1_bps: 6667, target_candidate_f1_bps: 10000, target_delta_f1_bps: 3333, target_sample_count: 1 · artifact:sha256:c7ec9810a008b870ee3fca59db759363c2de848e580e0db6fbb19c6f138b667c"
+- text: 硬预算
+- list:
+  - listitem: "episodes: 4/8 · reserved 0 · 4"
+  - listitem: "candidates: 8/32 · reserved 0 · 24"
+  - listitem: "model_calls: 2/20 · reserved 0 · 18"
+  - listitem: "selection_samples: 4/100 · reserved 0 · 96"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may materialize one Candidate.
+  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
+- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- paragraph: 已提交可证伪假设、物化 Candidate，并依次完成静态 Screen 与配对 Selection Evaluation。Study 已重新观测到 revision 10，Selection 仅公开聚合质量差值，相关硬预算均已提交；尚未执行 protected evaluation、Gate、晋级或完成判定。
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s

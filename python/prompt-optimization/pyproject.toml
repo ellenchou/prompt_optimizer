@@ -1,7 +1,7 @@
 [project]
 name = "prompt-optimizer-kernel"
 version = "0.1.0"
-description = "Deterministic study store and blind observation runtime for Prompt Optimizer"
+description = "Deterministic Prompt Optimization store, Artifact runtime, and Screen Evaluation protocol"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 

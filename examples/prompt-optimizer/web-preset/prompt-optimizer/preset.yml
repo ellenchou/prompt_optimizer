@@ -1,0 +1,3 @@
+name: Prompt 自优化（实验）
+description: 通过盲化观测、Hypothesis、Candidate、静态 Screen 与 Selection 配对评估调试受控 Prompt 优化；当前不执行 protected Gate 或晋级。
+order: 5

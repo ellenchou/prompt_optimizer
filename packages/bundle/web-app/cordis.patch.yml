@@ -202,6 +202,10 @@
     - id: ui-tool
       name: '@deepseek-ai/dsh-client-ui-tool'
 
+    # Prompt Optimization Study and Hypothesis rows plus durable Controller command input.
+    - id: ui-prompt-optimization
+      name: '@deepseek-ai/dsh-client-ui-prompt-optimization'
+
     - id: ui-cordis
       name: '@deepseek-ai/dsh-client-ui-cordis'
 

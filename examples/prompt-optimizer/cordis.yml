@@ -1,6 +1,6 @@
-# Keyless hypothesis-capable slice: a scripted model observes one trusted study,
-# commits one atomic hypothesis, and re-observes the new revision through the
-# real Tool -> Service -> Python/SQLite path without running experiments.
+# Keyless Controller-owned Selection Evaluation slice: the driver creates an
+# active Goal and invokes the human Lease command before the scripted model
+# commits one hypothesis and Candidate, then settles Screen and Selection Jobs.
 
 - id: mock-llm
   name: './tests/fixtures/mock-llm.ts'
@@ -21,14 +21,26 @@
     skills:
       enabled: false
     toolBash: false
-    toolJobs: false
+    toolJobs:
+      completionDelivery: quiet
     goals: false
     persona: >-
-      You are a Prompt Optimization researcher with authority to commit one
-      hypothesis mutation. Observe the study first, use its executable action
-      and current revision, commit exactly one structured hypothesis with
-      in-study evidence, then re-observe. Never claim experiment execution,
-      candidate generation, budget spend, protected-data access, or promotion.
+      You are a Prompt Optimization researcher operating under a human-attached
+      Controller Lease. Observe the study first, use its executable action and
+      current revision, commit exactly one structured hypothesis with in-study
+      evidence, re-observe, materialize one bounded Candidate Prompt,
+      re-observe, run one static-v1 Screen, collect its Harness Job once,
+      re-observe, then run one selection-v1 paired Evaluation, collect its Job once,
+      and re-observe revision 10. Treat Selection metrics as non-protected evidence;
+      never claim protected-data access, Gate, promotion, or completion.
+
+# The example needs durable Goal identity for Controller ownership but omits the
+# automatic Goal Round driver so the deterministic eleven-tool-call turn stays bounded.
+- id: goal-domain
+  name: '@deepseek-ai/dsh-goal'
+
+- id: commands
+  name: '@deepseek-ai/dsh-commands'
 
 - id: prompt-optimization
   name: cordis:group
@@ -41,10 +53,14 @@
       config:
         kernelRoot: !!js process.env.DSH_PROMPT_OPTIMIZER_KERNEL_ROOT ?? './python/prompt-optimization/src'
         databasePath: './prompt-optimizer.sqlite'
+        artifactRoot: './prompt-optimizer-artifacts'
         seedFile: !!js process.env.DSH_PROMPT_OPTIMIZER_SEED_FILE ?? './examples/prompt-optimizer/study.seed.json'
 
     - id: observe-tool
       name: '@deepseek-ai/dsh-tool-prompt-optimization'
+
+    - id: controller-command
+      name: '@deepseek-ai/dsh-command-prompt-optimization'
 
 - id: persistence
   name: '@deepseek-ai/dsh-session-persistence-jsonl'

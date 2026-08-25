@@ -1,6 +1,6 @@
 # ADR-0001：基于 DeepSeek Harness 的原生自主 Prompt 优化项目
 
-- 状态：Accepted；盲化观测与 Hypothesis Ledger 开发切片已实现
+- 状态：Accepted；盲化观测、Controller Lease、Hypothesis Ledger、Candidate/Artifact Foundation、Atomic Screen 与 Selection Evaluation 开发切片已实现
 - 日期：2026-08-20
 - 决策范围：DeepSeek Harness 内的 Prompt 自优化能力、自治协议、数据隔离、预算治理和晋级机制
 - 目标仓库：`/Users/zhoufenghan.1/Documents/10 工作/prompt_optimizer`
@@ -21,7 +21,7 @@ DeepSeek Harness 提供 Goal、Goal Round Driver、Job、Tool、Policy、Approva
 
 原始 Prompt 自优化仓库只用于阅读和设计参考。新项目不得通过软链接、运行时 Python 路径、动态导入、相对目录穿越、共享虚拟环境、共享配置目录或共享 artifact 目录依赖原始仓库。需要复用的算法、数据结构或测试思想必须以新项目自身的代码、文档和测试重新实现，并保留适合 DeepSeek Harness 架构的明确所有权。
 
-新能力通过 Cordis 插件和已有扩展点组合，不修改核心 agent loop。能力按照 Service Definition、Service Provider 和 Consumer 三个角色建设；专用 Policy 和 Agent Preset 必须等待 Controller Lease 与 Harness Session/Goal 绑定完成后才能授予产品写权限。
+新能力通过 Cordis 插件和已有扩展点组合，不修改核心 agent loop。能力按照 Service Definition、Service Provider 和 Consumer 三个角色建设；产品级 Policy、Agent Preset 与 Bundle 必须等待 protected evaluation、晋级和完成证书形成完整治理闭环后才能授予写权限。
 
 ## 权责划分
 
@@ -115,21 +115,21 @@ Kernel 返回当前 revision 下的 `allowed_actions`，并验证 Agent 选择�
 
 ## 模型工具
 
-完整架构的目标工具集合如下。当前开发切片只实现前两个工具，并且只在 `examples/prompt-optimizer/` 开发组合中授予假设写权限：
+完整架构的目标工具集合如下。当前开发切片实现 `prompt_optimization_observe`、`prompt_optimization_hypothesis`、`prompt_optimization_experiment` 与 `prompt_optimization_recover`；实验工具支持 `materialize_candidate`、`screen_candidate` 和 `evaluate_candidate`，并且只在 `examples/prompt-optimizer/` 开发组合中通过人工 Controller attach 授予写权限：
 
 | 工具 | 作用 | 主要限制 |
 |---|---|---|
 | `prompt_optimization_observe` | 返回盲化 Study 观测 | 不返回 dev/protected 原始内容或文件路径 |
 | `prompt_optimization_hypothesis` | 提出、修订或淘汰假设 | 必须包含证伪条件并使用 expected revision |
-| `prompt_optimization_experiment` | 启动有界研究动作 | 动作必须属于返回的 allowed actions |
+| `prompt_optimization_experiment` | 提交一个有界研究动作 | 当前允许物化 Candidate、启动 `static-v1` Screen 或启动 `selection-v1` 配对评估 |
 | `prompt_optimization_request_gate` | 申请确定性晋级评估 | 仅接受 gate-ready candidate，并受审批策略控制 |
-| `prompt_optimization_recover` | 恢复中断动作 | 不得重复扣减已提交预算或重复实验 |
+| `prompt_optimization_recover` | 恢复丢失 Job 的非终态 Evaluation Run | 仅在原 Job 不存在时递增 attempt，不重复 Run、实验或预算预留 |
 
 Study 创建、附着、Controller Lease 转移和强制终止只允许直接人类操作，不向普通自主回合开放。
 
 ## 封闭动作集合
 
-Kernel 接受 `prepare`、`propose_hypothesis`、`open_episode`、`continue`、`split_cluster`、`reframe_hypothesis`、`switch_domain`、`request_gate`、`mark_exhausted` 和 `recover`。新增动作必须先扩展类型、状态转换、预算规则、Policy、文档和测试，不得通过通用执行动作绕过这一集合。
+完整架构的封闭动作集合包括 `prepare`、`propose_hypothesis`、`materialize_candidate`、`screen_candidate`、`open_episode`、`continue`、`split_cluster`、`reframe_hypothesis`、`switch_domain`、`request_gate`、`mark_exhausted` 和 `recover`。当前 Kernel 实现 Controller Lease、Hypothesis Ledger、`materialize_candidate`、`screen_candidate`、`evaluate_candidate` 与 Evaluation recovery；新增动作必须先扩展类型、状态转换、预算规则、Policy、文档和测试，不得通过通用执行动作绕过该集合。
 
 每个写动作携带 `study_id`、`expected_revision`、`action_id`、`idempotency_key`、`harness_session_id`、`goal_id`、研究理由、证据引用和预算请求。成功结果返回新 revision、预算变化、artifact hash 和下一步允许动作。
 
@@ -137,7 +137,7 @@ Kernel 接受 `prepare`、`propose_hypothesis`、`open_episode`、`continue`、`
 
 Study 使用 `CREATED`、`PREPARING`、`READY`、`EXPLORING`、`JOB_RUNNING`、`GATE_READY`、`GATE_RUNNING`、`COMPLETED`、`EXHAUSTED`、`BLOCKED` 和 `FAILED` 状态。
 
-项目使用自身的 SQLite 数据库保存 Study 状态和控制记录，建议采用 WAL。数据库至少包含 studies、controller_leases、actions、action_attempts、hypotheses、budget_reservations、jobs、certificates 和 study_events。Prompt、metrics、candidate 和 evaluation 结果由项目自己的 Artifact Store 保存，数据库只保存索引、状态、hash 和引用。
+项目使用自身的 SQLite 数据库保存 Study 状态和控制记录，并启用 WAL。当前 schema version 7 在 Controller、Hypothesis 与 Candidate 表之外维护 `selection_manifests`、`selection_samples`、`evaluation_runs`、`evaluation_actions`、`evaluation_call_results` 和 `budget_reservations`。Checkpoint Prompt、Selection manifest、Candidate Prompt 与成功 Evaluation 的聚合 Evidence JSON 由项目自己的私有内容寻址 Artifact Store 保存；数据库保存 Candidate identity 与 lineage、Evaluation scope 与 attempt、冻结 evaluator route、私有调用结果、状态、hash、预算结算和 opaque reference。Harness Job identity 只记录为某个 Evaluation attempt 的进程内执行句柄，并通过 `prompt-optimization/evaluation-job` Session Event 与持久化 Run 关联。作为模型可见 Tool 输入，Candidate 提交参数也会按 Harness 规则保留在 Session 日志中。原始 Selection 输入、期望输出和逐调用输出不会进入 Session；每次 Selection 模型调用前会写入 `prompt-optimization/evaluation-llm-request` 重建事件，其中只包含 Artifact reference、template identity、调用坐标、冻结 evaluator 配置及 system/user Prompt hash。Gate 与 completion certificate 表仍未实现。
 
 Harness Session Event 记录 Goal、Study 绑定和模型可见交互；SQLite 记录实验事实；Artifact Store 记录实验产物。三个来源通过 opaque ID 和 hash 关联，不复制各自拥有的完整状态。
 
@@ -153,13 +153,13 @@ Agent 的观测只包含目标、约束、prompt hash、checkpoint hash、领域
 
 Harness Goal Round 是外层思考轮数限制，不是硬预算。Kernel 强制执行最大 episode 数、candidate 数、模型调用数、selection 样本数、gate 请求数、protected 执行次数、并发 Job 数和 wall time。
 
-Agent 可以在剩余硬预算内分配资源，但预算请求在动作开始前预留，动作提交后结算，取消或失败按稳定规则释放。并发动作不能通过分别读取旧余额突破总预算。
+Agent 可以在剩余硬预算内分配资源。`materialize_candidate` 在 Candidate、Artifact metadata、Study Artifact scope 与 revision 提交的同一 SQLite transaction 中原子扣减一个 `candidates` 单位。`screen_candidate` 在启动 Job 前原子预留一个 `episodes` 单位。`evaluate_candidate` 根据冻结 Selection manifest 的样本数与重复次数，在同一 transaction 中预留一个 `episodes` 单位、两组配对调用所需的 `model_calls`，以及 baseline/Candidate 两侧所需的 `selection_samples`。成功 settlement 提交全部预留。Selection 每次首次持久化调用结果时，会在同一 transaction 中提交对应的 `model_calls` 与 `selection_samples` 用量；后续取消、超时或 worker 失败保留这些已消费额度，只释放未消费余额。Job admission、绑定失败或尚无完成调用的失败会释放全部预留。余额按 `hard_limit - used - reserved` 计算，幂等重放与 recovery 不会重复预留或扣减，并发动作不能通过分别读取旧余额突破总预算。
 
 ## 并发与恢复
 
 每个 Study 只有一个 Controller Lease，Lease 绑定 Harness session、Goal 和 revision。Session fork 默认只读，新 Session 必须经过人类授权才能取得控制权。
 
-实验动作先写入 `PREPARED`，节点或阶段完成后写入持久化 checkpoint，最终原子写入 `COMMITTED` 和新 Study revision。Harness Job 丢失不等于实验事实丢失；恢复操作根据持久化 action、checkpoint 和 artifact 判断继续、提交或失败，不重复执行已经提交的步骤。
+Candidate 物化先写入唯一 `prepared` action，再原子写入 Artifact，最后在第二个 SQLite transaction 中提交 Candidate、lineage、Artifact metadata、预算和新 Study revision。相同幂等键可恢复该 prepared action；其他 Study mutation 会返回 `ACTION_IN_PROGRESS`，不能越过未完成动作。Screen 与 Selection preparation 都在一个 transaction 中创建持久化 Evaluation Run、首个 attempt 与全部预算 reservation，再由 Local Provider 启动并绑定 Harness Job。Selection Run 还冻结 checkpoint/Candidate Prompt reference、可信 manifest hash 与 evaluator route；每个完成的模型调用先写入私有 `evaluation_call_results`，崩溃恢复只重放缺失调用。Kernel settlement 先于 Job 终态；持久化 Run 是实验事实，Job ID 只是进程内 attempt handle。Harness 重启后，只有在记录的 Job 已不存在时才能显式 `recover`，恢复会沿用 Run、reservation 与已有调用结果并递增 attempt。
 
 ## 晋级和完成证书
 
@@ -177,10 +177,12 @@ Prompt Optimization Policy 拒绝没有有效 completion certificate 的 Goal �
 |---|---|
 | `packages/prompt-optimization/prompt-optimization/` | Service Definition 和公共类型 |
 | `packages/prompt-optimization/prompt-optimization-local/` | 本地确定性运行时 Provider |
-| `packages/prompt-optimization/tool-prompt-optimization/` | 模型工具 Consumer 和展示逻辑 |
-| `packages/prompt-optimization/prompt-optimization-policy/` | 权限、审批、Goal 完成和控制权策略 |
+| `packages/prompt-optimization/tool-prompt-optimization/` | 模型工具 Consumer、参数校验和 typed JSON 投影 |
+| `packages/prompt-optimization/command-prompt-optimization/` | 人工 Controller Lease 查询、附着、转移和释放命令 |
+| `packages/client/ui-prompt-optimization/` | 基于持久 Session 事件的 Web 会话行展示 |
+| `packages/prompt-optimization/prompt-optimization-policy/` | 权限、审批和 Goal 完成策略 |
 | `packages/bundle/prompt-optimizer/` | opt-in 组合包 |
-| `apps/cli/config/agent-presets/prompt-optimizer/` | Controller Lease 与 Harness Session/Goal 绑定完成后再引入的最小权限 Agent Preset |
+| `apps/cli/config/agent-presets/prompt-optimizer/` | 完整治理闭环验收后再引入的最小权限 Agent Preset |
 | `examples/prompt-optimizer/` | 可运行示例和 keyless snapshot 场景 |
 | `python/prompt-optimization/` | 独立确定性优化内核和实验协议 |
 
@@ -188,23 +190,31 @@ Prompt Optimization Policy 拒绝没有有效 completion certificate 的 Goal �
 
 ## Agent 权限
 
-目标专用 Preset 包含 Goal、Job、Prompt Optimization tools、Ask User 和 compaction，并排除 bash、通用文件系统、Web、subagent 与运行时自修改工具。当前 Hypothesis Ledger 尚无 Controller Lease 或 Harness Session/Goal 绑定，因此仓库不发布可写产品 Preset；写工具只存在于开发示例中。
+目标专用 Preset 包含 Goal、Job、Prompt Optimization tools、Ask User 和 compaction，并排除 bash、通用文件系统、Web tool、subagent 与运行时自修改工具。当前开发组合能够物化 Candidate，执行 `static-v1` Screen 与 `selection-v1` 配对评估，为 episode、模型调用与 Selection 样本原子预留／结算硬预算，并显式恢复丢失 Job，但 protected evaluation、Gate、晋级、completion certificate 与多轮自主 continuation 尚未形成完整闭环，因此仓库仍不发布可写产品 Preset。写工具、人工 Controller 命令和实验 Preset 只存在于开发示例中；Web Bundle 可以加载只读展示插件，但不会因此向 Agent 授予 Prompt Optimization 能力。
 
 Provider 使用 `ctx.subprocess` 管理本地进程、取消和进程树。配置仅允许项目内部入口和明确的环境变量引用，不允许模型提交 executable、cwd、module path 或任意环境变量。
 
 ## 实施阶段
 
-### 2026-08-20 实施记录
+### 2026-08-24 实施记录
 
-当前开发切片落地了盲化观测与 Hypothesis Ledger。仓库自有的 Python/SQLite Study Store 使用 schema version 2，拒绝旧数据库且不提供 pre-release migration；它在一个 `BEGIN IMMEDIATE` 事务中执行幂等重放检查、revision fence、状态与动作权限校验、结构与引用校验、账本修改、canonical 请求／结果审计写入和 revision 递增。`retire` 产生显式 `retired` 状态，每个结果携带稳定 action identity 与前后 revision。
+当前开发切片落地了盲化观测、Controller Lease、Hypothesis Ledger、Candidate/Artifact Foundation、Atomic Screen 与 Selection Evaluation。仓库自有的 Python/SQLite Study Store 使用 schema version 7，拒绝旧数据库且不提供 pre-release migration。`selection_manifests` 与 `selection_samples` 保存可信非 protected 数据集，`evaluation_runs` 保存 scope、冻结 identity 与 attempt，`evaluation_actions` 保存 Screen、Selection 或 recovery 动作及绑定 Job，`evaluation_call_results` 私下保存可恢复的逐调用输出，`budget_reservations` 保存每项资源的预留总量、已提交量、已释放量与 `reserved`、`committed`、`released` 或 `partially_committed` 状态。
 
-版本化 RPC 同时承载 `observe` 与 `hypothesis`。`ctx.promptOptimization` Service Definition 暴露 `observe` 与 `commitHypothesis`，本地 Provider 严格解析 wire 响应，两个模型 Tool（`prompt_optimization_observe`、`prompt_optimization_hypothesis`）组成开发用无密钥 Loader/agent loop 示例。Kernel 根据当前 Study 事实派生动作权限：假设修改为 `execute`，实验与停止仍为 `suggest_only`。自然语言拒绝条件只做有界、非平凡的结构校验，不声明语义可证伪性判断。
+版本化 RPC 除 `observe`、`controller_lease`、`hypothesis` 与 `experiment` 外，还提供内部 `evaluation_bind`、`evaluation_execute`、`evaluation_settle`、`evaluation_abandon` 和 `evaluation_recover`。`ctx.promptOptimization` Service Definition 暴露 `observe(agent, request)`、`commitControllerLease(agent, request)`、`commitHypothesis(agent, request)`、`commitExperiment(agent, request)` 与 `recoverEvaluation(agent, request)`。本地 Provider 只接受 exact live Agent，从 `ctx.goals` 取得当前 Goal，并把可信 Session ID、Goal ID 与 Goal phase 传给 Kernel；模型和命令参数不能提供或覆盖这些 identity。
 
-该切片只赋予开发示例“读取盲化事实并提交一个结构化假设动作”的权限；每次成功后必须重新 Observe。Controller Lease、Harness Session/Goal 绑定、实验、Candidate、预算写入、晋级和完成证书仍未实现，因此仓库不发布可写产品 Preset。Keyless e2e 与正式 snapshot 都通过真实 Tool -> Service -> subprocess -> SQLite 路径运行，并从进程外查询 SQLite 事实；独立性 gate 继续拒绝参考仓库路径和 capability 源码软链接。
+Controller 的 `acquire`、`transfer` 与 `release` 只能通过人工 `/prompt-optimizer` 命令提交。假设、Candidate、Screen 与 recovery 写入都要求调用 Session 和 active Goal 拥有 active Controller Lease。`materialize_candidate` 持久化 Candidate Prompt、lineage、Artifact metadata 与一个 `candidates` 单位；`screen_candidate` 创建 Screen Run 并预留一个 `episodes` 单位；`evaluate_candidate` 要求已成功 Screen 的 Candidate，冻结 checkpoint、manifest 与 evaluator identity，并一起预留 `episodes`、`model_calls` 和 `selection_samples`。Local Provider 启动 `prompt-optimization-evaluation` Job、先绑定 Job identity，再执行 `static-v1` worker 或通过 `ctx.llm` 执行 checkpoint/Candidate 配对调用。Kernel 从可信输入或持久化调用结果重新计算 canonical evidence，并在 Job 进入终态前完成预算 settlement；Provider 不能提交自称成功的 metrics 或 evidence。
 
-### 阶段一：独立基础、盲化观测和 Hypothesis Ledger
+Evaluation Run identity 跨进程重启保持稳定，Harness Job ID 只标识当前进程中的 attempt。Job admission 失败会通过 `evaluation_abandon` 释放 reservation；所有者取消、worker 超时与 worker 失败分别以稳定 reason code 结算并释放预算。记录的 Job 消失后，Agent 只能通过单独的 `prompt_optimization_recover` 动作启动新 attempt；同一 Run 不会重复创建或重复预留预算。
 
-建立项目内部 Python package、SQLite Study Store、版本化 RPC、Service Definition、Local Provider、盲化观测工具、原子假设写工具和独立性 gate。当前完成范围到此为止；Artifact Store、实验协议和后续治理能力属于后续阶段。
+开发示例执行 Goal 创建、人工 attach、observe、一次 hypothesis 写入、Candidate 物化、Screen Job 与 Selection Job，并在每个 mutation 或 settlement 后重新 observe。Study revision 从 3 依次增至 4、5、6、7、8、9 和 10。成功路径将 `episodes` used 从 2 增至 4、`model_calls` 从 0 增至 2、`selection_samples` 从 0 增至 4，将 reservation 清零，并持久化 checkpoint Prompt、Selection manifest、Candidate Prompt 与两个 Evaluation evidence Artifact。
+
+开发专用 Web 入口复用现有 Web 应用、新 Session 的 Agent Preset 选择器和会话 Tool 行。`@deepseek-ai/dsh-client-ui-prompt-optimization` 只根据持久化 Tool 与 `command/run` 事件展示观测、假设、Candidate、Screen、Selection、recovery 和人工 Controller 命令；Evaluation 行显示 Run、Candidate、scope、profile、attempt、Job、冻结 Selection identity、聚合证据、多资源预算状态与 revision，不显示 Prompt 原文、Selection 输入、期望输出、逐调用输出、worker 日志或文件路径。它不调用 Prompt Optimization Service、不读取 SQLite 或 Artifact Store，也不直接修改 Study。
+
+该切片仍不执行 protected evaluation、Gate、晋级 Candidate、签发 completion certificate 或产品级多轮自主 continuation，因此仓库不发布产品级 Prompt Optimizer Preset 或 Bundle。当前 Web 能力不是独立 Dashboard，也不提供 Candidate 对比、直接 Job 控制、晋级控制或浏览器写操作。
+
+### 阶段一：独立基础、账本、Candidate 与原子 Evaluation Foundation
+
+建立项目内部 Python package、SQLite Study Store、版本化 RPC、Service Definition、Local Provider、盲化观测工具、人工 Controller 命令、原子假设写工具、Candidate/Artifact 持久化、`static-v1` Screen 与 `selection-v1` 配对评估协议、Harness Job 适配、多资源预算预留／结算、私有调用 checkpoint、显式 Job 丢失恢复和独立性 gate。Protected evaluation、Gate、晋级、完成证书与产品级多轮自治属于后续阶段。
 
 ### 阶段二：Shadow
 
@@ -220,11 +230,11 @@ Agent 自主组织多轮实验并申请晋级，确定性系统独立裁决，Po
 
 ## 验证策略
 
-当前 Python 测试覆盖 schema version 1 拒绝、version 2 表结构、bootstrap、revision fence、幂等重放与冲突、假设状态转换、动态动作权限、结构与引用校验、canonical 审计记录、路径拒绝和 protected canary 泄漏检查。
+当前 Python 测试覆盖 schema version 7、旧版本拒绝、bootstrap、Controller 与 Hypothesis 状态机、Candidate identity 与 lineage、Artifact 完整性与 reparse metadata 拒绝、Screen/Selection preparation、重复 Screen 拒绝、target/guard 覆盖、三资源 reservation、逐调用预算提交、私有调用 checkpoint、canonical settlement、伪造结果拒绝、确定性评分、Job bind、成功／取消／失败 settlement、abandon、recovery、幂等重放、stale attempt、大型合法 work 和 protected/Selection 泄漏检查。
 
-当前 TypeScript 测试覆盖 Service/Provider 组合、严格 RPC 解析、稳定错误映射、观测与动作 invariant、工具参数约束、插件 dispose，以及真实 Python 子进程的提交、重放、淘汰和拒绝路径。
+当前 TypeScript 测试覆盖 strict RPC parsing、Evaluation/Candidate 与 reservation invariant、exact live Agent 与 active Goal 要求、Job bind-before-worker、settlement-before-terminal、owner cancellation、timeout/failure 分类、admission rollback、live-Job recovery rejection、Session Job correlation、工具参数约束与 Web replay projection。
 
-真实 Loader keyless e2e 与 `test:snapshot` 场景覆盖 observe → hypothesis → observe，并从 Session JSONL 和 SQLite 两个来源核对动作与 revision。真实模型 e2e 在没有密钥时自跳过，并以 SQLite 状态而不是模型声明判定写入成功。Controller Lease、预算竞争、实验恢复、Candidate identity、晋级和 completion certificate 的验证随对应能力一起实现。
+真实 Loader keyless e2e 与 `test:snapshot` 场景覆盖人工 attach 后的 observe → hypothesis → Candidate → Screen Job → observe → Selection Job → settled observe，并从 Session JSONL、SQLite 和 Artifact Store 核对 revision 3 → 10、两条 Job event、三资源预算、私有调用结果和五个内容 hash。真实 Web composition e2e 覆盖新 Session 选择实验 Preset、模式锁定、Screen/Selection 专属会话行、Selection 与 protected 数据排除和刷新恢复；组件测试覆盖 Run/Job、多预算与 aggregate-only 投影。真实模型 e2e 在没有密钥时自跳过，并以持久化状态而不是模型声明判定 Screen 与 Selection settlement。Protected evaluation、晋级和 completion certificate 的验证随对应能力一起实现。
 
 独立性测试扫描 Git symlink、禁止路径字符串、package dependency、Cordis 配置、Python import path 和产物目录，并在临时环境中仅复制 `prompt_optimizer` 仓库运行关键集成测试。
 
@@ -273,12 +283,12 @@ Agent 自主组织多轮实验并申请晋级，确定性系统独立裁决，Po
 4. 建立 Hypothesis Ledger 和硬预算账本。
 5. 建立盲化 Observation Builder 和 protected 泄漏检查。
 6. 建立封闭动作状态机、实验 Executor 和恢复协议。
-7. 建立 Artifact Store、候选身份和 completion certificate。
+7. 建立 Artifact Store、Candidate identity 和 lineage。
 8. 建立版本化 RPC 协议和本地运行入口。
 9. 建立 Prompt Optimization Service Definition。
 10. 建立 Local Provider 和 Harness Job 适配。
 11. 建立模型工具和 typed JSON 输出。
-12. 建立权限、审批、Lease 和 Goal 完成 Policy。
+12. 建立权限、审批、Lease、completion certificate 和 Goal 完成 Policy。
 13. 建立专用 Prompt Optimizer Preset 和 opt-in Bundle。
 14. 建立独立可运行 example、keyless fixture 和 snapshot。
 15. 完成基础观测与账本、Shadow、Bounded control 和 Autonomous 四阶段验证。

@@ -5,12 +5,13 @@
     "revision": 3,
     "state": "exploring",
     "objective": "Improve Chinese product-query segmentation precision.",
-    "prompt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "prompt_sha256": "42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c",
     "aggregate_metrics": {
       "baseline_score_bps": 8210,
       "current_score_bps": 8340,
       "evaluated_cases": 120
-    }
+    },
+    "checkpoint_prompt": "Segment Chinese product queries conservatively. Return only JSON with a segments array."
   },
   "failure_clusters": [
     {
@@ -46,6 +47,16 @@
       "name": "candidates",
       "hard_limit": 32,
       "used": 7
+    },
+    {
+      "name": "model_calls",
+      "hard_limit": 20,
+      "used": 0
+    },
+    {
+      "name": "selection_samples",
+      "hard_limit": 100,
+      "used": 0
     }
   ],
   "artifact_refs": [
@@ -56,5 +67,31 @@
       "sample_id": "protected-1",
       "payload": "TOP_SECRET_PROTECTED_SAMPLE"
     }
-  ]
+  ],
+  "selection_manifest": {
+    "manifest_id": "selection-segmentation-v1",
+    "task": "segmentation_boundaries",
+    "repeat_count": 1,
+    "samples": [
+      {
+        "sample_id": "selection-target-1",
+        "input": "华为mate60pro手机壳",
+        "expected_segments": [
+          "华为",
+          "mate60pro",
+          "手机壳"
+        ],
+        "cluster_id": "cluster-model-suffix"
+      },
+      {
+        "sample_id": "selection-guard-1",
+        "input": "苹果手机充电器",
+        "expected_segments": [
+          "苹果手机",
+          "充电器"
+        ],
+        "cluster_id": null
+      }
+    ]
+  }
 }

@@ -1,5 +1,9 @@
 {
   "event_types": [
+    "goal/change",
+    "command/run",
+    "prompt-optimization/controller-change",
+    "command/done",
     "agent/inbox/spliced",
     "turn/start",
     "agent/inbox/spliced",
@@ -44,39 +48,160 @@
     "assistant/chunk",
     "assistant/chunk",
     "assistant/message",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "prompt-optimization/evaluation-job",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "prompt-optimization/evaluation-job",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "prompt-optimization/evaluation-llm-request",
+    "prompt-optimization/evaluation-llm-request",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/chunk",
+    "assistant/message",
     "step/end",
     "turn/end"
   ],
   "tool_calls": [
     {
       "name": "prompt_optimization_observe",
-      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":3}"
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4}"
     },
     {
       "name": "prompt_optimization_hypothesis",
-      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":3,\"idempotency_key\":\"agent-propose-1\",\"operation\":\"propose\",\"hypothesis_id\":\"hypothesis-2\",\"statement\":\"Adding explicit compound-noun counterexamples should reduce over-segmentation.\",\"falsification_condition\":\"Reject when the model-suffix cluster score does not improve by 50 bps.\",\"target_cluster_ids\":[\"cluster-model-suffix\"],\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Cluster evidence shows suffix boundaries dominate remaining failures.\"}"
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4,\"idempotency_key\":\"agent-propose-1\",\"operation\":\"propose\",\"hypothesis_id\":\"hypothesis-2\",\"statement\":\"Adding explicit compound-noun counterexamples should reduce over-segmentation.\",\"falsification_condition\":\"Reject when the model-suffix cluster score does not improve by 50 bps.\",\"target_cluster_ids\":[\"cluster-model-suffix\"],\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Cluster evidence shows suffix boundaries dominate remaining failures.\"}"
     },
     {
       "name": "prompt_optimization_observe",
-      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4}"
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5}"
+    },
+    {
+      "name": "prompt_optimization_experiment",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5,\"idempotency_key\":\"agent-candidate-1\",\"operation\":\"materialize_candidate\",\"hypothesis_id\":\"hypothesis-2\",\"parent_candidate_ids\":[],\"candidate_prompt\":\"Segment compound product-model suffixes as one unit unless aggregate evidence identifies an explicit lexical boundary.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize one bounded Prompt that directly tests the proposed suffix-boundary hypothesis.\"}"
+    },
+    {
+      "name": "prompt_optimization_observe",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6}"
+    },
+    {
+      "name": "prompt_optimization_experiment",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6,\"idempotency_key\":\"agent-screen-1\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9\",\"evaluation_profile\":\"static-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run one deterministic structural Screen before choosing the next research action.\"}"
+    },
+    {
+      "name": "job_output",
+      "arguments": "{\"job_id\":\"prompt-optimization-evaluation-1\",\"wait\":true,\"timeout_ms\":5000}"
+    },
+    {
+      "name": "prompt_optimization_observe",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8}"
+    },
+    {
+      "name": "prompt_optimization_experiment",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8,\"idempotency_key\":\"agent-selection-1\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Compare the screened Candidate against the frozen checkpoint on trusted Selection data.\"}"
+    },
+    {
+      "name": "job_output",
+      "arguments": "{\"job_id\":\"prompt-optimization-evaluation-2\",\"wait\":true,\"timeout_ms\":5000}"
+    },
+    {
+      "name": "prompt_optimization_observe",
+      "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":10}"
     }
   ],
   "tool_results": [
     {
-      "revision": 3,
+      "revision": 4,
+      "controller": {
+        "status": "owned",
+        "lease_generation": 1
+      },
       "hypothesis_ids": [
         "hypothesis-1"
       ],
+      "candidate_ids": [],
       "allowed_actions": [
         {
           "kind": "propose_hypothesis",
           "mode": "execute",
-          "reason": "The study accepts one revision-fenced hypothesis mutation."
+          "reason": "The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation."
         },
         {
           "kind": "request_experiment",
-          "mode": "suggest_only",
-          "reason": "A mutable hypothesis exists, but no experiment executor is installed."
+          "mode": "execute",
+          "reason": "The active Goal may materialize one Candidate."
         },
         {
           "kind": "stop",
@@ -90,11 +215,15 @@
       "hypothesis_id": "hypothesis-2",
       "operation": "propose",
       "status": "proposed",
-      "previous_revision": 3,
-      "new_revision": 4
+      "previous_revision": 4,
+      "new_revision": 5
     },
     {
-      "revision": 4,
+      "revision": 5,
+      "controller": {
+        "status": "owned",
+        "lease_generation": 1
+      },
       "hypotheses": [
         {
           "hypothesis_id": "hypothesis-1",
@@ -105,16 +234,465 @@
           "status": "proposed"
         }
       ],
+      "candidates": [],
       "allowed_actions": [
         {
           "kind": "propose_hypothesis",
           "mode": "execute",
-          "reason": "The study accepts one revision-fenced hypothesis mutation."
+          "reason": "The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation."
         },
         {
           "kind": "request_experiment",
+          "mode": "execute",
+          "reason": "The active Goal may materialize one Candidate."
+        },
+        {
+          "kind": "stop",
           "mode": "suggest_only",
-          "reason": "A mutable hypothesis exists, but no experiment executor is installed."
+          "reason": "The agent may recommend stopping, but this slice cannot terminate the study."
+        }
+      ]
+    },
+    {
+      "action_id": "candidate-action-088176bf1b415cf4fea092b699e9d61ae3296500030e70c5e27e89f604ceca4b",
+      "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+      "hypothesis_id": "hypothesis-2",
+      "operation": "materialize_candidate",
+      "status": "materialized",
+      "generation": 1,
+      "parent_candidate_ids": [],
+      "prompt_artifact_ref": "artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+      "prompt_sha256": "04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+      "budget": {
+        "name": "candidates",
+        "committed": 1,
+        "remaining": 24
+      },
+      "previous_revision": 5,
+      "new_revision": 6
+    },
+    {
+      "revision": 6,
+      "controller": {
+        "status": "owned",
+        "lease_generation": 1
+      },
+      "candidates": [
+        {
+          "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+          "hypothesis_id": "hypothesis-2",
+          "generation": 1
+        }
+      ],
+      "evaluations": [],
+      "budget": {
+        "counters": [
+          {
+            "name": "episodes",
+            "hard_limit": 8,
+            "used": 2,
+            "reserved": 0,
+            "remaining": 6
+          },
+          {
+            "name": "candidates",
+            "hard_limit": 32,
+            "used": 8,
+            "reserved": 0,
+            "remaining": 24
+          },
+          {
+            "name": "model_calls",
+            "hard_limit": 20,
+            "used": 0,
+            "reserved": 0,
+            "remaining": 20
+          },
+          {
+            "name": "selection_samples",
+            "hard_limit": 100,
+            "used": 0,
+            "reserved": 0,
+            "remaining": 100
+          }
+        ]
+      },
+      "allowed_actions": [
+        {
+          "kind": "propose_hypothesis",
+          "mode": "execute",
+          "reason": "The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation."
+        },
+        {
+          "kind": "request_experiment",
+          "mode": "execute",
+          "reason": "The active Goal may materialize one Candidate or screen one materialized Candidate."
+        },
+        {
+          "kind": "stop",
+          "mode": "suggest_only",
+          "reason": "The agent may recommend stopping, but this slice cannot terminate the study."
+        }
+      ]
+    },
+    {
+      "action_id": "evaluation-action-deb2a6d19b5f70d0d57877139da56e3625c5550577ac927cd54910a3dd04567c",
+      "operation": "screen_candidate",
+      "evaluation_run_id": "evaluation-run-0575dcf394f697eec7bce16bca0b55176f942ec4802ba38e9339814fa22877fa",
+      "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+      "evaluation_scope": "screen",
+      "evaluation_profile": "static-v1",
+      "status": "running",
+      "attempt": 1,
+      "job_id": "prompt-optimization-evaluation-1",
+      "budgets": [
+        {
+          "name": "episodes",
+          "reserved": 1,
+          "remaining": 5
+        }
+      ],
+      "previous_revision": 6,
+      "new_revision": 7
+    },
+    {
+      "job_output": "{\"evaluation_run_id\":\"evaluation-run-0575dcf394f697eec7bce16bca0b55176f942ec4802ba38e9339814fa22877fa\",\"candidate_id\":\"candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9\",\"status\":\"completed\",\"attempt\":1,\"evidence_ref\":\"artifact:sha256:a247e24d9fe9153e34481b2adc243045ce1bfaeae59827539bb0264a5020493e\",\"previous_revision\":7,\"new_revision\":8}\n[status: completed, revision 8]"
+    },
+    {
+      "revision": 8,
+      "controller": {
+        "status": "owned",
+        "lease_generation": 1
+      },
+      "candidates": [
+        {
+          "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+          "hypothesis_id": "hypothesis-2",
+          "generation": 1
+        }
+      ],
+      "evaluations": [
+        {
+          "evaluation_run_id": "evaluation-run-0575dcf394f697eec7bce16bca0b55176f942ec4802ba38e9339814fa22877fa",
+          "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+          "evaluation_scope": "screen",
+          "evaluation_profile": "static-v1",
+          "status": "completed",
+          "attempt": 1,
+          "aggregate_metrics": [
+            {
+              "name": "prompt_bytes",
+              "value": 118
+            },
+            {
+              "name": "prompt_nonempty_lines",
+              "value": 1
+            },
+            {
+              "name": "prompt_unique_terms",
+              "value": 16
+            },
+            {
+              "name": "static_screen_pass_bps",
+              "value": 10000
+            }
+          ],
+          "evidence_ref": "artifact:sha256:a247e24d9fe9153e34481b2adc243045ce1bfaeae59827539bb0264a5020493e",
+          "budgets": [
+            {
+              "name": "episodes",
+              "amount": 1,
+              "committed": 1,
+              "released": 0,
+              "reserved": 0,
+              "status": "committed"
+            }
+          ]
+        }
+      ],
+      "budget": {
+        "counters": [
+          {
+            "name": "episodes",
+            "hard_limit": 8,
+            "used": 3,
+            "reserved": 0,
+            "remaining": 5
+          },
+          {
+            "name": "candidates",
+            "hard_limit": 32,
+            "used": 8,
+            "reserved": 0,
+            "remaining": 24
+          },
+          {
+            "name": "model_calls",
+            "hard_limit": 20,
+            "used": 0,
+            "reserved": 0,
+            "remaining": 20
+          },
+          {
+            "name": "selection_samples",
+            "hard_limit": 100,
+            "used": 0,
+            "reserved": 0,
+            "remaining": 100
+          }
+        ]
+      },
+      "allowed_actions": [
+        {
+          "kind": "propose_hypothesis",
+          "mode": "execute",
+          "reason": "The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation."
+        },
+        {
+          "kind": "request_experiment",
+          "mode": "execute",
+          "reason": "The active Goal may materialize one Candidate or evaluate one screened Candidate on selection-v1."
+        },
+        {
+          "kind": "stop",
+          "mode": "suggest_only",
+          "reason": "The agent may recommend stopping, but this slice cannot terminate the study."
+        }
+      ]
+    },
+    {
+      "action_id": "evaluation-action-6b327c94223c1f5c151e43bddc8911e73829ca843f9df1075b46b758798a2c25",
+      "operation": "evaluate_candidate",
+      "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+      "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+      "evaluation_scope": "selection",
+      "evaluation_profile": "selection-v1",
+      "status": "running",
+      "attempt": 1,
+      "job_id": "prompt-optimization-evaluation-2",
+      "budgets": [
+        {
+          "name": "episodes",
+          "reserved": 1,
+          "remaining": 4
+        },
+        {
+          "name": "model_calls",
+          "reserved": 2,
+          "remaining": 18
+        },
+        {
+          "name": "selection_samples",
+          "reserved": 4,
+          "remaining": 96
+        }
+      ],
+      "selection": {
+        "checkpoint_sha256": "42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c",
+        "manifest_sha256": "546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256",
+        "sample_count": 2,
+        "repeat_count": 1,
+        "evaluator_provider": "prompt-optimizer-mock",
+        "evaluator_model": "prompt-optimizer-mock"
+      },
+      "previous_revision": 8,
+      "new_revision": 9
+    },
+    {
+      "job_output": "{\"evaluation_run_id\":\"evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb\",\"candidate_id\":\"candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9\",\"status\":\"completed\",\"attempt\":1,\"evidence_ref\":\"artifact:sha256:99d1abbe9fb21ee5e8b25f13b2d970a30ad8b9509b210bf300966cedcdba03c9\",\"previous_revision\":9,\"new_revision\":10}\n[status: completed, revision 10]"
+    },
+    {
+      "revision": 10,
+      "controller": {
+        "status": "owned",
+        "lease_generation": 1
+      },
+      "candidates": [
+        {
+          "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+          "hypothesis_id": "hypothesis-2",
+          "generation": 1
+        }
+      ],
+      "evaluations": [
+        {
+          "evaluation_run_id": "evaluation-run-0575dcf394f697eec7bce16bca0b55176f942ec4802ba38e9339814fa22877fa",
+          "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+          "evaluation_scope": "screen",
+          "evaluation_profile": "static-v1",
+          "status": "completed",
+          "attempt": 1,
+          "aggregate_metrics": [
+            {
+              "name": "prompt_bytes",
+              "value": 118
+            },
+            {
+              "name": "prompt_nonempty_lines",
+              "value": 1
+            },
+            {
+              "name": "prompt_unique_terms",
+              "value": 16
+            },
+            {
+              "name": "static_screen_pass_bps",
+              "value": 10000
+            }
+          ],
+          "evidence_ref": "artifact:sha256:a247e24d9fe9153e34481b2adc243045ce1bfaeae59827539bb0264a5020493e",
+          "budgets": [
+            {
+              "name": "episodes",
+              "amount": 1,
+              "committed": 1,
+              "released": 0,
+              "reserved": 0,
+              "status": "committed"
+            }
+          ]
+        },
+        {
+          "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+          "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+          "evaluation_scope": "selection",
+          "evaluation_profile": "selection-v1",
+          "selection_manifest_sha256": "546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256",
+          "status": "completed",
+          "attempt": 1,
+          "aggregate_metrics": [
+            {
+              "name": "guard_baseline_f1_bps",
+              "value": 10000
+            },
+            {
+              "name": "guard_candidate_f1_bps",
+              "value": 10000
+            },
+            {
+              "name": "guard_delta_f1_bps",
+              "value": 0
+            },
+            {
+              "name": "guard_sample_count",
+              "value": 1
+            },
+            {
+              "name": "overall_baseline_f1_bps",
+              "value": 8334
+            },
+            {
+              "name": "overall_candidate_f1_bps",
+              "value": 10000
+            },
+            {
+              "name": "overall_delta_f1_bps",
+              "value": 1666
+            },
+            {
+              "name": "parse_failure_count",
+              "value": 0
+            },
+            {
+              "name": "selection_call_count",
+              "value": 2
+            },
+            {
+              "name": "selection_repeat_count",
+              "value": 1
+            },
+            {
+              "name": "selection_sample_count",
+              "value": 2
+            },
+            {
+              "name": "target_baseline_f1_bps",
+              "value": 6667
+            },
+            {
+              "name": "target_candidate_f1_bps",
+              "value": 10000
+            },
+            {
+              "name": "target_delta_f1_bps",
+              "value": 3333
+            },
+            {
+              "name": "target_sample_count",
+              "value": 1
+            }
+          ],
+          "evidence_ref": "artifact:sha256:99d1abbe9fb21ee5e8b25f13b2d970a30ad8b9509b210bf300966cedcdba03c9",
+          "budgets": [
+            {
+              "name": "episodes",
+              "amount": 1,
+              "committed": 1,
+              "released": 0,
+              "reserved": 0,
+              "status": "committed"
+            },
+            {
+              "name": "model_calls",
+              "amount": 2,
+              "committed": 2,
+              "released": 0,
+              "reserved": 0,
+              "status": "committed"
+            },
+            {
+              "name": "selection_samples",
+              "amount": 4,
+              "committed": 4,
+              "released": 0,
+              "reserved": 0,
+              "status": "committed"
+            }
+          ]
+        }
+      ],
+      "budget": {
+        "counters": [
+          {
+            "name": "episodes",
+            "hard_limit": 8,
+            "used": 4,
+            "reserved": 0,
+            "remaining": 4
+          },
+          {
+            "name": "candidates",
+            "hard_limit": 32,
+            "used": 8,
+            "reserved": 0,
+            "remaining": 24
+          },
+          {
+            "name": "model_calls",
+            "hard_limit": 20,
+            "used": 2,
+            "reserved": 0,
+            "remaining": 18
+          },
+          {
+            "name": "selection_samples",
+            "hard_limit": 100,
+            "used": 4,
+            "reserved": 0,
+            "remaining": 96
+          }
+        ]
+      },
+      "allowed_actions": [
+        {
+          "kind": "propose_hypothesis",
+          "mode": "execute",
+          "reason": "The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation."
+        },
+        {
+          "kind": "request_experiment",
+          "mode": "execute",
+          "reason": "The active Goal may materialize one Candidate."
         },
         {
           "kind": "stop",
@@ -125,10 +703,14 @@
     }
   ],
   "protection_flags_false": true,
-  "final_output": "Committed hypothesis-2 and re-observed segmentation-v1 at revision 4. The kernel enforced the revision fence; still no experiment execution, candidate generation, budget spend, protected-data access, or promotion occurred.",
+  "final_output": "Committed hypothesis-2, materialized one Candidate, completed its static Screen and paired Selection Evaluation Jobs, and re-observed segmentation-v1 at revision 10. The Kernel persisted aggregate Selection deltas and committed the reserved episodes, model_calls, and selection_samples budgets. No protected evaluation, Gate, promotion, or Goal completion occurred.",
   "persistence": {
     "event_types": [
       "session",
+      "goal/change",
+      "command/run",
+      "prompt-optimization/controller-change",
+      "command/done",
       "agent/inbox/spliced",
       "turn/start",
       "agent/inbox/spliced",
@@ -173,15 +755,128 @@
       "assistant/chunk",
       "assistant/chunk",
       "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "prompt-optimization/evaluation-job",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "prompt-optimization/evaluation-job",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "prompt-optimization/evaluation-llm-request",
+      "prompt-optimization/evaluation-llm-request",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
+      "tool/call",
+      "tool/result",
+      "step/end",
+      "step/start",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/chunk",
+      "assistant/message",
       "step/end",
       "turn/end"
     ],
-    "tool_call_count": 3,
-    "tool_result_count": 3
+    "controller_change_count": 1,
+    "evaluation_job_count": 2,
+    "evaluation_llm_request_count": 2,
+    "tool_call_count": 11,
+    "tool_result_count": 11
+  },
+  "artifact_store": {
+    "object_count": 5,
+    "prompt_sha256": "04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+    "byte_size": 118,
+    "content_hash_matches": true,
+    "content_matches_candidate_prompt": true,
+    "checkpoint_prompt_count": 1,
+    "selection_manifest_count": 1,
+    "evaluation_evidence_count": 2,
+    "all_content_hashes_match": true
   },
   "database": {
-    "schema_version": 2,
-    "study_revision": 4,
+    "schema_version": 7,
+    "study_revision": 10,
+    "controller_leases": [
+      {
+        "generation": 1,
+        "status": "active",
+        "acquired_revision": 4,
+        "ended_revision": null
+      }
+    ],
+    "controller_actions": [
+      {
+        "operation": "acquire",
+        "expected_revision": 3,
+        "committed_revision": 4
+      }
+    ],
     "hypotheses": [
       {
         "hypothesis_id": "hypothesis-1",
@@ -210,40 +905,232 @@
         "rationale": "Cluster evidence shows suffix boundaries dominate remaining failures."
       }
     ],
-    "actions": [
+    "hypothesis_actions": [
       {
         "action_id": "hypothesis-action-4a1057fe617dabe26fa4fb623090948a527aadc7db6196a7ae959beb08a03a72",
         "operation": "propose",
         "hypothesis_id": "hypothesis-2",
-        "expected_revision": 3,
-        "committed_revision": 4,
-        "request_sha256": "65f2c0bcdb2eeaabef5ea609814759d85fdee3641e5e5c8d1f66c65060b162ae",
-        "request": {
-          "evidence_refs": [
-            "artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
-          ],
-          "expected_revision": 3,
-          "falsification_condition": "Reject when the model-suffix cluster score does not improve by 50 bps.",
-          "hypothesis_id": "hypothesis-2",
-          "idempotency_key": "agent-propose-1",
-          "operation": "propose",
-          "rationale": "Cluster evidence shows suffix boundaries dominate remaining failures.",
-          "statement": "Adding explicit compound-noun counterexamples should reduce over-segmentation.",
-          "study_id": "segmentation-v1",
-          "target_cluster_ids": [
-            "cluster-model-suffix"
-          ]
-        },
-        "result": {
-          "action_id": "hypothesis-action-4a1057fe617dabe26fa4fb623090948a527aadc7db6196a7ae959beb08a03a72",
-          "hypothesis_id": "hypothesis-2",
-          "new_revision": 4,
-          "operation": "propose",
-          "previous_revision": 3,
-          "schema_version": 1,
-          "status": "proposed",
-          "study_id": "segmentation-v1"
-        }
+        "controller_generation": 1,
+        "expected_revision": 4,
+        "committed_revision": 5
+      }
+    ],
+    "candidate_actions": [
+      {
+        "action_id": "candidate-action-088176bf1b415cf4fea092b699e9d61ae3296500030e70c5e27e89f604ceca4b",
+        "operation": "materialize_candidate",
+        "hypothesis_id": "hypothesis-2",
+        "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+        "prompt_artifact_ref": "artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+        "prompt_sha256": "04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+        "prompt_byte_size": 118,
+        "controller_generation": 1,
+        "expected_revision": 5,
+        "committed_revision": 6,
+        "status": "committed",
+        "parent_candidate_ids": [],
+        "request_contains_prompt_content": false
+      }
+    ],
+    "candidates": [
+      {
+        "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+        "hypothesis_id": "hypothesis-2",
+        "status": "materialized",
+        "generation": 1,
+        "prompt_artifact_ref": "artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+        "prompt_sha256": "04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+        "created_action_id": "candidate-action-088176bf1b415cf4fea092b699e9d61ae3296500030e70c5e27e89f604ceca4b",
+        "created_revision": 6
+      }
+    ],
+    "candidate_parents": [],
+    "evaluation_runs": [
+      {
+        "evaluation_run_id": "evaluation-run-0575dcf394f697eec7bce16bca0b55176f942ec4802ba38e9339814fa22877fa",
+        "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+        "evaluation_scope": "screen",
+        "evaluation_profile": "static-v1",
+        "checkpoint_prompt_ref": null,
+        "candidate_prompt_ref": null,
+        "selection_manifest_id": null,
+        "selection_manifest_sha256": null,
+        "evaluator_provider": null,
+        "evaluator_model": null,
+        "evaluator_max_tokens": null,
+        "evaluator_reasoning_effort": null,
+        "status": "completed",
+        "current_attempt": 1,
+        "evidence_ref": "artifact:sha256:a247e24d9fe9153e34481b2adc243045ce1bfaeae59827539bb0264a5020493e",
+        "reason_code": null,
+        "created_revision": 7,
+        "settled_revision": 8
+      },
+      {
+        "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+        "candidate_id": "candidate-b3a4163647640cedbff3cecff8549456a4333200ba40312e64ebfb6fe052f1b9",
+        "evaluation_scope": "selection",
+        "evaluation_profile": "selection-v1",
+        "checkpoint_prompt_ref": "artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c",
+        "candidate_prompt_ref": "artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+        "selection_manifest_id": "selection-segmentation-v1",
+        "selection_manifest_sha256": "546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256",
+        "evaluator_provider": "prompt-optimizer-mock",
+        "evaluator_model": "prompt-optimizer-mock",
+        "evaluator_max_tokens": 4096,
+        "evaluator_reasoning_effort": "off",
+        "status": "completed",
+        "current_attempt": 1,
+        "evidence_ref": "artifact:sha256:99d1abbe9fb21ee5e8b25f13b2d970a30ad8b9509b210bf300966cedcdba03c9",
+        "reason_code": null,
+        "created_revision": 9,
+        "settled_revision": 10
+      }
+    ],
+    "evaluation_actions": [
+      {
+        "action_id": "evaluation-action-deb2a6d19b5f70d0d57877139da56e3625c5550577ac927cd54910a3dd04567c",
+        "operation": "screen_candidate",
+        "evaluation_run_id": "evaluation-run-0575dcf394f697eec7bce16bca0b55176f942ec4802ba38e9339814fa22877fa",
+        "attempt": 1,
+        "status": "completed",
+        "job_id": "prompt-optimization-evaluation-1",
+        "expected_revision": 6,
+        "committed_revision": 7
+      },
+      {
+        "action_id": "evaluation-action-6b327c94223c1f5c151e43bddc8911e73829ca843f9df1075b46b758798a2c25",
+        "operation": "evaluate_candidate",
+        "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+        "attempt": 1,
+        "status": "completed",
+        "job_id": "prompt-optimization-evaluation-2",
+        "expected_revision": 8,
+        "committed_revision": 9
+      }
+    ],
+    "budget_reservations": [
+      {
+        "evaluation_run_id": "evaluation-run-0575dcf394f697eec7bce16bca0b55176f942ec4802ba38e9339814fa22877fa",
+        "budget_name": "episodes",
+        "amount": 1,
+        "committed_amount": 1,
+        "released_amount": 0,
+        "status": "committed",
+        "created_revision": 7,
+        "settled_revision": 8
+      },
+      {
+        "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+        "budget_name": "episodes",
+        "amount": 1,
+        "committed_amount": 1,
+        "released_amount": 0,
+        "status": "committed",
+        "created_revision": 9,
+        "settled_revision": 10
+      },
+      {
+        "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+        "budget_name": "model_calls",
+        "amount": 2,
+        "committed_amount": 2,
+        "released_amount": 0,
+        "status": "committed",
+        "created_revision": 9,
+        "settled_revision": 10
+      },
+      {
+        "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+        "budget_name": "selection_samples",
+        "amount": 4,
+        "committed_amount": 4,
+        "released_amount": 0,
+        "status": "committed",
+        "created_revision": 9,
+        "settled_revision": 10
+      }
+    ],
+    "evaluation_call_results": [
+      {
+        "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+        "call_id": "evaluation-call-49d016d8e9ccff9c116c168fb270905c154fece4e8812ec95d7ad179446469ce",
+        "arm": "baseline",
+        "repeat_index": 1,
+        "output_sha256": "016b64eca6b6b616eecc21fb313390a585ae2ab1243d9f302218c100434f9456",
+        "created_attempt": 1
+      },
+      {
+        "evaluation_run_id": "evaluation-run-c701185afcf051b2835a7750211c695a14e9610189e21eb7e185f264fea8ffbb",
+        "call_id": "evaluation-call-e0a50f13f5d8a963f40fa3a279f3e024fd1b0ba086d82f0f1b48f757fcdbeee6",
+        "arm": "candidate",
+        "repeat_index": 1,
+        "output_sha256": "54ee49ca6906828e9a95eee104c981a2439395432bc15e60d92acbfaee59b394",
+        "created_attempt": 1
+      }
+    ],
+    "artifact_objects": [
+      {
+        "ref": "artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+        "sha256": "04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3",
+        "kind": "candidate_prompt",
+        "media_type": "text/plain; charset=utf-8",
+        "byte_size": 118,
+        "created_action_id": "candidate-action-088176bf1b415cf4fea092b699e9d61ae3296500030e70c5e27e89f604ceca4b"
+      },
+      {
+        "ref": "artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c",
+        "sha256": "42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c",
+        "kind": "checkpoint_prompt",
+        "media_type": "text/plain; charset=utf-8",
+        "byte_size": 87,
+        "created_action_id": "seed:segmentation-v1:checkpoint"
+      },
+      {
+        "ref": "artifact:sha256:546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256",
+        "sha256": "546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256",
+        "kind": "selection_manifest",
+        "media_type": "application/json; charset=utf-8",
+        "byte_size": 399,
+        "created_action_id": "seed:segmentation-v1:selection-manifest"
+      },
+      {
+        "ref": "artifact:sha256:99d1abbe9fb21ee5e8b25f13b2d970a30ad8b9509b210bf300966cedcdba03c9",
+        "sha256": "99d1abbe9fb21ee5e8b25f13b2d970a30ad8b9509b210bf300966cedcdba03c9",
+        "kind": "evaluation_evidence",
+        "media_type": "application/json; charset=utf-8",
+        "byte_size": 993,
+        "created_action_id": "evaluation-action-6b327c94223c1f5c151e43bddc8911e73829ca843f9df1075b46b758798a2c25"
+      },
+      {
+        "ref": "artifact:sha256:a247e24d9fe9153e34481b2adc243045ce1bfaeae59827539bb0264a5020493e",
+        "sha256": "a247e24d9fe9153e34481b2adc243045ce1bfaeae59827539bb0264a5020493e",
+        "kind": "evaluation_evidence",
+        "media_type": "application/json; charset=utf-8",
+        "byte_size": 258,
+        "created_action_id": "evaluation-action-deb2a6d19b5f70d0d57877139da56e3625c5550577ac927cd54910a3dd04567c"
+      }
+    ],
+    "budgets": [
+      {
+        "name": "episodes",
+        "hard_limit": 8,
+        "used": 4
+      },
+      {
+        "name": "candidates",
+        "hard_limit": 32,
+        "used": 8
+      },
+      {
+        "name": "model_calls",
+        "hard_limit": 20,
+        "used": 2
+      },
+      {
+        "name": "selection_samples",
+        "hard_limit": 100,
+        "used": 4
       }
     ]
   }

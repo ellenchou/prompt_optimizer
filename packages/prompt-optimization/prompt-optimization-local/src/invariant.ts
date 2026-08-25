@@ -11,10 +11,10 @@ export const name = 'prompt-optimization-local-invariant'
 export const inject = ['invariants']
 
 /**
- * No runtime invariant: the Service Definition companion validates every
- * successful observation or committed action event; this provider's private
- * process configuration has no independently observable relationship after
- * publication.
+ * No runtime invariant: the Service Definition companion validates observations,
+ * Controller Lease and Evaluation Session ordering, committed research
+ * actions, and terminal Evaluation settlements. This provider's private process
+ * configuration has no independently observable relationship after publication.
  */
 const install: InvariantInstaller = () => {}
 

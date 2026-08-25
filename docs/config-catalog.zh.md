@@ -1378,7 +1378,7 @@ export interface PlanModeConfig {
 
 ## `@deepseek-ai/dsh-prompt-optimization-local`
 
-需要：`subprocess`
+需要：`subprocess` · `agents` · `goals` · `jobs` · `llm`
 
 ```ts config-catalog
 /** Trusted deployment configuration for the local deterministic kernel. */
@@ -1389,18 +1389,26 @@ export interface Config {
   kernelRoot: string
   /** SQLite study database path; resolved from the Harness process cwd. */
   databasePath: string
+  /** Private content-addressed Artifact Store root; resolved from the Harness process cwd. */
+  artifactRoot: string
   /** Optional trusted seed imported idempotently before the service becomes injectable. */
   seedFile?: string
   /** Per-request timeout in milliseconds. */
   timeoutMs?: number
   /** Complete stdout and diagnostic-tail byte cap. */
   maxOutputBytes?: number
+  /** Dedicated response cap for one shared Selection work payload. */
+  selectionWorkMaxOutputBytes?: number
   /** Process-tree termination grace in milliseconds. */
   graceMs?: number
+  /** Maximum wall time for one background Screen or Selection Evaluation worker. */
+  evaluationTimeoutMs?: number
+  /** Selection evaluator output cap used when the Agent has no explicit maxTokens. */
+  selectionMaxTokens?: number
 }
 ```
 
-来源：[`packages/prompt-optimization/prompt-optimization-local/src/index.ts:26`](../packages/prompt-optimization/prompt-optimization-local/src/index.ts)
+来源：[`packages/prompt-optimization/prompt-optimization-local/src/index.ts:71`](../packages/prompt-optimization/prompt-optimization-local/src/index.ts)
 
 <a id="deepseek-aidsh-pwsh-local"></a>
 
@@ -3076,6 +3084,7 @@ export interface Config {
 - `@deepseek-ai/dsh-client-ui-model-selection`（[`packages/client/ui-model-selection/src/index.ts`](../packages/client/ui-model-selection/src/index.ts)）
 - `@deepseek-ai/dsh-client-ui-permission-presets`（[`packages/client/ui-permission-presets/src/index.ts`](../packages/client/ui-permission-presets/src/index.ts)）
 - `@deepseek-ai/dsh-client-ui-plan`（[`packages/client/ui-plan/src/index.ts`](../packages/client/ui-plan/src/index.ts)）
+- `@deepseek-ai/dsh-client-ui-prompt-optimization`（[`packages/client/ui-prompt-optimization/src/index.ts`](../packages/client/ui-prompt-optimization/src/index.ts)）
 - `@deepseek-ai/dsh-client-ui-settings`（[`packages/client/ui-settings/src/index.ts`](../packages/client/ui-settings/src/index.ts)）
 - `@deepseek-ai/dsh-client-ui-settings-general`（[`packages/client/ui-settings-general/src/index.ts`](../packages/client/ui-settings-general/src/index.ts)）
 - `@deepseek-ai/dsh-client-ui-settings-models`（[`packages/client/ui-settings-models/src/index.ts`](../packages/client/ui-settings-models/src/index.ts)）
@@ -3093,6 +3102,7 @@ export interface Config {
 - `@deepseek-ai/dsh-command-compact` — 需要 `commands` · `compact`（[`packages/compaction/command-compact/src/index.ts`](../packages/compaction/command-compact/src/index.ts)）
 - `@deepseek-ai/dsh-command-feedback` — 需要 `commands`（[`packages/feedback/command-feedback/src/index.ts`](../packages/feedback/command-feedback/src/index.ts)）
 - `@deepseek-ai/dsh-command-goal` — 需要 `commands` · `goals`（[`packages/goal/command-goal/src/index.ts`](../packages/goal/command-goal/src/index.ts)）
+- `@deepseek-ai/dsh-command-prompt-optimization` — 需要 `agents` · `commands` · `promptOptimization`（[`packages/prompt-optimization/command-prompt-optimization/src/index.ts`](../packages/prompt-optimization/command-prompt-optimization/src/index.ts)）
 - `@deepseek-ai/dsh-commands`（[`packages/interaction/commands/src/index.ts`](../packages/interaction/commands/src/index.ts)）
 - `@deepseek-ai/dsh-cordis-client-runner`（[`packages/extensions/cordis-client-runner/src/index.ts`](../packages/extensions/cordis-client-runner/src/index.ts)）
 - `@deepseek-ai/dsh-fs-e2b` — 需要 `e2b`（[`packages/e2b/fs-e2b/src/index.ts`](../packages/e2b/fs-e2b/src/index.ts)）

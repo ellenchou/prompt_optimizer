@@ -35,6 +35,8 @@ const liveConfig = join(testsDir, '..', 'cordis.yml')
 const replayConfig = join(testsDir, '..', 'cordis.snapshot.yml')
 const minimalLiveConfig = join(testsDir, '..', 'minimal.cordis.yml')
 const minimalReplayConfig = join(testsDir, '..', 'minimal.snapshot.cordis.yml')
+const promptOptimizationLiveConfig = join(testsDir, 'prompt-optimization-event.cordis.yml')
+const promptOptimizationReplayConfig = join(testsDir, 'prompt-optimization-event.snapshot.cordis.yml')
 const runtimeBin = fileURLToPath(new URL('../../../packages/examples/jsonrpc-demo/src/bin.ts', import.meta.url))
 const repoTsconfig = fileURLToPath(new URL('../../../tsconfig.json', import.meta.url))
 
@@ -79,6 +81,8 @@ interface SdkScenario {
   expectedToolDescriptions?: Readonly<Record<string, string>>
   /** Expected runtime-context state in the real assembled request. */
   runtimeContext?: false | { includes: readonly string[]; excludes: readonly string[] }
+  /** Session event types required in the persisted and SDK notification outputs. */
+  expectedEventTypes?: readonly string[]
 }
 
 const SCENARIOS: SdkScenario[] = [
@@ -87,6 +91,12 @@ const SCENARIOS: SdkScenario[] = [
     prompt: 'Reply with exactly: SDK snapshot OK',
     sessionId: 'sdk-snapshot-text',
     children: 0,
+    configs: { live: promptOptimizationLiveConfig, replay: promptOptimizationReplayConfig },
+    expectedEventTypes: [
+      'prompt-optimization/controller-change',
+      'prompt-optimization/evaluation-job',
+      'prompt-optimization/evaluation-llm-request',
+    ],
   },
   {
     name: 'bash-tool',
@@ -427,6 +437,20 @@ describe('TypeScript SDK snapshots over the jsonrpc runtime', () => {
         params: { status: 'idle' },
       })
       expect(observedFiles).toEqual(scenario.expectedFiles ?? {})
+      if (scenario.expectedEventTypes !== undefined) {
+        const parent = ordered[0]
+        if (parent === undefined) throw new Error(`${scenario.name} has no parent session log`)
+        const persistedTypes = parent.content.trimEnd().split('\n')
+          .slice(1)
+          .map(line => (JSON.parse(line) as { type?: unknown }).type)
+        const notifiedTypes = notifications.flatMap(notification => notification.method === 'session.event'
+          ? [(notification.params.event as { type?: unknown }).type]
+          : [])
+        for (const eventType of scenario.expectedEventTypes) {
+          expect(persistedTypes).toContain(eventType)
+          expect(notifiedTypes).toContain(eventType)
+        }
+      }
       if (scenario.expectedTools !== undefined) {
         const parent = ordered[0]
         if (parent === undefined) throw new Error(`${scenario.name} has no parent session log`)

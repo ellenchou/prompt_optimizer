@@ -1,0 +1,550 @@
+[
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-observe-1",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-observe-1",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-hypothesis-1",
+        "name": "prompt_optimization_hypothesis",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4,\"idempotency_key\":\"web-propose-1\",\"operation\":\"propose\",\"hypothesis_id\":\"hypothesis-web-1\",\"statement\":\"Adding explicit compound-noun counterexamples should reduce over-segmentation.\",\"falsification_condition\":\"Reject when the model-suffix cluster score does not improve by 50 bps.\",\"target_cluster_ids\":[\"cluster-model-suffix\"],\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"The aggregate suffix cluster remains the largest observed failure mode.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-hypothesis-1",
+          "name": "prompt_optimization_hypothesis",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4,\"idempotency_key\":\"web-propose-1\",\"operation\":\"propose\",\"hypothesis_id\":\"hypothesis-web-1\",\"statement\":\"Adding explicit compound-noun counterexamples should reduce over-segmentation.\",\"falsification_condition\":\"Reject when the model-suffix cluster score does not improve by 50 bps.\",\"target_cluster_ids\":[\"cluster-model-suffix\"],\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"The aggregate suffix cluster remains the largest observed failure mode.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-observe-2",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-observe-2",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-experiment-1",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5,\"idempotency_key\":\"web-candidate-1\",\"operation\":\"materialize_candidate\",\"hypothesis_id\":\"hypothesis-web-1\",\"parent_candidate_ids\":[],\"candidate_prompt\":\"Segment compound product-model suffixes as one unit unless aggregate evidence identifies an explicit lexical boundary.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize one bounded Prompt that directly tests the proposed suffix-boundary hypothesis.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-experiment-1",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5,\"idempotency_key\":\"web-candidate-1\",\"operation\":\"materialize_candidate\",\"hypothesis_id\":\"hypothesis-web-1\",\"parent_candidate_ids\":[],\"candidate_prompt\":\"Segment compound product-model suffixes as one unit unless aggregate evidence identifies an explicit lexical boundary.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize one bounded Prompt that directly tests the proposed suffix-boundary hypothesis.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-observe-3",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-observe-3",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-screen-1",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6,\"idempotency_key\":\"web-screen-1\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"static-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run one deterministic structural Screen before choosing the next research action.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-screen-1",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6,\"idempotency_key\":\"web-screen-1\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"static-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run one deterministic structural Screen before choosing the next research action.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-job-output-1",
+        "name": "job_output",
+        "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-1\",\"wait\":true,\"timeout_ms\":5000}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-job-output-1",
+          "name": "job_output",
+          "arguments": "{\"job_id\":\"prompt-optimization-evaluation-1\",\"wait\":true,\"timeout_ms\":5000}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-observe-4",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-observe-4",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-selection-1",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8,\"idempotency_key\":\"web-selection-1\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Compare the screened Candidate against the frozen checkpoint on trusted Selection data.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-selection-1",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8,\"idempotency_key\":\"web-selection-1\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Compare the screened Candidate against the frozen checkpoint on trusted Selection data.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-job-output-2",
+        "name": "job_output",
+        "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-2\",\"wait\":true,\"timeout_ms\":5000}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-job-output-2",
+          "name": "job_output",
+          "arguments": "{\"job_id\":\"prompt-optimization-evaluation-2\",\"wait\":true,\"timeout_ms\":5000}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "{\"outputs\":[{\"sample_id\":\"selection-target-1\",\"segments\":[\"华为mate60pro\",\"手机壳\"]},{\"sample_id\":\"selection-guard-1\",\"segments\":[\"苹果手机\",\"充电器\"]}]}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "{\"outputs\":[{\"sample_id\":\"selection-target-1\",\"segments\":[\"华为mate60pro\",\"手机壳\"]},{\"sample_id\":\"selection-guard-1\",\"segments\":[\"苹果手机\",\"充电器\"]}]}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "{\"outputs\":[{\"sample_id\":\"selection-target-1\",\"segments\":[\"华为\",\"mate60pro\",\"手机壳\"]},{\"sample_id\":\"selection-guard-1\",\"segments\":[\"苹果手机\",\"充电器\"]}]}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "{\"outputs\":[{\"sample_id\":\"selection-target-1\",\"segments\":[\"华为\",\"mate60pro\",\"手机壳\"]},{\"sample_id\":\"selection-guard-1\",\"segments\":[\"苹果手机\",\"充电器\"]}]}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-observe-5",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":10}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-observe-5",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":10}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "已提交可证伪假设、物化 Candidate，并依次完成静态 Screen 与配对 Selection Evaluation。Study 已重新观测到 revision 10，Selection 仅公开聚合质量差值，相关硬预算均已提交；尚未执行 protected evaluation、Gate、晋级或完成判定。"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "已提交可证伪假设、物化 Candidate，并依次完成静态 Screen 与配对 Selection Evaluation。Study 已重新观测到 revision 10，Selection 仅公开聚合质量差值，相关硬预算均已提交；尚未执行 protected evaluation、Gate、晋级或完成判定。"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 512,
+          "outputTokens": 96
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  }
+]

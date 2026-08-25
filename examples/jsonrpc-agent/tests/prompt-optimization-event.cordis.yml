@@ -1,0 +1,9 @@
+# Live SDK snapshot composition with one deterministic Prompt Optimization
+# Controller event appended by a test-only Loader fixture.
+- id: base
+  name: '@deepseek-ai/cordis-plugin-include'
+  config:
+    path: ../cordis.yml
+
+- id: prompt-optimization-sdk-event
+  name: './fixtures/prompt-optimization-sdk-event.ts'

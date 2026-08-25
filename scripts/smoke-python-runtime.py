@@ -53,7 +53,53 @@ return (ctx) => {
         return [{ type: 'text', text: String(value) }]
       }
     },
-    async execute(args) {
+    async execute(args, exec) {
+      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')
+      exec.agent.session.append('prompt-optimization/controller-change', {
+        version: 1,
+        actionId: `controller-action-${'1'.repeat(64)}`,
+        studyId: 'sdk-snapshot-study',
+        operation: 'acquire',
+        leaseId: `controller-lease-${'2'.repeat(64)}`,
+        leaseGeneration: 1,
+        status: 'active',
+        harnessSessionId: String(exec.agent.session.id),
+        goalId: 'sdk-snapshot-goal',
+        previousRevision: 3,
+        newRevision: 4,
+      })
+      exec.agent.session.append('prompt-optimization/evaluation-job', {
+        version: 1,
+        actionId: `evaluation-action-${'3'.repeat(64)}`,
+        studyId: 'sdk-snapshot-study',
+        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,
+        candidateId: `candidate-${'5'.repeat(64)}`,
+        attempt: 1,
+        jobId: 'prompt-optimization-evaluation-1',
+        harnessSessionId: String(exec.agent.session.id),
+        goalId: 'sdk-snapshot-goal',
+        previousRevision: 6,
+        newRevision: 7,
+      })
+      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {
+        version: 1,
+        studyId: 'sdk-snapshot-study',
+        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,
+        candidateId: `candidate-${'5'.repeat(64)}`,
+        attempt: 1,
+        callId: `evaluation-call-${'6'.repeat(64)}`,
+        arm: 'baseline',
+        repeatIndex: 1,
+        requestTemplate: 'segmentation-boundaries-v1',
+        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,
+        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,
+        selectionManifestSha256: '8'.repeat(64),
+        evaluatorProvider: 'snapshot-provider',
+        evaluatorModel: 'snapshot-model',
+        evaluatorMaxTokens: 4096,
+        systemPromptSha256: '9'.repeat(64),
+        userPromptSha256: 'a'.repeat(64),
+      })
       return args.value * 2
     }
   }))
@@ -622,6 +668,25 @@ def smoke_sdk_snapshot(base_url: str, executable: Path, update_snapshots: bool) 
             raise AssertionError(f"advanced snapshot emitted unexpected subagent lifecycle: {methods}")
         if not any(event.get("type") == "tool/code-dispatch" for event in result.events):
             raise AssertionError("advanced snapshot emitted no tool/code-dispatch event")
+        controller_events = [
+            event
+            for event in result.events
+            if event.get("type") == "prompt-optimization/controller-change"
+        ]
+        if len(controller_events) != 1:
+            raise AssertionError(
+                f"advanced snapshot expected one Prompt Optimization Controller event: {controller_events}"
+            )
+
+        request_events = [
+            event
+            for event in result.events
+            if event.get("type") == "prompt-optimization/evaluation-llm-request"
+        ]
+        if len(request_events) != 1:
+            raise AssertionError(
+                f"advanced snapshot expected one Prompt Optimization evaluator request event: {request_events}"
+            )
 
         logs = read_session_logs(sessions)
         child_ids = snapshot_child_ids(result)

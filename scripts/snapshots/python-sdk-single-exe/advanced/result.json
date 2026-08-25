@@ -159,7 +159,7 @@
           "index": 0,
           "id": "advanced-define",
           "name": "cordis_define",
-          "argumentsDelta": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args) {\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
+          "argumentsDelta": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args, exec) {\\n      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')\\n      exec.agent.session.append('prompt-optimization/controller-change', {\\n        version: 1,\\n        actionId: `controller-action-${'1'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        operation: 'acquire',\\n        leaseId: `controller-lease-${'2'.repeat(64)}`,\\n        leaseGeneration: 1,\\n        status: 'active',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 3,\\n        newRevision: 4,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-job', {\\n        version: 1,\\n        actionId: `evaluation-action-${'3'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        jobId: 'prompt-optimization-evaluation-1',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 6,\\n        newRevision: 7,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {\\n        version: 1,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        callId: `evaluation-call-${'6'.repeat(64)}`,\\n        arm: 'baseline',\\n        repeatIndex: 1,\\n        requestTemplate: 'segmentation-boundaries-v1',\\n        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,\\n        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,\\n        selectionManifestSha256: '8'.repeat(64),\\n        evaluatorProvider: 'snapshot-provider',\\n        evaluatorModel: 'snapshot-model',\\n        evaluatorMaxTokens: 4096,\\n        systemPromptSha256: '9'.repeat(64),\\n        userPromptSha256: 'a'.repeat(64),\\n      })\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
         }
       }
     },
@@ -177,7 +177,7 @@
             "type": "tool-call",
             "id": "advanced-define",
             "name": "cordis_define",
-            "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args) {\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
+            "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args, exec) {\\n      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')\\n      exec.agent.session.append('prompt-optimization/controller-change', {\\n        version: 1,\\n        actionId: `controller-action-${'1'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        operation: 'acquire',\\n        leaseId: `controller-lease-${'2'.repeat(64)}`,\\n        leaseGeneration: 1,\\n        status: 'active',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 3,\\n        newRevision: 4,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-job', {\\n        version: 1,\\n        actionId: `evaluation-action-${'3'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        jobId: 'prompt-optimization-evaluation-1',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 6,\\n        newRevision: 7,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {\\n        version: 1,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        callId: `evaluation-call-${'6'.repeat(64)}`,\\n        arm: 'baseline',\\n        repeatIndex: 1,\\n        requestTemplate: 'segmentation-boundaries-v1',\\n        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,\\n        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,\\n        selectionManifestSha256: '8'.repeat(64),\\n        evaluatorProvider: 'snapshot-provider',\\n        evaluatorModel: 'snapshot-model',\\n        evaluatorMaxTokens: 4096,\\n        systemPromptSha256: '9'.repeat(64),\\n        userPromptSha256: 'a'.repeat(64),\\n      })\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
           }
         }
       }
@@ -227,7 +227,7 @@
               "type": "tool-call",
               "id": "advanced-define",
               "name": "cordis_define",
-              "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args) {\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
+              "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args, exec) {\\n      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')\\n      exec.agent.session.append('prompt-optimization/controller-change', {\\n        version: 1,\\n        actionId: `controller-action-${'1'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        operation: 'acquire',\\n        leaseId: `controller-lease-${'2'.repeat(64)}`,\\n        leaseGeneration: 1,\\n        status: 'active',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 3,\\n        newRevision: 4,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-job', {\\n        version: 1,\\n        actionId: `evaluation-action-${'3'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        jobId: 'prompt-optimization-evaluation-1',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 6,\\n        newRevision: 7,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {\\n        version: 1,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        callId: `evaluation-call-${'6'.repeat(64)}`,\\n        arm: 'baseline',\\n        repeatIndex: 1,\\n        requestTemplate: 'segmentation-boundaries-v1',\\n        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,\\n        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,\\n        selectionManifestSha256: '8'.repeat(64),\\n        evaluatorProvider: 'snapshot-provider',\\n        evaluatorModel: 'snapshot-model',\\n        evaluatorMaxTokens: 4096,\\n        systemPromptSha256: '9'.repeat(64),\\n        userPromptSha256: 'a'.repeat(64),\\n      })\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
             }
           ],
           "source": {
@@ -260,7 +260,7 @@
         "step": 1,
         "callId": "advanced-define",
         "name": "cordis_define",
-        "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args) {\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
+        "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args, exec) {\\n      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')\\n      exec.agent.session.append('prompt-optimization/controller-change', {\\n        version: 1,\\n        actionId: `controller-action-${'1'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        operation: 'acquire',\\n        leaseId: `controller-lease-${'2'.repeat(64)}`,\\n        leaseGeneration: 1,\\n        status: 'active',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 3,\\n        newRevision: 4,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-job', {\\n        version: 1,\\n        actionId: `evaluation-action-${'3'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        jobId: 'prompt-optimization-evaluation-1',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 6,\\n        newRevision: 7,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {\\n        version: 1,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        callId: `evaluation-call-${'6'.repeat(64)}`,\\n        arm: 'baseline',\\n        repeatIndex: 1,\\n        requestTemplate: 'segmentation-boundaries-v1',\\n        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,\\n        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,\\n        selectionManifestSha256: '8'.repeat(64),\\n        evaluatorProvider: 'snapshot-provider',\\n        evaluatorModel: 'snapshot-model',\\n        evaluatorMaxTokens: 4096,\\n        systemPromptSha256: '9'.repeat(64),\\n        userPromptSha256: 'a'.repeat(64),\\n      })\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
       }
     },
     {
@@ -688,8 +688,68 @@
       }
     },
     {
-      "type": "tool/code-dispatch",
+      "type": "prompt-optimization/controller-change",
       "seq": 37,
+      "time": 0,
+      "data": {
+        "version": 1,
+        "actionId": "controller-action-1111111111111111111111111111111111111111111111111111111111111111",
+        "studyId": "sdk-snapshot-study",
+        "operation": "acquire",
+        "leaseId": "controller-lease-2222222222222222222222222222222222222222222222222222222222222222",
+        "leaseGeneration": 1,
+        "status": "active",
+        "harnessSessionId": "{{parent}}",
+        "goalId": "sdk-snapshot-goal",
+        "previousRevision": 3,
+        "newRevision": 4
+      }
+    },
+    {
+      "type": "prompt-optimization/evaluation-job",
+      "seq": 38,
+      "time": 0,
+      "data": {
+        "version": 1,
+        "actionId": "evaluation-action-3333333333333333333333333333333333333333333333333333333333333333",
+        "studyId": "sdk-snapshot-study",
+        "evaluationRunId": "evaluation-run-4444444444444444444444444444444444444444444444444444444444444444",
+        "candidateId": "candidate-5555555555555555555555555555555555555555555555555555555555555555",
+        "attempt": 1,
+        "jobId": "prompt-optimization-evaluation-1",
+        "harnessSessionId": "{{parent}}",
+        "goalId": "sdk-snapshot-goal",
+        "previousRevision": 6,
+        "newRevision": 7
+      }
+    },
+    {
+      "type": "prompt-optimization/evaluation-llm-request",
+      "seq": 39,
+      "time": 0,
+      "data": {
+        "version": 1,
+        "studyId": "sdk-snapshot-study",
+        "evaluationRunId": "evaluation-run-4444444444444444444444444444444444444444444444444444444444444444",
+        "candidateId": "candidate-5555555555555555555555555555555555555555555555555555555555555555",
+        "attempt": 1,
+        "callId": "evaluation-call-6666666666666666666666666666666666666666666666666666666666666666",
+        "arm": "baseline",
+        "repeatIndex": 1,
+        "requestTemplate": "segmentation-boundaries-v1",
+        "promptArtifactRef": "artifact:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+        "selectionManifestRef": "artifact:sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "selectionManifestSha256": "8888888888888888888888888888888888888888888888888888888888888888",
+        "evaluatorProvider": "snapshot-provider",
+        "evaluatorModel": "snapshot-model",
+        "evaluatorMaxTokens": 4096,
+        "systemPromptSha256": "9999999999999999999999999999999999999999999999999999999999999999",
+        "userPromptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "type": "tool/code-dispatch",
+      "seq": 40,
       "time": 0,
       "data": {
         "rootCallId": "advanced-code",
@@ -710,7 +770,7 @@
     },
     {
       "type": "tool/result",
-      "seq": 38,
+      "seq": 41,
       "time": 0,
       "data": {
         "turn": 1,
@@ -744,7 +804,7 @@
     },
     {
       "type": "step/end",
-      "seq": 39,
+      "seq": 42,
       "time": 0,
       "data": {
         "turn": 1,
@@ -753,7 +813,7 @@
     },
     {
       "type": "step/start",
-      "seq": 40,
+      "seq": 43,
       "time": 0,
       "data": {
         "turn": 1,
@@ -762,7 +822,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 41,
+      "seq": 44,
       "time": 0,
       "data": {
         "turn": 1,
@@ -776,7 +836,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 42,
+      "seq": 45,
       "time": 0,
       "data": {
         "turn": 1,
@@ -792,7 +852,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 43,
+      "seq": 46,
       "time": 0,
       "data": {
         "turn": 1,
@@ -811,7 +871,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 44,
+      "seq": 47,
       "time": 0,
       "data": {
         "turn": 1,
@@ -827,7 +887,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 45,
+      "seq": 48,
       "time": 0,
       "data": {
         "turn": 1,
@@ -842,7 +902,7 @@
     },
     {
       "type": "assistant/message",
-      "seq": 46,
+      "seq": 49,
       "time": 0,
       "data": {
         "turn": 1,
@@ -870,17 +930,17 @@
         }
       },
       "sourceEventSeqs": [
-        41,
-        42,
-        43,
         44,
-        45
+        45,
+        46,
+        47,
+        48
       ],
       "surfaceOp": "append"
     },
     {
       "type": "tool/call",
-      "seq": 47,
+      "seq": 50,
       "time": 0,
       "data": {
         "turn": 1,
@@ -892,7 +952,7 @@
     },
     {
       "type": "tool/result",
-      "seq": 48,
+      "seq": 51,
       "time": 0,
       "data": {
         "turn": 1,
@@ -920,13 +980,13 @@
         }
       },
       "sourceEventSeqs": [
-        47
+        50
       ],
       "surfaceOp": "append"
     },
     {
       "type": "step/end",
-      "seq": 49,
+      "seq": 52,
       "time": 0,
       "data": {
         "turn": 1,
@@ -935,7 +995,7 @@
     },
     {
       "type": "step/start",
-      "seq": 50,
+      "seq": 53,
       "time": 0,
       "data": {
         "turn": 1,
@@ -944,7 +1004,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 51,
+      "seq": 54,
       "time": 0,
       "data": {
         "turn": 1,
@@ -958,7 +1018,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 52,
+      "seq": 55,
       "time": 0,
       "data": {
         "turn": 1,
@@ -974,7 +1034,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 53,
+      "seq": 56,
       "time": 0,
       "data": {
         "turn": 1,
@@ -993,7 +1053,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 54,
+      "seq": 57,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1009,7 +1069,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 55,
+      "seq": 58,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1024,7 +1084,7 @@
     },
     {
       "type": "assistant/message",
-      "seq": 56,
+      "seq": 59,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1052,17 +1112,17 @@
         }
       },
       "sourceEventSeqs": [
-        51,
-        52,
-        53,
         54,
-        55
+        55,
+        56,
+        57,
+        58
       ],
       "surfaceOp": "append"
     },
     {
       "type": "tool/call",
-      "seq": 57,
+      "seq": 60,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1074,7 +1134,7 @@
     },
     {
       "type": "tool-workflow/run-start",
-      "seq": 58,
+      "seq": 61,
       "time": 0,
       "data": {
         "runId": "{{workflow-run}}",
@@ -1083,7 +1143,7 @@
     },
     {
       "type": "tool-workflow/agent-start",
-      "seq": 59,
+      "seq": 62,
       "time": 0,
       "data": {
         "runId": "{{workflow-run}}",
@@ -1095,7 +1155,7 @@
     },
     {
       "type": "tool-workflow/agent-end",
-      "seq": 60,
+      "seq": 63,
       "time": 0,
       "data": {
         "runId": "{{workflow-run}}",
@@ -1105,7 +1165,7 @@
     },
     {
       "type": "tool-workflow/run-end",
-      "seq": 61,
+      "seq": 64,
       "time": 0,
       "data": {
         "runId": "{{workflow-run}}",
@@ -1114,7 +1174,7 @@
     },
     {
       "type": "tool/result",
-      "seq": 62,
+      "seq": 65,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1142,13 +1202,13 @@
         }
       },
       "sourceEventSeqs": [
-        57
+        60
       ],
       "surfaceOp": "append"
     },
     {
       "type": "step/end",
-      "seq": 63,
+      "seq": 66,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1157,7 +1217,7 @@
     },
     {
       "type": "step/start",
-      "seq": 64,
+      "seq": 67,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1166,7 +1226,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 65,
+      "seq": 68,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1180,7 +1240,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 66,
+      "seq": 69,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1196,7 +1256,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 67,
+      "seq": 70,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1215,7 +1275,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 68,
+      "seq": 71,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1231,7 +1291,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 69,
+      "seq": 72,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1246,7 +1306,7 @@
     },
     {
       "type": "assistant/message",
-      "seq": 70,
+      "seq": 73,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1274,17 +1334,17 @@
         }
       },
       "sourceEventSeqs": [
-        65,
-        66,
-        67,
         68,
-        69
+        69,
+        70,
+        71,
+        72
       ],
       "surfaceOp": "append"
     },
     {
       "type": "tool/call",
-      "seq": 71,
+      "seq": 74,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1296,7 +1356,7 @@
     },
     {
       "type": "tool/result",
-      "seq": 72,
+      "seq": 75,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1324,13 +1384,13 @@
         }
       },
       "sourceEventSeqs": [
-        71
+        74
       ],
       "surfaceOp": "append"
     },
     {
       "type": "step/end",
-      "seq": 73,
+      "seq": 76,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1339,7 +1399,7 @@
     },
     {
       "type": "step/start",
-      "seq": 74,
+      "seq": 77,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1348,7 +1408,7 @@
     },
     {
       "type": "request/header",
-      "seq": 75,
+      "seq": 78,
       "time": 0,
       "data": {
         "header": {
@@ -1384,7 +1444,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 76,
+      "seq": 79,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1398,7 +1458,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 77,
+      "seq": 80,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1412,7 +1472,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 78,
+      "seq": 81,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1429,7 +1489,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 79,
+      "seq": 82,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1445,7 +1505,7 @@
     },
     {
       "type": "assistant/chunk",
-      "seq": 80,
+      "seq": 83,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1460,7 +1520,7 @@
     },
     {
       "type": "assistant/message",
-      "seq": 81,
+      "seq": 84,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1486,17 +1546,17 @@
         }
       },
       "sourceEventSeqs": [
-        76,
-        77,
-        78,
         79,
-        80
+        80,
+        81,
+        82,
+        83
       ],
       "surfaceOp": "append"
     },
     {
       "type": "step/end",
-      "seq": 82,
+      "seq": 85,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1505,7 +1565,7 @@
     },
     {
       "type": "turn/end",
-      "seq": 83,
+      "seq": 86,
       "time": 0,
       "data": {
         "turn": 1,
@@ -1738,7 +1798,7 @@
               "index": 0,
               "id": "advanced-define",
               "name": "cordis_define",
-              "argumentsDelta": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args) {\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
+              "argumentsDelta": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args, exec) {\\n      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')\\n      exec.agent.session.append('prompt-optimization/controller-change', {\\n        version: 1,\\n        actionId: `controller-action-${'1'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        operation: 'acquire',\\n        leaseId: `controller-lease-${'2'.repeat(64)}`,\\n        leaseGeneration: 1,\\n        status: 'active',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 3,\\n        newRevision: 4,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-job', {\\n        version: 1,\\n        actionId: `evaluation-action-${'3'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        jobId: 'prompt-optimization-evaluation-1',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 6,\\n        newRevision: 7,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {\\n        version: 1,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        callId: `evaluation-call-${'6'.repeat(64)}`,\\n        arm: 'baseline',\\n        repeatIndex: 1,\\n        requestTemplate: 'segmentation-boundaries-v1',\\n        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,\\n        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,\\n        selectionManifestSha256: '8'.repeat(64),\\n        evaluatorProvider: 'snapshot-provider',\\n        evaluatorModel: 'snapshot-model',\\n        evaluatorMaxTokens: 4096,\\n        systemPromptSha256: '9'.repeat(64),\\n        userPromptSha256: 'a'.repeat(64),\\n      })\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
             }
           }
         }
@@ -1762,7 +1822,7 @@
                 "type": "tool-call",
                 "id": "advanced-define",
                 "name": "cordis_define",
-                "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args) {\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
+                "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args, exec) {\\n      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')\\n      exec.agent.session.append('prompt-optimization/controller-change', {\\n        version: 1,\\n        actionId: `controller-action-${'1'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        operation: 'acquire',\\n        leaseId: `controller-lease-${'2'.repeat(64)}`,\\n        leaseGeneration: 1,\\n        status: 'active',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 3,\\n        newRevision: 4,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-job', {\\n        version: 1,\\n        actionId: `evaluation-action-${'3'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        jobId: 'prompt-optimization-evaluation-1',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 6,\\n        newRevision: 7,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {\\n        version: 1,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        callId: `evaluation-call-${'6'.repeat(64)}`,\\n        arm: 'baseline',\\n        repeatIndex: 1,\\n        requestTemplate: 'segmentation-boundaries-v1',\\n        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,\\n        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,\\n        selectionManifestSha256: '8'.repeat(64),\\n        evaluatorProvider: 'snapshot-provider',\\n        evaluatorModel: 'snapshot-model',\\n        evaluatorMaxTokens: 4096,\\n        systemPromptSha256: '9'.repeat(64),\\n        userPromptSha256: 'a'.repeat(64),\\n      })\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
               }
             }
           }
@@ -1830,7 +1890,7 @@
                   "type": "tool-call",
                   "id": "advanced-define",
                   "name": "cordis_define",
-                  "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args) {\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
+                  "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args, exec) {\\n      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')\\n      exec.agent.session.append('prompt-optimization/controller-change', {\\n        version: 1,\\n        actionId: `controller-action-${'1'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        operation: 'acquire',\\n        leaseId: `controller-lease-${'2'.repeat(64)}`,\\n        leaseGeneration: 1,\\n        status: 'active',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 3,\\n        newRevision: 4,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-job', {\\n        version: 1,\\n        actionId: `evaluation-action-${'3'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        jobId: 'prompt-optimization-evaluation-1',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 6,\\n        newRevision: 7,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {\\n        version: 1,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        callId: `evaluation-call-${'6'.repeat(64)}`,\\n        arm: 'baseline',\\n        repeatIndex: 1,\\n        requestTemplate: 'segmentation-boundaries-v1',\\n        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,\\n        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,\\n        selectionManifestSha256: '8'.repeat(64),\\n        evaluatorProvider: 'snapshot-provider',\\n        evaluatorModel: 'snapshot-model',\\n        evaluatorMaxTokens: 4096,\\n        systemPromptSha256: '9'.repeat(64),\\n        userPromptSha256: 'a'.repeat(64),\\n      })\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
                 }
               ],
               "source": {
@@ -1869,7 +1929,7 @@
             "step": 1,
             "callId": "advanced-define",
             "name": "cordis_define",
-            "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args) {\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
+            "arguments": "{\"plugin\": {\"kind\": \"new\", \"idPrefix\": \"snap\"}, \"name\": \"Snapshot Double\", \"purpose\": \"Expose a deterministic doubling tool for executable snapshot verification.\", \"code\": {\"host\": \"return (ctx) => {\\n  harness.registerTool(ctx, harness.defineTool({\\n    name: 'snapshot_double',\\n    description: 'Double a number for executable snapshot verification.',\\n    parameters: { value: { type: 'number', required: true } },\\n    output: {\\n      schema: { type: 'number' },\\n      render(_args, value) {\\n        return [{ type: 'text', text: String(value) }]\\n      }\\n    },\\n    async execute(args, exec) {\\n      if (exec.agent === undefined) throw new Error('snapshot_double requires an Agent execution')\\n      exec.agent.session.append('prompt-optimization/controller-change', {\\n        version: 1,\\n        actionId: `controller-action-${'1'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        operation: 'acquire',\\n        leaseId: `controller-lease-${'2'.repeat(64)}`,\\n        leaseGeneration: 1,\\n        status: 'active',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 3,\\n        newRevision: 4,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-job', {\\n        version: 1,\\n        actionId: `evaluation-action-${'3'.repeat(64)}`,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        jobId: 'prompt-optimization-evaluation-1',\\n        harnessSessionId: String(exec.agent.session.id),\\n        goalId: 'sdk-snapshot-goal',\\n        previousRevision: 6,\\n        newRevision: 7,\\n      })\\n      exec.agent.session.append('prompt-optimization/evaluation-llm-request', {\\n        version: 1,\\n        studyId: 'sdk-snapshot-study',\\n        evaluationRunId: `evaluation-run-${'4'.repeat(64)}`,\\n        candidateId: `candidate-${'5'.repeat(64)}`,\\n        attempt: 1,\\n        callId: `evaluation-call-${'6'.repeat(64)}`,\\n        arm: 'baseline',\\n        repeatIndex: 1,\\n        requestTemplate: 'segmentation-boundaries-v1',\\n        promptArtifactRef: `artifact:sha256:${'7'.repeat(64)}`,\\n        selectionManifestRef: `artifact:sha256:${'8'.repeat(64)}`,\\n        selectionManifestSha256: '8'.repeat(64),\\n        evaluatorProvider: 'snapshot-provider',\\n        evaluatorModel: 'snapshot-model',\\n        evaluatorMaxTokens: 4096,\\n        systemPromptSha256: '9'.repeat(64),\\n        userPromptSha256: 'a'.repeat(64),\\n      })\\n      return args.value * 2\\n    }\\n  }))\\n}\\n\"}}"
           }
         }
       }
@@ -2435,8 +2495,86 @@
       "payload": {
         "sessionId": "{{parent}}",
         "event": {
-          "type": "tool/code-dispatch",
+          "type": "prompt-optimization/controller-change",
           "seq": 37,
+          "time": 0,
+          "data": {
+            "version": 1,
+            "actionId": "controller-action-1111111111111111111111111111111111111111111111111111111111111111",
+            "studyId": "sdk-snapshot-study",
+            "operation": "acquire",
+            "leaseId": "controller-lease-2222222222222222222222222222222222222222222222222222222222222222",
+            "leaseGeneration": 1,
+            "status": "active",
+            "harnessSessionId": "{{parent}}",
+            "goalId": "sdk-snapshot-goal",
+            "previousRevision": 3,
+            "newRevision": 4
+          }
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "payload": {
+        "sessionId": "{{parent}}",
+        "event": {
+          "type": "prompt-optimization/evaluation-job",
+          "seq": 38,
+          "time": 0,
+          "data": {
+            "version": 1,
+            "actionId": "evaluation-action-3333333333333333333333333333333333333333333333333333333333333333",
+            "studyId": "sdk-snapshot-study",
+            "evaluationRunId": "evaluation-run-4444444444444444444444444444444444444444444444444444444444444444",
+            "candidateId": "candidate-5555555555555555555555555555555555555555555555555555555555555555",
+            "attempt": 1,
+            "jobId": "prompt-optimization-evaluation-1",
+            "harnessSessionId": "{{parent}}",
+            "goalId": "sdk-snapshot-goal",
+            "previousRevision": 6,
+            "newRevision": 7
+          }
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "payload": {
+        "sessionId": "{{parent}}",
+        "event": {
+          "type": "prompt-optimization/evaluation-llm-request",
+          "seq": 39,
+          "time": 0,
+          "data": {
+            "version": 1,
+            "studyId": "sdk-snapshot-study",
+            "evaluationRunId": "evaluation-run-4444444444444444444444444444444444444444444444444444444444444444",
+            "candidateId": "candidate-5555555555555555555555555555555555555555555555555555555555555555",
+            "attempt": 1,
+            "callId": "evaluation-call-6666666666666666666666666666666666666666666666666666666666666666",
+            "arm": "baseline",
+            "repeatIndex": 1,
+            "requestTemplate": "segmentation-boundaries-v1",
+            "promptArtifactRef": "artifact:sha256:7777777777777777777777777777777777777777777777777777777777777777",
+            "selectionManifestRef": "artifact:sha256:8888888888888888888888888888888888888888888888888888888888888888",
+            "selectionManifestSha256": "8888888888888888888888888888888888888888888888888888888888888888",
+            "evaluatorProvider": "snapshot-provider",
+            "evaluatorModel": "snapshot-model",
+            "evaluatorMaxTokens": 4096,
+            "systemPromptSha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "userPromptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      }
+    },
+    {
+      "method": "session.event",
+      "payload": {
+        "sessionId": "{{parent}}",
+        "event": {
+          "type": "tool/code-dispatch",
+          "seq": 40,
           "time": 0,
           "data": {
             "rootCallId": "advanced-code",
@@ -2463,7 +2601,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool/result",
-          "seq": 38,
+          "seq": 41,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2503,7 +2641,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/end",
-          "seq": 39,
+          "seq": 42,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2518,7 +2656,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/start",
-          "seq": 40,
+          "seq": 43,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2533,7 +2671,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 41,
+          "seq": 44,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2553,7 +2691,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 42,
+          "seq": 45,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2575,7 +2713,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 43,
+          "seq": 46,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2600,7 +2738,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 44,
+          "seq": 47,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2622,7 +2760,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 45,
+          "seq": 48,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2643,7 +2781,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/message",
-          "seq": 46,
+          "seq": 49,
           "time": 0,
           "data": {
             "turn": 1,
@@ -2671,11 +2809,11 @@
             }
           },
           "sourceEventSeqs": [
-            41,
-            42,
-            43,
             44,
-            45
+            45,
+            46,
+            47,
+            48
           ],
           "surfaceOp": "append"
         }
@@ -2687,7 +2825,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool/call",
-          "seq": 47,
+          "seq": 50,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3153,7 +3291,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool/result",
-          "seq": 48,
+          "seq": 51,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3181,7 +3319,7 @@
             }
           },
           "sourceEventSeqs": [
-            47
+            50
           ],
           "surfaceOp": "append"
         }
@@ -3193,7 +3331,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/end",
-          "seq": 49,
+          "seq": 52,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3208,7 +3346,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/start",
-          "seq": 50,
+          "seq": 53,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3223,7 +3361,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 51,
+          "seq": 54,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3243,7 +3381,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 52,
+          "seq": 55,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3265,7 +3403,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 53,
+          "seq": 56,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3290,7 +3428,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 54,
+          "seq": 57,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3312,7 +3450,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 55,
+          "seq": 58,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3333,7 +3471,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/message",
-          "seq": 56,
+          "seq": 59,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3361,11 +3499,11 @@
             }
           },
           "sourceEventSeqs": [
-            51,
-            52,
-            53,
             54,
-            55
+            55,
+            56,
+            57,
+            58
           ],
           "surfaceOp": "append"
         }
@@ -3377,7 +3515,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool/call",
-          "seq": 57,
+          "seq": 60,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3395,7 +3533,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool-workflow/run-start",
-          "seq": 58,
+          "seq": 61,
           "time": 0,
           "data": {
             "runId": "{{workflow-run}}",
@@ -3653,7 +3791,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool-workflow/agent-start",
-          "seq": 59,
+          "seq": 62,
           "time": 0,
           "data": {
             "runId": "{{workflow-run}}",
@@ -3875,7 +4013,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool-workflow/agent-end",
-          "seq": 60,
+          "seq": 63,
           "time": 0,
           "data": {
             "runId": "{{workflow-run}}",
@@ -3891,7 +4029,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool-workflow/run-end",
-          "seq": 61,
+          "seq": 64,
           "time": 0,
           "data": {
             "runId": "{{workflow-run}}",
@@ -3906,7 +4044,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool/result",
-          "seq": 62,
+          "seq": 65,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3934,7 +4072,7 @@
             }
           },
           "sourceEventSeqs": [
-            57
+            60
           ],
           "surfaceOp": "append"
         }
@@ -3946,7 +4084,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/end",
-          "seq": 63,
+          "seq": 66,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3961,7 +4099,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/start",
-          "seq": 64,
+          "seq": 67,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3976,7 +4114,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 65,
+          "seq": 68,
           "time": 0,
           "data": {
             "turn": 1,
@@ -3996,7 +4134,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 66,
+          "seq": 69,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4018,7 +4156,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 67,
+          "seq": 70,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4043,7 +4181,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 68,
+          "seq": 71,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4065,7 +4203,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 69,
+          "seq": 72,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4086,7 +4224,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/message",
-          "seq": 70,
+          "seq": 73,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4114,11 +4252,11 @@
             }
           },
           "sourceEventSeqs": [
-            65,
-            66,
-            67,
             68,
-            69
+            69,
+            70,
+            71,
+            72
           ],
           "surfaceOp": "append"
         }
@@ -4130,7 +4268,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool/call",
-          "seq": 71,
+          "seq": 74,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4148,7 +4286,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "tool/result",
-          "seq": 72,
+          "seq": 75,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4176,7 +4314,7 @@
             }
           },
           "sourceEventSeqs": [
-            71
+            74
           ],
           "surfaceOp": "append"
         }
@@ -4188,7 +4326,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/end",
-          "seq": 73,
+          "seq": 76,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4203,7 +4341,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/start",
-          "seq": 74,
+          "seq": 77,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4218,7 +4356,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "request/header",
-          "seq": 75,
+          "seq": 78,
           "time": 0,
           "data": {
             "header": {
@@ -4260,7 +4398,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 76,
+          "seq": 79,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4280,7 +4418,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 77,
+          "seq": 80,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4300,7 +4438,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 78,
+          "seq": 81,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4323,7 +4461,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 79,
+          "seq": 82,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4345,7 +4483,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/chunk",
-          "seq": 80,
+          "seq": 83,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4366,7 +4504,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "assistant/message",
-          "seq": 81,
+          "seq": 84,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4392,11 +4530,11 @@
             }
           },
           "sourceEventSeqs": [
-            76,
-            77,
-            78,
             79,
-            80
+            80,
+            81,
+            82,
+            83
           ],
           "surfaceOp": "append"
         }
@@ -4408,7 +4546,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "step/end",
-          "seq": 82,
+          "seq": 85,
           "time": 0,
           "data": {
             "turn": 1,
@@ -4423,7 +4561,7 @@
         "sessionId": "{{parent}}",
         "event": {
           "type": "turn/end",
-          "seq": 83,
+          "seq": 86,
           "time": 0,
           "data": {
             "turn": 1,

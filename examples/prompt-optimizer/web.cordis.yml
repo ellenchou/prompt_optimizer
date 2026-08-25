@@ -1,0 +1,11 @@
+# Development-only Web overlay for the Prompt Optimization Selection Evaluation slice.
+# It keeps the shipped Web application and disables automatic Goal continuation
+# because protected evaluation, promotion, and completion certificates are not implemented.
+
+- id: webserver
+  config:
+    host: 127.0.0.1
+    port: 3082
+
+- id: goal-round-driver
+  disabled: true

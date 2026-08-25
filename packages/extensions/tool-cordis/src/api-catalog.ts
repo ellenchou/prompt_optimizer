@@ -975,16 +975,34 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     description: 'Abstract blind-observation service; implementations own persistence and protocol mechanics.',
     methods: [
       {
-        signature: 'abstract observe(request: ObserveRequest): Promise<Observation>',
+        signature: 'abstract observe(agent: Agent, request: ObserveRequest): Promise<Observation>',
         description: 'Read a revision-fenced observation containing only aggregate, model-safe facts.',
-        parameters: [{ name: 'request', description: 'study identity, optional revision fence, and cancellation.' }],
+        parameters: [{ name: 'agent', description: 'exact live Agent supplying caller-relative Session and Goal identity.' }, { name: 'request', description: 'study identity, optional revision fence, and cancellation.' }],
         returns: 'the complete blind observation.',
       },
       {
-        signature: 'abstract commitHypothesis(request: HypothesisRequest): Promise<HypothesisAction>',
-        description: 'Commit one atomic hypothesis operation under a revision fence and idempotency key.',
-        parameters: [{ name: 'request', description: 'study identity, revision fence, operation, and cancellation.' }],
+        signature: 'abstract commitControllerLease(agent: Agent, request: ControllerLeaseRequest): Promise<ControllerLeaseAction>',
+        description: 'Commit one human-authorized Controller Lease mutation for an exact live Agent and current Goal.',
+        parameters: [{ name: 'agent', description: 'exact live Agent supplying Session and Goal identity.' }, { name: 'request', description: 'Study revision fence, operation, idempotency key, and cancellation.' }],
+        returns: 'the committed Controller Lease action.',
+      },
+      {
+        signature: 'abstract commitHypothesis(agent: Agent, request: HypothesisRequest): Promise<HypothesisAction>',
+        description: 'Commit one atomic hypothesis operation under a revision fence, idempotency key, and Controller Lease.',
+        parameters: [{ name: 'agent', description: 'exact live Agent whose Session and Goal must own the Lease.' }, { name: 'request', description: 'study identity, revision fence, operation, and cancellation.' }],
         returns: 'the committed hypothesis action.',
+      },
+      {
+        signature: 'abstract commitExperiment(agent: Agent, request: ExperimentRequest): Promise<ExperimentAction>',
+        description: 'Commit one bounded Candidate materialization or start one asynchronous Screen or Selection Evaluation.',
+        parameters: [{ name: 'agent', description: 'exact live Agent whose Session and Goal must own the Lease.' }, { name: 'request', description: 'closed experiment operation with its revision, identity, and evidence fields.' }],
+        returns: 'a committed Candidate action or a durable Evaluation Run bound to a Harness Job.',
+      },
+      {
+        signature: 'abstract recoverEvaluation(agent: Agent, request: EvaluationRecoveryRequest): Promise<EvaluationAction>',
+        description: 'Start a new Harness Job attempt for one durable non-terminal Evaluation Run.',
+        parameters: [{ name: 'agent', description: 'exact live Agent whose Session and Goal must own the Lease.' }, { name: 'request', description: 'revision-fenced, idempotent recovery request.' }],
+        returns: 'the durable run and newly bound process-local Job attempt.',
       },
     ],
   },
@@ -2423,11 +2441,43 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'options', description: 'the full request. A LOOP-built request carries the process-local {@link markAgentLoopRequest} identity and arrives deep-frozen (mutation throws): its content is a pure function of the session log (the reconstructability Agent Note), so listeners read it, never rewrite it. Hand-built calls do not carry that marker; their messages already obey the immutable creation contract.' }],
   },
   {
+    name: 'prompt-optimization/candidate-committed',
+    mode: 'emit',
+    signature: '\'prompt-optimization/candidate-committed\'(action: CandidateAction): void',
+    summary: 'Announce one Candidate after its Prompt Artifact, budget charge, and Study revision commit.',
+    description: 'Announce one Candidate after its Prompt Artifact, budget charge, and Study revision commit. Delivery is at least once across provider restarts; consumers deduplicate by `actionId`.',
+    parameters: [{ name: 'action', description: 'validated Candidate action returned to the caller.' }],
+  },
+  {
+    name: 'prompt-optimization/controller-lease-committed',
+    mode: 'emit',
+    signature: '\'prompt-optimization/controller-lease-committed\'(payload: { agent: Agent action: ControllerLeaseAction }): void',
+    summary: 'Announce a Controller Lease mutation after the Kernel commit and matching unique Session Event have both been published.',
+    description: 'Announce a Controller Lease mutation after the Kernel commit and matching unique Session Event have both been published. Delivery is at least once across provider restarts; consumers deduplicate by `actionId`.',
+    parameters: [{ name: 'payload', description: '.action - validated Controller Lease action.' }],
+  },
+  {
+    name: 'prompt-optimization/evaluation-settled',
+    mode: 'emit',
+    signature: '\'prompt-optimization/evaluation-settled\'(settlement: EvaluationSettlement): void',
+    summary: 'Announce one terminal evaluation settlement after metrics and budget facts commit.',
+    description: 'Announce one terminal evaluation settlement after metrics and budget facts commit.',
+    parameters: [{ name: 'settlement', description: 'validated terminal evaluation result.' }],
+  },
+  {
+    name: 'prompt-optimization/evaluation-started',
+    mode: 'emit',
+    signature: '\'prompt-optimization/evaluation-started\'(payload: { agent: Agent; action: EvaluationAction }): void',
+    summary: 'Announce one durable evaluation attempt after its Harness Job is bound.',
+    description: 'Announce one durable evaluation attempt after its Harness Job is bound.',
+    parameters: [{ name: 'payload', description: '.action - validated evaluation launch or recovery action.' }],
+  },
+  {
     name: 'prompt-optimization/hypothesis-committed',
     mode: 'emit',
     signature: '\'prompt-optimization/hypothesis-committed\'(action: HypothesisAction): void',
     summary: 'Announce one committed hypothesis action after the provider returns its new revision and complete idempotent commit record.',
-    description: 'Announce one committed hypothesis action after the provider returns its new revision and complete idempotent commit record.',
+    description: 'Announce one committed hypothesis action after the provider returns its new revision and complete idempotent commit record. Delivery is at least once across provider restarts; consumers deduplicate by `actionId`.',
     parameters: [{ name: 'action', description: 'validated hypothesis action returned to the caller.' }],
   },
   {
@@ -2700,7 +2750,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'AllowedActionKind',
-    declaration: 'export type AllowedActionKind = \'propose_hypothesis\' | \'request_experiment\' | \'stop\';',
+    declaration: 'export type AllowedActionKind = \'propose_hypothesis\' | \'request_experiment\' | \'recover\' | \'stop\';',
   },
   {
     name: 'AllowedActionMode',
@@ -2721,6 +2771,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ApprovalService',
     declaration: 'export class ApprovalService extends Service {\n    static Config: z<Config>;\n    constructor(ctx: Context, public config: Config);\n    setPolicy(agent: Agent, policy: ApprovalPolicy): void;\n    async request(req: ApprovalRequest): Promise<ApprovalOutcome>;\n    overrideOf(session: Session): ApprovalPolicy | undefined;\n}',
+  },
+  {
+    name: 'ArtifactRef',
+    declaration: 'export type ArtifactRef = Branded<\'PromptOptimizationArtifactRef\'>;',
   },
   {
     name: 'AskUserQuestionAnswer',
@@ -2792,7 +2846,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'BudgetCounter',
-    declaration: 'export interface BudgetCounter {\n    name: string;\n    hardLimit: number;\n    used: number;\n    remaining: number;\n}',
+    declaration: 'export interface BudgetCounter {\n    name: string;\n    hardLimit: number;\n    used: number;\n    reserved: number;\n    remaining: number;\n}',
   },
   {
     name: 'BudgetSnapshot',
@@ -2801,6 +2855,38 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'CancelOptions',
     declaration: 'export interface CancelOptions {\n    keepInbox?: boolean | undefined;\n}',
+  },
+  {
+    name: 'CandidateAction',
+    declaration: 'export interface CandidateAction {\n    schemaVersion: 1;\n    actionId: CandidateActionId;\n    studyId: StudyId;\n    operation: \'materialize_candidate\';\n    candidateId: CandidateId;\n    hypothesisId: HypothesisId;\n    status: CandidateStatus;\n    generation: number;\n    parentCandidateIds: CandidateId[];\n    promptArtifactRef: ArtifactRef;\n    promptSha256: string;\n    budget: CandidateBudgetCommit;\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
+  },
+  {
+    name: 'CandidateActionId',
+    declaration: 'export type CandidateActionId = Branded<\'PromptOptimizationCandidateActionId\'>;',
+  },
+  {
+    name: 'CandidateBudgetCommit',
+    declaration: 'export interface CandidateBudgetCommit {\n    name: \'candidates\';\n    committed: 1;\n    remaining: number;\n}',
+  },
+  {
+    name: 'CandidateFrontier',
+    declaration: 'export interface CandidateFrontier {\n    candidates: CandidateSummary[];\n}',
+  },
+  {
+    name: 'CandidateId',
+    declaration: 'export type CandidateId = Branded<\'PromptOptimizationCandidateId\'>;',
+  },
+  {
+    name: 'CandidatePromptIdentity',
+    declaration: 'export interface CandidatePromptIdentity {\n    sha256: string;\n    artifactRef: ArtifactRef;\n}',
+  },
+  {
+    name: 'CandidateStatus',
+    declaration: 'export type CandidateStatus = \'materialized\';',
+  },
+  {
+    name: 'CandidateSummary',
+    declaration: 'export interface CandidateSummary {\n    candidateId: CandidateId;\n    hypothesisId: HypothesisId;\n    status: CandidateStatus;\n    generation: number;\n    parentCandidateIds: CandidateId[];\n    prompt: CandidatePromptIdentity;\n}',
   },
   {
     name: 'ClientResponse',
@@ -2933,6 +3019,38 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ContinuableSubagentDescriptorData',
     declaration: 'export interface ContinuableSubagentDescriptorData extends SubagentDescriptorBase {\n    readonly mode: \'continuable\';\n    readonly label: string;\n    readonly agentProvider?: string;\n    readonly agentModel?: string;\n    readonly persona?: string;\n    readonly toolFilter?: ToolRestriction;\n}',
+  },
+  {
+    name: 'ControllerAuthority',
+    declaration: 'export interface ControllerAuthority {\n    status: ControllerStatus;\n    leaseGeneration?: number;\n}',
+  },
+  {
+    name: 'ControllerLeaseAction',
+    declaration: 'export interface ControllerLeaseAction {\n    schemaVersion: 1;\n    actionId: ControllerLeaseActionId;\n    studyId: StudyId;\n    operation: ControllerLeaseOperation;\n    leaseId: ControllerLeaseId;\n    leaseGeneration: number;\n    status: ControllerLeaseStatus;\n    harnessSessionId: SessionId;\n    goalId: GoalId;\n    previousRevision: number;\n    newRevision: number;\n}',
+  },
+  {
+    name: 'ControllerLeaseActionId',
+    declaration: 'export type ControllerLeaseActionId = Branded<\'PromptOptimizationControllerLeaseActionId\'>;',
+  },
+  {
+    name: 'ControllerLeaseId',
+    declaration: 'export type ControllerLeaseId = Branded<\'PromptOptimizationControllerLeaseId\'>;',
+  },
+  {
+    name: 'ControllerLeaseOperation',
+    declaration: 'export type ControllerLeaseOperation = \'acquire\' | \'transfer\' | \'release\';',
+  },
+  {
+    name: 'ControllerLeaseRequest',
+    declaration: 'export interface ControllerLeaseRequest {\n    studyId: StudyId;\n    expectedRevision: number;\n    idempotencyKey: string;\n    operation: ControllerLeaseOperation;\n    signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'ControllerLeaseStatus',
+    declaration: 'export type ControllerLeaseStatus = \'active\' | \'released\';',
+  },
+  {
+    name: 'ControllerStatus',
+    declaration: 'export type ControllerStatus = \'owned\' | \'unbound\' | \'held_by_other\';',
   },
   {
     name: 'CordisDynamicPackageId',
@@ -3095,8 +3213,76 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EpochHeader {\n    config: LlmCallConfig;\n    adapterDefaults?: LlmCallConfigAdapterDefaults;\n    system?: string;\n    tools?: ToolSchema[];\n}',
   },
   {
+    name: 'EvaluateCandidateRequest',
+    declaration: 'export interface EvaluateCandidateRequest extends ExperimentRequestBase {\n    operation: \'evaluate_candidate\';\n    candidateId: CandidateId;\n    evaluationProfile: \'selection-v1\';\n}',
+  },
+  {
+    name: 'EvaluationAction',
+    declaration: 'export interface EvaluationAction {\n    schemaVersion: 1;\n    actionId: EvaluationActionId;\n    studyId: StudyId;\n    operation: \'screen_candidate\' | \'evaluate_candidate\' | \'recover\';\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    status: EvaluationStatus | \'lost\';\n    attempt: number;\n    jobId?: JobId;\n    budgets: EvaluationBudgetReservation[];\n    selection?: {\n        checkpointArtifactRef: ArtifactRef;\n        checkpointSha256: string;\n        candidateArtifactRef: ArtifactRef;\n        candidateSha256: string;\n        manifestArtifactRef: ArtifactRef;\n        manifestSha256: string;\n        sampleCount: number;\n        repeatCount: number;\n        evaluatorProvider: string;\n        evaluatorModel: string;\n        evaluatorMaxTokens: number;\n        evaluatorReasoningEffort?: string;\n    };\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
+  },
+  {
+    name: 'EvaluationActionId',
+    declaration: 'export type EvaluationActionId = Branded<\'PromptOptimizationEvaluationActionId\'>;',
+  },
+  {
+    name: 'EvaluationBudgetName',
+    declaration: 'export type EvaluationBudgetName = \'episodes\' | \'model_calls\' | \'selection_samples\';',
+  },
+  {
+    name: 'EvaluationBudgetReservation',
+    declaration: 'export interface EvaluationBudgetReservation {\n    name: EvaluationBudgetName;\n    reserved: number;\n    remaining: number;\n}',
+  },
+  {
+    name: 'EvaluationBudgetSettlement',
+    declaration: 'export interface EvaluationBudgetSettlement {\n    name: EvaluationBudgetName;\n    committed: number;\n    released: number;\n    remaining: number;\n}',
+  },
+  {
+    name: 'EvaluationProfile',
+    declaration: 'export type EvaluationProfile = \'static-v1\' | \'selection-v1\';',
+  },
+  {
+    name: 'EvaluationRecoveryRequest',
+    declaration: 'export interface EvaluationRecoveryRequest {\n    studyId: StudyId;\n    expectedRevision: number;\n    idempotencyKey: string;\n    evaluationRunId: EvaluationRunId;\n    rationale: string;\n    signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'EvaluationRunId',
+    declaration: 'export type EvaluationRunId = Branded<\'PromptOptimizationEvaluationRunId\'>;',
+  },
+  {
+    name: 'EvaluationScope',
+    declaration: 'export type EvaluationScope = \'screen\' | \'selection\';',
+  },
+  {
+    name: 'EvaluationSettlement',
+    declaration: 'export interface EvaluationSettlement {\n    schemaVersion: 1;\n    settlementId: EvaluationSettlementId;\n    studyId: StudyId;\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    status: \'completed\' | \'killed\' | \'failed\';\n    attempt: number;\n    metrics?: AggregateMetric[];\n    evidenceRef?: ArtifactRef;\n    reasonCode?: string;\n    budgets: EvaluationBudgetSettlement[];\n    previousRevision: number;\n    newRevision: number;\n}',
+  },
+  {
+    name: 'EvaluationSettlementId',
+    declaration: 'export type EvaluationSettlementId = Branded<\'PromptOptimizationEvaluationSettlementId\'>;',
+  },
+  {
+    name: 'EvaluationStatus',
+    declaration: 'export type EvaluationStatus = \'prepared\' | \'running\' | \'completed\' | \'killed\' | \'failed\';',
+  },
+  {
+    name: 'EvaluationSummary',
+    declaration: 'export interface EvaluationSummary {\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    selectionManifestSha256?: string;\n    status: EvaluationStatus;\n    attempt: number;\n    aggregateMetrics?: AggregateMetric[];\n    evidenceRef?: ArtifactRef;\n    reasonCode?: string;\n    budgets: {\n        name: EvaluationBudgetName;\n        amount: number;\n        committed: number;\n        released: number;\n        reserved: number;\n        status: \'reserved\' | \'committed\' | \'released\' | \'partially_committed\';\n    }[];\n}',
+  },
+  {
+    name: 'ExperimentAction',
+    declaration: 'export type ExperimentAction = CandidateAction | EvaluationAction;',
+  },
+  {
+    name: 'ExperimentRequest',
+    declaration: 'export type ExperimentRequest = MaterializeCandidateRequest | ScreenCandidateRequest | EvaluateCandidateRequest;',
+  },
+  {
+    name: 'ExperimentRequestBase',
+    declaration: 'export interface ExperimentRequestBase {\n    studyId: StudyId;\n    expectedRevision: number;\n    idempotencyKey: string;\n    evidenceRefs: ArtifactRef[];\n    rationale: string;\n    signal?: AbortSignal;\n}',
+  },
+  {
     name: 'FailureCluster',
-    declaration: 'export interface FailureCluster {\n    clusterId: string;\n    label: string;\n    count: number;\n    rateBps: number;\n    evidenceRef: string;\n}',
+    declaration: 'export interface FailureCluster {\n    clusterId: string;\n    label: string;\n    count: number;\n    rateBps: number;\n    evidenceRef: ArtifactRef;\n}',
   },
   {
     name: 'FileDiff',
@@ -3200,11 +3386,11 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'Hypothesis',
-    declaration: 'export interface Hypothesis {\n    hypothesisId: HypothesisId;\n    status: HypothesisState;\n    statement: string;\n    falsificationCondition: string;\n    targetClusterIds: string[];\n    evidenceRefs: string[];\n}',
+    declaration: 'export interface Hypothesis {\n    hypothesisId: HypothesisId;\n    status: HypothesisState;\n    statement: string;\n    falsificationCondition: string;\n    targetClusterIds: string[];\n    evidenceRefs: ArtifactRef[];\n}',
   },
   {
     name: 'HypothesisAction',
-    declaration: 'export interface HypothesisAction {\n    schemaVersion: 1;\n    actionId: HypothesisActionId;\n    studyId: StudyId;\n    hypothesisId: HypothesisId;\n    operation: HypothesisOperation;\n    status: HypothesisState;\n    previousRevision: number;\n    newRevision: number;\n}',
+    declaration: 'export interface HypothesisAction {\n    schemaVersion: 1;\n    actionId: HypothesisActionId;\n    studyId: StudyId;\n    hypothesisId: HypothesisId;\n    operation: HypothesisOperation;\n    status: HypothesisState;\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
   },
   {
     name: 'HypothesisActionId',
@@ -3224,7 +3410,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'HypothesisRequestBase',
-    declaration: 'export interface HypothesisRequestBase {\n    studyId: StudyId;\n    expectedRevision: number;\n    idempotencyKey: string;\n    hypothesisId: HypothesisId;\n    evidenceRefs: string[];\n    rationale: string;\n    signal?: AbortSignal;\n}',
+    declaration: 'export interface HypothesisRequestBase {\n    studyId: StudyId;\n    expectedRevision: number;\n    idempotencyKey: string;\n    hypothesisId: HypothesisId;\n    evidenceRefs: ArtifactRef[];\n    rationale: string;\n    signal?: AbortSignal;\n}',
   },
   {
     name: 'HypothesisState',
@@ -3463,6 +3649,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ManualCompactAgentContext extends CompactionAgentContext {\n    runMaintenance<T>(task: (signal: AbortSignal) => Promise<T>): Promise<T>;\n}',
   },
   {
+    name: 'MaterializeCandidateRequest',
+    declaration: 'export interface MaterializeCandidateRequest extends ExperimentRequestBase {\n    operation: \'materialize_candidate\';\n    hypothesisId: HypothesisId;\n    parentCandidateIds: CandidateId[];\n    candidatePrompt: string;\n}',
+  },
+  {
     name: 'Message',
     declaration: 'export interface Message {\n    readonly id: MessageId;\n    readonly role: \'system\' | \'user\' | \'assistant\';\n    readonly content: ContentBlock[];\n    readonly source: MessageSource;\n}',
   },
@@ -3572,11 +3762,11 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'Observation',
-    declaration: 'export interface Observation {\n    schemaVersion: 1;\n    studyId: StudyId;\n    revision: number;\n    state: StudyState;\n    objective: string;\n    prompt: {\n        sha256: string;\n    };\n    aggregateMetrics: AggregateMetric[];\n    failureClusters: FailureCluster[];\n    hypotheses: Hypothesis[];\n    budget: BudgetSnapshot;\n    allowedActions: AllowedAction[];\n    artifactRefs: string[];\n    protection: ObservationProtection;\n}',
+    declaration: 'export interface Observation {\n    schemaVersion: 5;\n    studyId: StudyId;\n    revision: number;\n    state: StudyState;\n    objective: string;\n    prompt: CandidatePromptIdentity;\n    aggregateMetrics: AggregateMetric[];\n    failureClusters: FailureCluster[];\n    hypotheses: Hypothesis[];\n    frontier: CandidateFrontier;\n    evaluations: EvaluationSummary[];\n    budget: BudgetSnapshot;\n    controller: ControllerAuthority;\n    allowedActions: AllowedAction[];\n    artifactRefs: ArtifactRef[];\n    protection: ObservationProtection;\n}',
   },
   {
     name: 'ObservationProtection',
-    declaration: 'export interface ObservationProtection {\n    rawExamplesIncluded: false;\n    perExampleOutputsIncluded: false;\n    protectedMetricsIncluded: false;\n}',
+    declaration: 'export interface ObservationProtection {\n    rawExamplesIncluded: false;\n    perExampleOutputsIncluded: false;\n    protectedMetricsIncluded: false;\n    selectionInputsIncluded: false;\n    selectionOutputsIncluded: false;\n}',
   },
   {
     name: 'ObserveRequest',
@@ -3825,6 +4015,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ScopeKey',
     declaration: 'export type ScopeKey = object;',
+  },
+  {
+    name: 'ScreenCandidateRequest',
+    declaration: 'export interface ScreenCandidateRequest extends ExperimentRequestBase {\n    operation: \'screen_candidate\';\n    candidateId: CandidateId;\n    evaluationProfile: \'static-v1\';\n}',
   },
   {
     name: 'SearchFileMatches',
@@ -4228,7 +4422,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'StudyState',
-    declaration: 'export type StudyState = \'ready\' | \'exploring\' | \'gate_ready\' | \'completed\' | \'exhausted\' | \'blocked\' | \'failed\';',
+    declaration: 'export type StudyState = \'ready\' | \'exploring\' | \'job_running\' | \'gate_ready\' | \'completed\' | \'exhausted\' | \'blocked\' | \'failed\';',
   },
   {
     name: 'SubagentCapabilities',
