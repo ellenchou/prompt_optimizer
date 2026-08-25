@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { exactEditState } from './rescope-vendor.ts'
+import { exactEditState, rewriteRescopeTokens } from './rescope-vendor.ts'
 
 const ANCHOR = '\n## Sync procedure'
 const INSERTED = `\n15. **rescope**: one log entry.\n${ANCHOR}`
@@ -37,5 +37,41 @@ describe('exactEditState', () => {
     // A moved or partially applied site: neither state is complete.
     expect(exactEditState('a = 1\nb = 2\n', 'a = 1', 'b = 2', 1)).toBe('invalid')
     expect(exactEditState('x\n', 'a = 1', 'b = 2', 1)).toBe('invalid')
+  })
+})
+
+describe('generic package-token exemptions', () => {
+  const upstream = ['cor', 'dis'].join('')
+  const scoped = `@deepseek-ai/${upstream}`
+
+  it('preserves Harness Cordis event identities without hiding package subpaths', () => {
+    const file = 'packages/extensions/cordis-host-runner/src/types.ts'
+    const event = `${upstream}/request-run`
+    const input = [
+      `'${event}'(request: unknown): void`,
+      `signature: '\\'${event}\\'(request: unknown): void'`,
+      `import type { Context } from '${upstream}/context'`,
+    ].join('\n')
+
+    expect(rewriteRescopeTokens(input, file)).toEqual({
+      text: [
+        `'${event}'(request: unknown): void`,
+        `signature: '\\'${event}\\'(request: unknown): void'`,
+        `import type { Context } from '${scoped}/context'`,
+      ].join('\n'),
+      lines: 1,
+    })
+  })
+
+  it('preserves named UI namespaces only in their owning files', () => {
+    const declaration = `export const NS = '${upstream}'`
+    expect(rewriteRescopeTokens(declaration, 'packages/extensions/ui-cordis/src/client/locales.ts')).toEqual({
+      text: declaration,
+      lines: 0,
+    })
+    expect(rewriteRescopeTokens(`import { Context } from '${upstream}'`, 'packages/example/src/index.ts')).toEqual({
+      text: `import { Context } from '${scoped}'`,
+      lines: 1,
+    })
   })
 })

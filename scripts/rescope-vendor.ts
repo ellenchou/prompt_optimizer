@@ -13,7 +13,10 @@
  * `cordis.yml`, the Loader's `cordis:` builtin prefix, `cordis-config-entry`,
  * `@deepseek-ai/dsh-tool-cordis`, and `cordiverse/cordis`, and makes the
  * rewrite idempotent because the scoped name's `cordis` is preceded by `/`.
- * Markdown follows the rename inside every fence, and in `docs/` prose too:
+ * Exact product identifiers that happen to use package-shaped strings are
+ * exempted by file and token; the exemption does not hide other subpaths in
+ * the same file. Markdown follows the rename inside every fence, and in
+ * `docs/` prose too:
  * a tutorial that teaches an unresolvable name is wrong, while prose elsewhere
  * records what was true when it was written.
  *
@@ -76,6 +79,13 @@ interface GenericSkip {
   readonly upstream: readonly string[]
 }
 
+/** A package-shaped product token that must retain its runtime identity. */
+interface GenericTokenSkip {
+  readonly files: readonly string[]
+  readonly upstream: string
+  readonly subpaths: readonly string[]
+}
+
 const GENERIC_SKIPS: readonly GenericSkip[] = [
   // `vendorPackages` lists vendor/ directory names, joined with 'vendor' below it.
   { file: 'packages/examples/acp-demo/tests/built-bin.e2e.ts', upstream: ['cordis', 'cosmokit', 'schemastery'] },
@@ -106,6 +116,57 @@ const GENERIC_SKIPS: readonly GenericSkip[] = [
   { file: 'scripts/gen-doc-graphs.ts', upstream: ['cordis'] },
 ]
 
+const CORDIS_EVENT_TOKEN_FILES = [
+  'docs/event-producer-consumer.md',
+  'docs/event-producer-consumer.zh.md',
+  'docs/subsystems/extensions.md',
+  'docs/subsystems/extensions.zh.md',
+  'packages/api/remotes/src/remote-events.ts',
+  'packages/extensions/cordis-client-runner/src/client/index.ts',
+  'packages/extensions/cordis-client-runner/src/client/runtime.ts',
+  'packages/extensions/cordis-client-runner/tests/orchestrator.client.spec.ts',
+  'packages/extensions/cordis-client-runner/tests/plugin.client.spec.ts',
+  'packages/extensions/cordis-host-runner/src/index.ts',
+  'packages/extensions/cordis-host-runner/src/inspect-registry.ts',
+  'packages/extensions/cordis-host-runner/src/types.ts',
+  'packages/extensions/cordis-host-runner/tests/helpers.ts',
+  'packages/extensions/cordis-host-runner/tests/runner.spec.ts',
+  'packages/extensions/cordis-host-runner/tests/versioning.spec.ts',
+  'packages/extensions/tool-cordis/src/api-catalog.ts',
+  'packages/extensions/tool-cordis/src/providers.ts',
+  'packages/extensions/ui-cordis/src/client/index.ts',
+  'packages/extensions/ui-cordis/src/client/inventory.ts',
+] as const
+
+const CORDIS_NAMESPACE_TOKEN_FILES = [
+  'packages/client/ui-settings-plugin-inventory/src/client/PluginInventorySettingsTab.tsx',
+  'packages/extensions/ui-cordis/src/client/CordisActionRow.tsx',
+  'packages/extensions/ui-cordis/src/client/CordisDefineRow.tsx',
+  'packages/extensions/ui-cordis/src/client/CordisPanel.tsx',
+  'packages/extensions/ui-cordis/src/client/CordisRunRow.tsx',
+  'packages/extensions/ui-cordis/src/client/index.ts',
+  'packages/extensions/ui-cordis/src/client/locales.ts',
+  'scripts/gen-cordis-catalog.ts',
+] as const
+
+const GENERIC_TOKEN_SKIPS: readonly GenericTokenSkip[] = [
+  {
+    files: CORDIS_EVENT_TOKEN_FILES,
+    upstream: 'cordis',
+    subpaths: [
+      '/*',
+      '/',
+      '/dynamic-package',
+      '/dynamic-retract',
+      '/inspect-query',
+      '/inspect-query-resolved',
+      '/request-run',
+      '/request-run-resolved',
+    ],
+  },
+  { files: CORDIS_NAMESPACE_TOKEN_FILES, upstream: 'cordis', subpaths: [''] },
+]
+
 /** A string that must appear exactly `count` times once the rescope has run. */
 interface PostCondition {
   readonly file: string
@@ -133,6 +194,17 @@ const POSTCONDITIONS: readonly PostCondition[] = [
   { file: 'apps/cli/config/agent-presets/cordis/agent.cordis.yml', text: 'The `cordis` agent preset', count: 1 },
   { file: 'apps/cli/config/agent-presets/cordis/agent.cordis.yml', text: 'corrupting the `cordis` preset', count: 1 },
   { file: 'packages/examples/acp-demo/tests/built-bin.e2e.ts', text: '\'cordis\', \'loader\', \'include\', \'timer\', \'hmr\', \'logger-console\',', count: 1 },
+  // Harness runtime identities use the product namespace, not the vendored npm package name.
+  { file: 'packages/extensions/cordis-host-runner/src/types.ts', text: '\'cordis/request-run\'(', count: 1 },
+  { file: 'packages/extensions/cordis-host-runner/src/types.ts', text: '\'cordis/request-run-resolved\'(', count: 1 },
+  { file: 'packages/extensions/cordis-host-runner/src/types.ts', text: '\'cordis/dynamic-package\'(', count: 1 },
+  { file: 'packages/extensions/cordis-host-runner/src/types.ts', text: '\'cordis/dynamic-retract\'(', count: 1 },
+  { file: 'packages/extensions/cordis-host-runner/src/types.ts', text: '\'cordis/inspect-query\'(', count: 1 },
+  { file: 'packages/extensions/cordis-host-runner/src/types.ts', text: '\'cordis/inspect-query-resolved\'(', count: 1 },
+  { file: 'packages/extensions/ui-cordis/src/client/locales.ts', text: "export const NS = 'cordis'", count: 1 },
+  { file: 'packages/extensions/ui-cordis/src/client/index.ts', text: "    name: 'cordis',", count: 1 },
+  { file: 'scripts/gen-cordis-catalog.ts', text: "  'cordis': 'extensions.md',", count: 1 },
+  { file: 'packages/client/ui-settings-plugin-inventory/src/client/PluginInventorySettingsTab.tsx', text: "t('cordis')", count: 1 },
 ]
 
 /**
@@ -503,16 +575,25 @@ function patterns(reverse: boolean): Pattern[] {
     }))
 }
 
-function skipped(file: string, pattern: Pattern): boolean {
-  return GENERIC_SKIPS.some(skip => skip.file === file && skip.upstream.includes(pattern.upstream))
+function skipped(file: string, pattern: Pattern, subpath: string): boolean {
+  if (GENERIC_SKIPS.some(skip => skip.file === file && skip.upstream.includes(pattern.upstream))) return true
+  return GENERIC_TOKEN_SKIPS.some(skip => (
+    skip.upstream === pattern.upstream
+      && skip.files.includes(file)
+      && skip.subpaths.includes(subpath)
+  ))
 }
 
 function rewriteLine(line: string, file: string, all: readonly Pattern[]): string {
   let out = line
   for (const pattern of all) {
-    if (skipped(file, pattern)) continue
-    out = out.replace(pattern.token, (_match, quote: string, subpath: string) => `${quote}${pattern.to}${subpath}${quote}`)
-    out = out.replace(pattern.yamlName, (_match, prefix: string, suffix: string) => `${prefix}${pattern.to}${suffix}`)
+    out = out.replace(pattern.token, (match, quote: string, subpath: string) => {
+      const semanticSubpath = subpath.endsWith('\\') ? subpath.slice(0, -1) : subpath
+      return skipped(file, pattern, semanticSubpath) ? match : `${quote}${pattern.to}${subpath}${quote}`
+    })
+    if (!skipped(file, pattern, '')) {
+      out = out.replace(pattern.yamlName, (_match, prefix: string, suffix: string) => `${prefix}${pattern.to}${suffix}`)
+    }
   }
   return out
 }
@@ -546,6 +627,17 @@ function rewrite(text: string, file: string, all: readonly Pattern[]): { text: s
     return next
   })
   return { text: out.join('\n'), lines }
+}
+
+/**
+ * Apply the generic package-token rewrite used by the rescope command.
+ * @param text - source text to inspect.
+ * @param file - repository-relative path used for exact non-package exemptions.
+ * @param reverse - whether to restore upstream package names.
+ * @returns Rewritten text and the number of changed lines.
+ */
+export function rewriteRescopeTokens(text: string, file: string, reverse = false): { text: string; lines: number } {
+  return rewrite(text, file, patterns(reverse))
 }
 
 function classify(file: string): string {
