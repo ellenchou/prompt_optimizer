@@ -209,6 +209,79 @@ describe('same-session goal driving', () => {
     expect(requestText(test.adapter.requests[1]!)).toContain('Round: 2/2')
   })
 
+  it('defers admission without busy-looping and retries only after a scoped wake', async () => {
+    const test = await harness([textResponse('after external state changed')])
+    let ready = false
+    let admissionCalls = 0
+    test.ctx.on('goal-round/admit', ({ agent }, next) => {
+      if (agent !== test.agent) return next()
+      admissionCalls += 1
+      return Promise.resolve(ready ? { kind: 'allow' as const } : { kind: 'defer' as const })
+    })
+    test.ctx.goals.create(test.agent, { objective: 'wait for external evidence', maxGoalRounds: 1 })
+
+    await vi.waitFor(() => { expect(admissionCalls).toBe(1) })
+    await new Promise(resolve => setImmediate(resolve))
+    expect(test.ctx.goals.get(test.agent)).toMatchObject({
+      phase: 'active', activation: 'armed', roundsStarted: 0,
+    })
+    expect(test.adapter.requests).toHaveLength(0)
+
+    const staleAgent: Agent = { ...test.agent }
+    test.ctx.emit('goal-round/wake', { agent: staleAgent })
+    await new Promise(resolve => setImmediate(resolve))
+    expect(admissionCalls).toBe(1)
+
+    ready = true
+    agentEvents(test.ctx, test.agent).emit('goal-round/wake', {})
+    const final = await waitForGoal(test.ctx, test.agent, goal => goal?.phase === 'blocked')
+
+    expect(final).toMatchObject({ roundsStarted: 1, activation: 'disarmed' })
+    expect(admissionCalls).toBe(2)
+    expect(test.adapter.requests).toHaveLength(1)
+  })
+
+  it('blocks an exact active Goal when an admission policy rejects continuation', async () => {
+    const test = await harness([])
+    test.ctx.on('goal-round/admit', ({ agent }, next) => agent === test.agent
+      ? Promise.resolve({ kind: 'block' as const, code: 'external-policy', message: 'External policy denied continuation.' })
+      : next())
+    test.ctx.goals.create(test.agent, { objective: 'respect external admission' })
+
+    const goal = await waitForGoal(test.ctx, test.agent, current => current?.phase === 'blocked')
+
+    expect(goal).toMatchObject({
+      roundsStarted: 0,
+      activation: 'disarmed',
+      blockedReason: { code: 'external-policy', message: 'External policy denied continuation.' },
+    })
+    expect(test.adapter.requests).toHaveLength(0)
+  })
+
+  it('rechecks Goal identity after asynchronous admission before queuing a round', async () => {
+    const test = await harness([textResponse('new revision')])
+    let release: (() => void) | undefined
+    let admissionCalls = 0
+    test.ctx.on('goal-round/admit', ({ agent }, next) => {
+      if (agent !== test.agent) return next()
+      admissionCalls += 1
+      if (admissionCalls > 1) return Promise.resolve({ kind: 'allow' as const })
+      return new Promise((resolve) => { release = () => { resolve({ kind: 'allow' as const }) } })
+    })
+    const created = test.ctx.goals.create(test.agent, { objective: 'old objective', maxGoalRounds: 1 })
+    await vi.waitFor(() => { expect(release).toBeDefined() })
+    test.ctx.goals.edit(test.agent, created, { objective: 'new objective' })
+    release?.()
+
+    const goal = await waitForGoal(test.ctx, test.agent, current => current?.phase === 'blocked')
+
+    expect(goal).toMatchObject({ objective: 'new objective', roundsStarted: 1 })
+    expect(admissionCalls).toBe(2)
+    expect(test.adapter.requests).toHaveLength(1)
+    expect(requestText(test.adapter.requests[0]!)).toContain('new objective')
+    expect(requestText(test.adapter.requests[0]!)).not.toContain('old objective')
+  })
+
   it('never adopts activation from an already-live driver and waits for explicit resume', async () => {
     const ctx = new Context()
     contexts.push(ctx)

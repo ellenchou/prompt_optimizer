@@ -482,11 +482,20 @@ const SERVICE_ROLES: ServiceRole[] = [
   {
     key: 'promptOptimization',
     pkg: 'prompt-optimization',
-    title: 'Blind Prompt Optimization hypothesis ledger',
+    title: 'Durable Prompt Optimization research protocol',
     mode: 'seam',
     implementations: ['prompt-optimization-local'],
-    consumers: ['tool-prompt-optimization'],
-    note: 'The local provider validates repository-owned Python/SQLite observations and atomic hypothesis commits; the Consumer exposes blind aggregate evidence plus revision-fenced hypothesis writes, but no experiment, candidate, budget, or promotion executor.',
+    consumers: ['command-prompt-optimization', 'prompt-optimization-autonomy-policy', 'prompt-optimization-policy', 'tool-prompt-optimization'],
+    note: 'The local provider coordinates the repository-owned Python/SQLite Study, private Artifacts, durable Evaluation Runs, and Harness Jobs; model and human Consumers expose only their governed actions.',
+  },
+  {
+    key: 'promptOptimizationEvaluators',
+    pkg: 'prompt-optimization-evaluator',
+    title: 'Prompt Optimization evaluator registry',
+    mode: 'seam',
+    implementations: ['prompt-optimization-evaluator-online', 'prompt-optimization-evaluator-glm-oss'],
+    consumers: ['prompt-optimization-local'],
+    note: 'Evaluator providers declare advisory or authoritative evidence and online or batch execution; the local Kernel provider freezes one non-secret backend identity for every durable Evaluation Run.',
   },
   {
     key: 'web',

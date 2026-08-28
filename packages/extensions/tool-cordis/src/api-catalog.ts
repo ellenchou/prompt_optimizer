@@ -975,6 +975,42 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     description: 'Abstract blind-observation service; implementations own persistence and protocol mechanics.',
     methods: [
       {
+        signature: 'abstract listDatasetSources(agent: Agent, request: DatasetSourceListRequest): Promise<DatasetSourceList>',
+        description: 'List bounded JSONL sources in the Workspace that owns this live Session.',
+        parameters: [{ name: 'agent', description: 'exact live Agent whose Session must belong to the Workspace.' }, { name: 'request', description: 'Workspace identity and relative-path search query.' }],
+        returns: 'opaque source handles without absolute filesystem paths.',
+      },
+      {
+        signature: 'abstract previewDatasetImport(agent: Agent, request: DatasetImportPreviewRequest): Promise<DatasetImportPreview>',
+        description: 'Validate four selected dataset sources without creating a Study.',
+        parameters: [{ name: 'agent', description: 'exact live Agent whose Session owns the source handles.' }, { name: 'request', description: 'Study identity, Workspace identity, and four source handles.' }],
+        returns: 'a redacted short-lived preview used to fence the commit.',
+      },
+      {
+        signature: 'abstract commitDatasetImport(agent: Agent, request: DatasetImportCommitRequest): Promise<DatasetImportAction>',
+        description: 'Atomically create one Study from a valid dataset import preview.',
+        parameters: [{ name: 'agent', description: 'exact live Agent whose Session owns the preview.' }, { name: 'request', description: 'preview identity, source fingerprint, and idempotency key.' }],
+        returns: 'the durable redacted import action.',
+      },
+      {
+        signature: '@Remote(\'listDatasetSources\') remoteExportListDatasetSources( agent: Agent, request: DatasetSourceListRemoteRequest, signal: AbortSignal, ): Promise<DatasetSourceList>',
+        description: 'List bounded JSONL sources through the generated browser Remote.',
+        parameters: [{ name: 'agent', description: 'exact live Agent resolved from the Session wire identity.' }, { name: 'request', description: 'Workspace identity and relative-path search query.' }, { name: 'signal', description: 'transport cancellation for discovery.' }],
+        returns: 'opaque Workspace source handles without absolute paths.',
+      },
+      {
+        signature: '@Remote(\'previewDatasetImport\') remoteExportPreviewDatasetImport( agent: Agent, request: DatasetImportPreviewRemoteRequest, signal: AbortSignal, ): Promise<DatasetImportPreview>',
+        description: 'Validate four selected Workspace sources through the generated browser Remote.',
+        parameters: [{ name: 'agent', description: 'exact live Agent resolved from the Session wire identity.' }, { name: 'request', description: 'Study identity, Workspace identity, and source handles.' }, { name: 'signal', description: 'transport cancellation for preview work.' }],
+        returns: 'the redacted short-lived import preview.',
+      },
+      {
+        signature: '@Remote(\'commitDatasetImport\') remoteExportCommitDatasetImport( agent: Agent, request: DatasetImportCommitRemoteRequest, signal: AbortSignal, ): Promise<DatasetImportAction>',
+        description: 'Commit one preview-fenced Study import through the generated browser Remote.',
+        parameters: [{ name: 'agent', description: 'exact live Agent resolved from the Session wire identity.' }, { name: 'request', description: 'preview identity, source fingerprint, and idempotency key.' }, { name: 'signal', description: 'transport cancellation for the commit request.' }],
+        returns: 'the durable redacted dataset import action.',
+      },
+      {
         signature: 'abstract observe(agent: Agent, request: ObserveRequest): Promise<Observation>',
         description: 'Read a revision-fenced observation containing only aggregate, model-safe facts.',
         parameters: [{ name: 'agent', description: 'exact live Agent supplying caller-relative Session and Goal identity.' }, { name: 'request', description: 'study identity, optional revision fence, and cancellation.' }],
@@ -993,16 +1029,59 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'the committed hypothesis action.',
       },
       {
+        signature: 'abstract commitDirective( agent: Agent, request: ContinuationDirectiveRequest, ): Promise<ContinuationDirectiveAction>',
+        description: 'Commit one evidence-grounded strategic direction without executing its recommended next action.',
+        parameters: [{ name: 'agent', description: 'exact live Agent whose Session and Goal must own the Lease.' }, { name: 'request', description: 'revision-fenced directive over one settled Episode.' }],
+        returns: 'the committed directive and its next atomic action.',
+      },
+      {
         signature: 'abstract commitExperiment(agent: Agent, request: ExperimentRequest): Promise<ExperimentAction>',
-        description: 'Commit one bounded Candidate materialization or start one asynchronous Screen or Selection Evaluation.',
+        description: 'Commit one bounded CandidatePool transition or start one asynchronous Screen, Selection, or dev Evaluation.',
         parameters: [{ name: 'agent', description: 'exact live Agent whose Session and Goal must own the Lease.' }, { name: 'request', description: 'closed experiment operation with its revision, identity, and evidence fields.' }],
-        returns: 'a committed Candidate action or a durable Evaluation Run bound to a Harness Job.',
+        returns: 'a committed Episode, Candidate, or ranking action, or a durable Evaluation Run bound to a Harness Job.',
+      },
+      {
+        signature: 'abstract requestGate(agent: Agent, request: GateRequest): Promise<EvaluationAction>',
+        description: 'Request one human-approved protected Gate for the sole dev-eligible gate-ready finalist.',
+        parameters: [{ name: 'agent', description: 'exact live Agent whose Session and Goal own the Lease.' }, { name: 'request', description: 'revision-fenced Candidate, evidence, and rationale.' }],
+        returns: 'a durable protected Evaluation Run bound to a Harness Job.',
+      },
+      {
+        signature: 'abstract authorizeGoalCompletion( agent: Agent, request: GoalCompletionAuthorizationRequest, ): Promise<CompletionCertificate>',
+        description: 'Revalidate the unique promotion or hard-budget exhaustion certificate bound to the current Session, Goal, and objective.',
+        parameters: [{ name: 'agent', description: 'exact live Agent supplying trusted Session and Goal state.' }, { name: 'request', description: 'exact current Goal identity, revision, and cancellation.' }],
+        returns: 'the revalidated model-safe completion certificate.',
       },
       {
         signature: 'abstract recoverEvaluation(agent: Agent, request: EvaluationRecoveryRequest): Promise<EvaluationAction>',
-        description: 'Start a new Harness Job attempt for one durable non-terminal Evaluation Run.',
+        description: 'Start a new Harness Job attempt for one lost or safely retryable Evaluation Run.',
         parameters: [{ name: 'agent', description: 'exact live Agent whose Session and Goal must own the Lease.' }, { name: 'request', description: 'revision-fenced, idempotent recovery request.' }],
         returns: 'the durable run and newly bound process-local Job attempt.',
+      },
+    ],
+  },
+  {
+    key: 'promptOptimizationEvaluators',
+    summary: 'Host-plane evaluator registry shared by every Prompt Optimization Session.',
+    description: 'Host-plane evaluator registry shared by every Prompt Optimization Session.',
+    methods: [
+      {
+        signature: 'register(provider: PromptOptimizationEvaluatorBackend): () => void',
+        description: 'Register one evaluator backend for the calling plugin\'s lifetime.',
+        parameters: [{ name: 'provider', description: 'backend descriptor and implementation.' }],
+        returns: 'an idempotent disposer that removes this exact registration.',
+      },
+      {
+        signature: 'async prepare( grade: EvaluatorEvidenceGrade, agent: Agent, request: EvaluatorPrepareRequest, ): Promise<PreparedEvaluator>',
+        description: 'Select one backend by evidence authority and freeze its non-secret execution identity.',
+        parameters: [{ name: 'grade', description: 'advisory or authoritative evidence required by the caller.' }, { name: 'agent', description: 'exact live Agent whose route may participate in provider preparation.' }, { name: 'request', description: 'Evaluation profile and caller-owned cancellation.' }],
+        returns: 'the immutable backend identity persisted with the Evaluation Run.',
+      },
+      {
+        signature: 'async execute(request: EvaluatorExecutionRequest): Promise<EvaluatorExecutionResult>',
+        description: 'Execute private paired work through the exact backend frozen by the Kernel.',
+        parameters: [{ name: 'request', description: 'complete private work and frozen backend identity.' }],
+        returns: 'exactly one non-empty output for every requested call.',
       },
     ],
   },
@@ -2417,6 +2496,22 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'target', description: 'the resolved target about to be written.' }, { name: 'actor', description: 'the opaque tool-execution context the decider keys off.' }],
   },
   {
+    name: 'goal-round/admit',
+    mode: 'waterfall',
+    signature: '\'goal-round/admit\'( this: Scoped<Agent>, payload: GoalRoundAdmissionRequest, next: () => Promise<GoalRoundAdmission>, ): Promise<GoalRoundAdmission>',
+    summary: 'Decide whether the driver may reserve one automatic Goal Round.',
+    description: 'Decide whether the driver may reserve one automatic Goal Round. A policy returns `defer` when an external state change must wake the driver, or `block` when the Goal cannot continue without intervention. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.',
+    parameters: [{ name: 'payload', description: 'exact live Agent, Goal projection, and proposed round.' }, { name: 'next', description: 'delegate to the next admission policy.' }],
+  },
+  {
+    name: 'goal-round/wake',
+    mode: 'emit',
+    signature: '\'goal-round/wake\'(this: Scoped<Agent>, payload: { readonly agent: Agent }): void',
+    summary: 'Notify the driver that external state relevant to deferred admission changed.',
+    description: 'Notify the driver that external state relevant to deferred admission changed. The notification only schedules a recheck; it does not grant continuation. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.',
+    parameters: [{ name: 'payload', description: '.agent - exact live Agent whose Goal should be reconsidered.' }],
+  },
+  {
     name: 'goal/changed',
     mode: 'emit',
     signature: '\'goal/changed\'(this: import(\'@deepseek-ai/dsh-scope\').Scoped<Agent>, payload: { agent: Agent; change: GoalChanged }): void',
@@ -2449,6 +2544,14 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'action', description: 'validated Candidate action returned to the caller.' }],
   },
   {
+    name: 'prompt-optimization/candidate-pool-committed',
+    mode: 'emit',
+    signature: '\'prompt-optimization/candidate-pool-committed\'(action: CandidatePoolAction): void',
+    summary: 'Announce one deterministic CandidatePool shortlist or Pareto finalist action.',
+    description: 'Announce one deterministic CandidatePool shortlist or Pareto finalist action.',
+    parameters: [{ name: 'action', description: 'validated CandidatePool action returned to the caller.' }],
+  },
+  {
     name: 'prompt-optimization/controller-lease-committed',
     mode: 'emit',
     signature: '\'prompt-optimization/controller-lease-committed\'(payload: { agent: Agent action: ControllerLeaseAction }): void',
@@ -2457,11 +2560,35 @@ export const EVENT_API: readonly EventApiEntry[] = [
     parameters: [{ name: 'payload', description: '.action - validated Controller Lease action.' }],
   },
   {
+    name: 'prompt-optimization/datasets-imported',
+    mode: 'emit',
+    signature: '\'prompt-optimization/datasets-imported\'(payload: { agent: Agent; action: DatasetImportAction }): void',
+    summary: 'Announce one human-authorized dataset import after the Study and immutable manifests commit.',
+    description: 'Announce one human-authorized dataset import after the Study and immutable manifests commit.',
+    parameters: [{ name: 'payload', description: '.action - redacted durable import action.' }],
+  },
+  {
+    name: 'prompt-optimization/directive-committed',
+    mode: 'emit',
+    signature: '\'prompt-optimization/directive-committed\'(action: ContinuationDirectiveAction): void',
+    summary: 'Announce one evidence-grounded continuation directive after its durable commit.',
+    description: 'Announce one evidence-grounded continuation directive after its durable commit.',
+    parameters: [{ name: 'action', description: 'validated directive action returned to the caller.' }],
+  },
+  {
+    name: 'prompt-optimization/episode-committed',
+    mode: 'emit',
+    signature: '\'prompt-optimization/episode-committed\'(action: EpisodeAction): void',
+    summary: 'Announce one bounded CandidatePool Episode after its durable revision commit.',
+    description: 'Announce one bounded CandidatePool Episode after its durable revision commit.',
+    parameters: [{ name: 'action', description: 'validated Episode action returned to the caller.' }],
+  },
+  {
     name: 'prompt-optimization/evaluation-settled',
     mode: 'emit',
     signature: '\'prompt-optimization/evaluation-settled\'(settlement: EvaluationSettlement): void',
-    summary: 'Announce one terminal evaluation settlement after metrics and budget facts commit.',
-    description: 'Announce one terminal evaluation settlement after metrics and budget facts commit.',
+    summary: 'Announce one terminal evaluation settlement after public result and budget facts commit.',
+    description: 'Announce one terminal evaluation settlement after public result and budget facts commit. Protected settlements expose only their deterministic Gate decision, never protected metrics or evidence.',
     parameters: [{ name: 'settlement', description: 'validated terminal evaluation result.' }],
   },
   {
@@ -2750,7 +2877,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'AllowedActionKind',
-    declaration: 'export type AllowedActionKind = \'propose_hypothesis\' | \'request_experiment\' | \'recover\' | \'stop\';',
+    declaration: 'export type AllowedActionKind = \'propose_hypothesis\' | \'request_experiment\' | \'choose_direction\' | \'request_gate\' | \'recover\' | \'complete_goal\' | \'stop\';',
   },
   {
     name: 'AllowedActionMode',
@@ -2858,7 +2985,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'CandidateAction',
-    declaration: 'export interface CandidateAction {\n    schemaVersion: 1;\n    actionId: CandidateActionId;\n    studyId: StudyId;\n    operation: \'materialize_candidate\';\n    candidateId: CandidateId;\n    hypothesisId: HypothesisId;\n    status: CandidateStatus;\n    generation: number;\n    parentCandidateIds: CandidateId[];\n    promptArtifactRef: ArtifactRef;\n    promptSha256: string;\n    budget: CandidateBudgetCommit;\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
+    declaration: 'export interface CandidateAction {\n    schemaVersion: 1;\n    actionId: CandidateActionId;\n    studyId: StudyId;\n    operation: \'materialize_candidate\';\n    candidateId: CandidateId;\n    episodeId: EpisodeId;\n    candidateOrdinal: number;\n    hypothesisId: HypothesisId;\n    status: \'materialized\';\n    generation: number;\n    parentCandidateIds: CandidateId[];\n    promptArtifactRef: ArtifactRef;\n    promptSha256: string;\n    budget: CandidateBudgetCommit;\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
   },
   {
     name: 'CandidateActionId',
@@ -2877,16 +3004,48 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type CandidateId = Branded<\'PromptOptimizationCandidateId\'>;',
   },
   {
+    name: 'CandidatePool',
+    declaration: 'export interface CandidatePool {\n    episodes: EpisodeSummary[];\n    rankings: CandidatePoolRankingSummary[];\n}',
+  },
+  {
+    name: 'CandidatePoolAction',
+    declaration: 'export interface CandidatePoolAction {\n    schemaVersion: 1;\n    actionId: CandidatePoolActionId;\n    studyId: StudyId;\n    operation: \'select_candidates\' | \'select_finalist\';\n    episodeId: EpisodeId;\n    status: \'shortlisted\' | \'finalist_selected\' | \'closed\';\n    selectedCandidateIds: CandidateId[];\n    finalistCandidateId?: CandidateId;\n    reportRef: ArtifactRef;\n    reportSha256: string;\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
+  },
+  {
+    name: 'CandidatePoolActionId',
+    declaration: 'export type CandidatePoolActionId = Branded<\'PromptOptimizationCandidatePoolActionId\'>;',
+  },
+  {
+    name: 'CandidatePoolRankingSummary',
+    declaration: 'export interface CandidatePoolRankingSummary {\n    actionId: CandidatePoolActionId;\n    operation: \'select_candidates\' | \'select_finalist\';\n    episodeId: EpisodeId;\n    status: \'shortlisted\' | \'finalist_selected\' | \'closed\';\n    selectedCandidateIds: CandidateId[];\n    finalistCandidateId?: CandidateId;\n    reportRef: ArtifactRef;\n    reportSha256: string;\n    committedRevision: number;\n}',
+  },
+  {
+    name: 'CandidatePoolRequest',
+    declaration: 'export interface CandidatePoolRequest extends ExperimentRequestBase {\n    operation: \'select_candidates\' | \'select_finalist\';\n    episodeId: EpisodeId;\n}',
+  },
+  {
     name: 'CandidatePromptIdentity',
     declaration: 'export interface CandidatePromptIdentity {\n    sha256: string;\n    artifactRef: ArtifactRef;\n}',
   },
   {
     name: 'CandidateStatus',
-    declaration: 'export type CandidateStatus = \'materialized\';',
+    declaration: 'export type CandidateStatus = \'materialized\' | \'screen_passed\' | \'screen_rejected\' | \'shortlisted\' | \'screened_out\' | \'evaluated\' | \'pareto_rejected\' | \'finalist\' | \'ineligible\' | \'gate_ready\' | \'promoted\' | \'vetoed\';',
   },
   {
     name: 'CandidateSummary',
-    declaration: 'export interface CandidateSummary {\n    candidateId: CandidateId;\n    hypothesisId: HypothesisId;\n    status: CandidateStatus;\n    generation: number;\n    parentCandidateIds: CandidateId[];\n    prompt: CandidatePromptIdentity;\n}',
+    declaration: 'export interface CandidateSummary {\n    candidateId: CandidateId;\n    episodeId: EpisodeId;\n    candidateOrdinal: number;\n    hypothesisId: HypothesisId;\n    status: CandidateStatus;\n    generation: number;\n    parentCandidateIds: CandidateId[];\n    prompt: CandidatePromptIdentity;\n}',
+  },
+  {
+    name: 'CausalLedgerSummary',
+    declaration: 'export interface CausalLedgerSummary {\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    hypothesisId: HypothesisId;\n    hypothesisOutcome: \'supported\' | \'rejected\' | \'inconclusive\';\n    alignedSampleCount: number;\n    outcomeCounts: Record<\'fixed_badcase\' | \'new_regression\' | \'persistent_failure\' | \'retained_correct\' | \'unstable\', number>;\n    clusterOutcomes: Array<{\n        clusterId: string;\n        outcomeCounts: Record<string, number>;\n    }>;\n    reflection: CausalReflectionSummary;\n    evidenceRef: ArtifactRef;\n    committedRevision: number;\n}',
+  },
+  {
+    name: 'CausalReflectionCluster',
+    declaration: 'export interface CausalReflectionCluster {\n    clusterId: string;\n    unresolvedCount: number;\n    newRegressionCount: number;\n    persistentFailureCount: number;\n    unstableCount: number;\n}',
+  },
+  {
+    name: 'CausalReflectionSummary',
+    declaration: 'export interface CausalReflectionSummary {\n    schemaVersion: 1;\n    prioritizedFailingClusters: CausalReflectionCluster[];\n    unclusteredFailureCount: number;\n    parseFailureCount: number;\n    candidateHardValidityBps: number;\n    deltaCombinedScoreBps: {\n        overall: number;\n        target: number;\n        guard: number;\n    };\n    transitionCounts: {\n        fixedBadcase: number;\n        newRegression: number;\n        persistentFailure: number;\n    };\n}',
   },
   {
     name: 'ClientResponse',
@@ -2973,6 +3132,18 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type CompactionTrigger = \'pressure\' | \'context-overflow\';',
   },
   {
+    name: 'CompletionCertificate',
+    declaration: 'export type CompletionCertificate = PromotionCompletionCertificate | ExhaustionCompletionCertificate;',
+  },
+  {
+    name: 'CompletionCertificateBase',
+    declaration: 'export interface CompletionCertificateBase {\n    schemaVersion: 1;\n    certificateId: CompletionCertificateId;\n    certificateSha256: string;\n    studyId: StudyId;\n    studyRevision: number;\n    goalId: GoalId;\n    goalObjectiveSha256: string;\n    budgetAuditSha256: string;\n    artifactManifestSha256: string;\n}',
+  },
+  {
+    name: 'CompletionCertificateId',
+    declaration: 'export type CompletionCertificateId = Branded<\'PromptOptimizationCompletionCertificateId\'>;',
+  },
+  {
     name: 'ConfinedArgv',
     declaration: 'export interface ConfinedArgv {\n    argv: string[];\n    enforcement: SandboxEnforcement;\n    denialSignatures: readonly string[];\n    runnerFailureRules: readonly RunnerFailureRule[];\n}',
   },
@@ -3019,6 +3190,26 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'ContinuableSubagentDescriptorData',
     declaration: 'export interface ContinuableSubagentDescriptorData extends SubagentDescriptorBase {\n    readonly mode: \'continuable\';\n    readonly label: string;\n    readonly agentProvider?: string;\n    readonly agentModel?: string;\n    readonly persona?: string;\n    readonly toolFilter?: ToolRestriction;\n}',
+  },
+  {
+    name: 'ContinuationDirectiveAction',
+    declaration: 'export interface ContinuationDirectiveAction {\n    schemaVersion: 1;\n    actionId: DirectiveActionId;\n    directiveId: DirectiveId;\n    studyId: StudyId;\n    operation: ContinuationDirectiveOperation;\n    episodeId: EpisodeId;\n    hypothesisId: HypothesisId;\n    targetClusterIds: string[];\n    evidenceRefs: ArtifactRef[];\n    nextAction: ContinuationNextAction;\n    studyState: \'exploring\' | \'exhausted\';\n    completionCertificate?: ExhaustionCompletionCertificate;\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
+  },
+  {
+    name: 'ContinuationDirectiveOperation',
+    declaration: 'export type ContinuationDirectiveOperation = \'continue\' | \'reframe_hypothesis\' | \'switch_domain\' | \'mark_exhausted\';',
+  },
+  {
+    name: 'ContinuationDirectiveRequest',
+    declaration: 'export interface ContinuationDirectiveRequest {\n    studyId: StudyId;\n    expectedRevision: number;\n    idempotencyKey: string;\n    operation: ContinuationDirectiveOperation;\n    episodeId: EpisodeId;\n    targetClusterIds: string[];\n    evidenceRefs: ArtifactRef[];\n    rationale: string;\n    signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'ContinuationDirectiveSummary',
+    declaration: 'export interface ContinuationDirectiveSummary {\n    directiveId: DirectiveId;\n    operation: ContinuationDirectiveOperation;\n    episodeId: EpisodeId;\n    hypothesisId: HypothesisId;\n    targetClusterIds: string[];\n    evidenceRefs: ArtifactRef[];\n    nextAction: ContinuationNextAction;\n    committedRevision: number;\n}',
+  },
+  {
+    name: 'ContinuationNextAction',
+    declaration: 'export type ContinuationNextAction = \'open_episode\' | \'revise_hypothesis\' | \'propose_hypothesis\' | \'stop\';',
   },
   {
     name: 'ControllerAuthority',
@@ -3105,12 +3296,96 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type CredentialRef = Branded<\'CredentialRef\'>;',
   },
   {
+    name: 'DatasetImportAction',
+    declaration: 'export interface DatasetImportAction {\n    schemaVersion: 1;\n    actionId: DatasetImportActionId;\n    studyId: StudyId;\n    revision: number;\n    workspaceId: WorkspaceId;\n    sampleCounts: Record<DatasetSplit, number>;\n    sourceFingerprint: string;\n}',
+  },
+  {
+    name: 'DatasetImportActionId',
+    declaration: 'export type DatasetImportActionId = Branded<\'PromptOptimizationDatasetImportActionId\'>;',
+  },
+  {
+    name: 'DatasetImportBudgetEstimate',
+    declaration: 'export interface DatasetImportBudgetEstimate {\n    screeningSamples: number;\n    selectionSamples: number;\n    developmentSamples: number;\n    protectedSamples: number;\n    inferenceRequests: number;\n}',
+  },
+  {
+    name: 'DatasetImportBudgetShortfall',
+    declaration: 'export interface DatasetImportBudgetShortfall {\n    name: EvaluationBudgetName;\n    required: number;\n    available: number;\n    shortfall: number;\n}',
+  },
+  {
+    name: 'DatasetImportCommitRemoteRequest',
+    declaration: 'export interface DatasetImportCommitRemoteRequest {\n    studyId: StudyId;\n    workspaceId: WorkspaceId;\n    previewId: DatasetImportPreviewId;\n    sourceFingerprint: string;\n    idempotencyKey: string;\n}',
+  },
+  {
+    name: 'DatasetImportCommitRequest',
+    declaration: 'export interface DatasetImportCommitRequest extends DatasetImportCommitRemoteRequest {\n    studyId: StudyId;\n    workspaceId: WorkspaceId;\n    previewId: DatasetImportPreviewId;\n    sourceFingerprint: string;\n    idempotencyKey: string;\n    signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'DatasetImportIssue',
+    declaration: 'export interface DatasetImportIssue {\n    line: number;\n    code: string;\n}',
+  },
+  {
+    name: 'DatasetImportPreview',
+    declaration: 'export interface DatasetImportPreview {\n    schemaVersion: 2;\n    previewId: DatasetImportPreviewId;\n    studyId: StudyId;\n    workspaceId: WorkspaceId;\n    sourceFingerprint: string;\n    valid: boolean;\n    splits: Record<DatasetSplit, DatasetSplitPreview>;\n    overlaps: DatasetOverlapSummary[];\n    estimatedMinimumBudget: DatasetImportBudgetEstimate;\n    budgetShortfalls: DatasetImportBudgetShortfall[];\n    expiresAt: number;\n}',
+  },
+  {
+    name: 'DatasetImportPreviewId',
+    declaration: 'export type DatasetImportPreviewId = Branded<\'PromptOptimizationDatasetImportPreviewId\'>;',
+  },
+  {
+    name: 'DatasetImportPreviewRemoteRequest',
+    declaration: 'export interface DatasetImportPreviewRemoteRequest {\n    studyId: StudyId;\n    workspaceId: WorkspaceId;\n    sources: StudyDatasetSourceHandles;\n}',
+  },
+  {
+    name: 'DatasetImportPreviewRequest',
+    declaration: 'export interface DatasetImportPreviewRequest extends DatasetImportPreviewRemoteRequest {\n    studyId: StudyId;\n    workspaceId: WorkspaceId;\n    sources: StudyDatasetSourceHandles;\n    signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'DatasetOverlapSummary',
+    declaration: 'export interface DatasetOverlapSummary {\n    leftSplit: DatasetSplit;\n    rightSplit: DatasetSplit;\n    count: number;\n    inputSetSha256: string;\n}',
+  },
+  {
+    name: 'DatasetSourceEntry',
+    declaration: 'export interface DatasetSourceEntry {\n    handleId: DatasetSourceHandleId;\n    relativePath: string;\n    sizeBytes: number;\n    statFingerprint: string;\n}',
+  },
+  {
+    name: 'DatasetSourceHandleId',
+    declaration: 'export type DatasetSourceHandleId = Branded<\'PromptOptimizationDatasetSourceHandleId\'>;',
+  },
+  {
+    name: 'DatasetSourceList',
+    declaration: 'export interface DatasetSourceList {\n    sources: DatasetSourceEntry[];\n    truncated: boolean;\n}',
+  },
+  {
+    name: 'DatasetSourceListRemoteRequest',
+    declaration: 'export interface DatasetSourceListRemoteRequest {\n    workspaceId: WorkspaceId;\n    query: string;\n}',
+  },
+  {
+    name: 'DatasetSourceListRequest',
+    declaration: 'export interface DatasetSourceListRequest extends DatasetSourceListRemoteRequest {\n    workspaceId: WorkspaceId;\n    query: string;\n    signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'DatasetSplit',
+    declaration: 'export type DatasetSplit = \'opt_train\' | \'opt_val\' | \'dev\' | \'protected\';',
+  },
+  {
+    name: 'DatasetSplitPreview',
+    declaration: 'export interface DatasetSplitPreview {\n    sampleCount: number;\n    lineCount: number;\n    byteSize: number;\n    issueCount: number;\n    issues: DatasetImportIssue[];\n    sourceSha256: string;\n}',
+  },
+  {
     name: 'DiffCallView',
     declaration: 'export interface DiffCallView {\n    card: \'diff\';\n    title: string;\n    diffs: FileDiff[];\n    locations?: FileLocation[];\n}',
   },
   {
     name: 'DiffResultView',
     declaration: 'export interface DiffResultView {\n    card: \'diff\';\n    title?: string;\n    diffs: FileDiff[];\n}',
+  },
+  {
+    name: 'DirectiveActionId',
+    declaration: 'export type DirectiveActionId = Branded<\'PromptOptimizationDirectiveActionId\'>;',
+  },
+  {
+    name: 'DirectiveId',
+    declaration: 'export type DirectiveId = Branded<\'PromptOptimizationDirectiveId\'>;',
   },
   {
     name: 'DirectoryPickerBrowseCapability',
@@ -3209,6 +3484,26 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EditGoalRequest {\n    readonly objective?: string;\n    readonly maxGoalRounds?: number;\n}',
   },
   {
+    name: 'EpisodeAction',
+    declaration: 'export interface EpisodeAction {\n    schemaVersion: 1;\n    actionId: EpisodeActionId;\n    studyId: StudyId;\n    operation: \'open_episode\';\n    episodeId: EpisodeId;\n    hypothesisId: HypothesisId;\n    status: \'open\';\n    candidateLimit: number;\n    candidateCount: 0;\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
+  },
+  {
+    name: 'EpisodeActionId',
+    declaration: 'export type EpisodeActionId = Branded<\'PromptOptimizationEpisodeActionId\'>;',
+  },
+  {
+    name: 'EpisodeId',
+    declaration: 'export type EpisodeId = Branded<\'PromptOptimizationEpisodeId\'>;',
+  },
+  {
+    name: 'EpisodeStatus',
+    declaration: 'export type EpisodeStatus = \'open\' | \'selection\' | \'finalist_selected\' | \'closed\';',
+  },
+  {
+    name: 'EpisodeSummary',
+    declaration: 'export interface EpisodeSummary {\n    episodeId: EpisodeId;\n    hypothesisId: HypothesisId;\n    status: EpisodeStatus;\n    candidateLimit: number;\n    candidateIds: CandidateId[];\n    selectedCandidateId?: CandidateId;\n    createdRevision: number;\n    closedRevision?: number;\n}',
+  },
+  {
     name: 'EpochHeader',
     declaration: 'export interface EpochHeader {\n    config: LlmCallConfig;\n    adapterDefaults?: LlmCallConfigAdapterDefaults;\n    system?: string;\n    tools?: ToolSchema[];\n}',
   },
@@ -3217,16 +3512,24 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EvaluateCandidateRequest extends ExperimentRequestBase {\n    operation: \'evaluate_candidate\';\n    candidateId: CandidateId;\n    evaluationProfile: \'selection-v1\';\n}',
   },
   {
+    name: 'EvaluateFinalistRequest',
+    declaration: 'export interface EvaluateFinalistRequest extends ExperimentRequestBase {\n    operation: \'evaluate_finalist\';\n    candidateId: CandidateId;\n    evaluationProfile: \'dev-v1\';\n}',
+  },
+  {
     name: 'EvaluationAction',
-    declaration: 'export interface EvaluationAction {\n    schemaVersion: 1;\n    actionId: EvaluationActionId;\n    studyId: StudyId;\n    operation: \'screen_candidate\' | \'evaluate_candidate\' | \'recover\';\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    status: EvaluationStatus | \'lost\';\n    attempt: number;\n    jobId?: JobId;\n    budgets: EvaluationBudgetReservation[];\n    selection?: {\n        checkpointArtifactRef: ArtifactRef;\n        checkpointSha256: string;\n        candidateArtifactRef: ArtifactRef;\n        candidateSha256: string;\n        manifestArtifactRef: ArtifactRef;\n        manifestSha256: string;\n        sampleCount: number;\n        repeatCount: number;\n        evaluatorProvider: string;\n        evaluatorModel: string;\n        evaluatorMaxTokens: number;\n        evaluatorReasoningEffort?: string;\n    };\n    controllerLeaseId: ControllerLeaseId;\n    controllerLeaseGeneration: number;\n    previousRevision: number;\n    newRevision: number;\n}',
+    declaration: 'export interface EvaluationAction {\n    schemaVersion: 1;\n    actionId: EvaluationActionId;\n    studyId: StudyId;\n    operation: \'screen_candidate\' | \'evaluate_candidate\' | \'evaluate_finalist\' | \'request_gate\' | \'recover\';\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    status: EvaluationStatus | \'lost\';\n    attempt: number;\n    jobId?: JobId;\n    budgets: EvaluationBudgetReservation[];\n    screen?: {\n        checkpointArtifactRef: ArtifactRef;\n        checkpointSha256: string;\n        candidateArtifactRef: ArtifactRef;\n        candidateSha256: string;\n        manifestArtifactRef: ArtifactRef;\n        manifestSha256: string;\n        sampleCount: number;\n        repeatCount: number;\n    } & EvaluationBackendMetadata;\n    selection?: {\n        checkpointArtifactRef: ArtifactRef;\n        checkpointSha256: string;\n        candidateArtifactRef: ArtifactRef;\n        candidateSha256: string;\n        manifestArtifactRef: ArtifactRef;\n        manifestSha256: string;\n        sampleCount: number;\n        repeatCount: number;\n    } & EvaluationBackendMetadata;\n    development?: {\n        checkpointArtifactRef: ArtifactRef;\n        checkpointSha256: string;\n        candidateArtifactRef: ArtifactRef;\n        candidateSha256: string;\n        manifestArtifactRef: ArtifactRef;\n        manifestSha256: string;\n        sampleCount: number;\n        repeatCount: number;\n    } & EvaluationBackend /* …truncated — full shape in source */',
   },
   {
     name: 'EvaluationActionId',
     declaration: 'export type EvaluationActionId = Branded<\'PromptOptimizationEvaluationActionId\'>;',
   },
   {
+    name: 'EvaluationBackendMetadata',
+    declaration: 'export interface EvaluationBackendMetadata {\n    evaluatorBackendId: EvaluatorBackendId;\n    evaluatorEvidenceGrade: EvaluationEvidenceGrade;\n    evaluatorExecutionMode: EvaluationExecutionMode;\n    evaluatorExecutionIdentity: EvaluationExecutionIdentity;\n    evaluatorProvider: string;\n    evaluatorModel: string;\n    evaluatorMaxTokens: number;\n    evaluatorTemperature?: number;\n    evaluatorReasoningEffort?: string;\n}',
+  },
+  {
     name: 'EvaluationBudgetName',
-    declaration: 'export type EvaluationBudgetName = \'episodes\' | \'model_calls\' | \'selection_samples\';',
+    declaration: 'export type EvaluationBudgetName = \'episodes\' | \'model_calls\' | \'screening_samples\' | \'selection_samples\' | \'development_samples\' | \'gate_requests\' | \'protected_runs\';',
   },
   {
     name: 'EvaluationBudgetReservation',
@@ -3237,8 +3540,28 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface EvaluationBudgetSettlement {\n    name: EvaluationBudgetName;\n    committed: number;\n    released: number;\n    remaining: number;\n}',
   },
   {
+    name: 'EvaluationCallId',
+    declaration: 'export type EvaluationCallId = Branded<\'PromptOptimizationEvaluationCallId\'>;',
+  },
+  {
+    name: 'EvaluationEvidenceGrade',
+    declaration: 'export type EvaluationEvidenceGrade = \'advisory\' | \'authoritative\';',
+  },
+  {
+    name: 'EvaluationExecutionIdentity',
+    declaration: 'export type EvaluationExecutionIdentity = Readonly<Record<string, EvaluationExecutionIdentityValue>>;',
+  },
+  {
+    name: 'EvaluationExecutionIdentityValue',
+    declaration: 'export type EvaluationExecutionIdentityValue = string | number | boolean;',
+  },
+  {
+    name: 'EvaluationExecutionMode',
+    declaration: 'export type EvaluationExecutionMode = \'online\' | \'batch\';',
+  },
+  {
     name: 'EvaluationProfile',
-    declaration: 'export type EvaluationProfile = \'static-v1\' | \'selection-v1\';',
+    declaration: 'export type EvaluationProfile = \'static-v1\' | \'opt-train-screen-v1\' | \'selection-v1\' | \'dev-v1\' | \'protected-v1\';',
   },
   {
     name: 'EvaluationRecoveryRequest',
@@ -3250,11 +3573,11 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'EvaluationScope',
-    declaration: 'export type EvaluationScope = \'screen\' | \'selection\';',
+    declaration: 'export type EvaluationScope = \'screen\' | \'selection\' | \'development\' | \'protected\';',
   },
   {
     name: 'EvaluationSettlement',
-    declaration: 'export interface EvaluationSettlement {\n    schemaVersion: 1;\n    settlementId: EvaluationSettlementId;\n    studyId: StudyId;\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    status: \'completed\' | \'killed\' | \'failed\';\n    attempt: number;\n    metrics?: AggregateMetric[];\n    evidenceRef?: ArtifactRef;\n    reasonCode?: string;\n    budgets: EvaluationBudgetSettlement[];\n    previousRevision: number;\n    newRevision: number;\n}',
+    declaration: 'export interface EvaluationSettlement {\n    schemaVersion: 1;\n    settlementId: EvaluationSettlementId;\n    studyId: StudyId;\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    status: \'completed\' | \'killed\' | \'failed\';\n    attempt: number;\n    metrics?: AggregateMetric[];\n    evidenceRef?: ArtifactRef;\n    causalEvidenceRef?: ArtifactRef;\n    finalistDecision?: {\n        decision: \'eligible\' | \'reject\';\n        reasonCode: string;\n        gateBand: \'low\' | \'mid\' | \'high\';\n        reasonCodes: string[];\n        decisionHash: string;\n        reportRef: ArtifactRef;\n    };\n    reasonCode?: string;\n    gateDecision?: {\n        decision: \'pass\' | \'veto\';\n        reasonCode: string;\n        decisionHash: string;\n        repeatCount: number;\n        promoted: boolean;\n    };\n    completionCertificate?: PromotionCompletionCertificate;\n    budgets: EvaluationBudgetSettlement[];\n    previousRevision: number;\n    newRevision: number;\n}',
   },
   {
     name: 'EvaluationSettlementId',
@@ -3266,15 +3589,67 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'EvaluationSummary',
-    declaration: 'export interface EvaluationSummary {\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    selectionManifestSha256?: string;\n    status: EvaluationStatus;\n    attempt: number;\n    aggregateMetrics?: AggregateMetric[];\n    evidenceRef?: ArtifactRef;\n    reasonCode?: string;\n    budgets: {\n        name: EvaluationBudgetName;\n        amount: number;\n        committed: number;\n        released: number;\n        reserved: number;\n        status: \'reserved\' | \'committed\' | \'released\' | \'partially_committed\';\n    }[];\n}',
+    declaration: 'export interface EvaluationSummary {\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    evaluationScope: EvaluationScope;\n    evaluationProfile: EvaluationProfile;\n    evaluatorBackendId?: EvaluatorBackendId;\n    evaluatorEvidenceGrade?: EvaluationEvidenceGrade;\n    evaluatorExecutionMode?: EvaluationExecutionMode;\n    screenManifestSha256?: string;\n    selectionManifestSha256?: string;\n    devManifestSha256?: string;\n    status: EvaluationStatus;\n    attempt: number;\n    aggregateMetrics?: AggregateMetric[];\n    evidenceRef?: ArtifactRef;\n    reasonCode?: string;\n    gateDecision?: {\n        decision: \'pass\' | \'veto\';\n        reasonCode: string;\n        decisionHash: string;\n        repeatCount: number;\n        promoted: boolean;\n    };\n    budgets: {\n        name: EvaluationBudgetName;\n        amount: number;\n        committed: number;\n        released: number;\n        reserved: number;\n        status: \'reserved\' | \'committed\' | \'released\' | \'partially_committed\';\n    }[];\n}',
+  },
+  {
+    name: 'EvaluatorBackendId',
+    declaration: 'export type EvaluatorBackendId = Branded<\'PromptOptimizationEvaluatorBackendId\'>;',
+  },
+  {
+    name: 'EvaluatorCall',
+    declaration: 'export interface EvaluatorCall {\n    readonly callId: EvaluationCallId;\n    readonly arm: \'baseline\' | \'candidate\';\n    readonly repeatIndex: number;\n}',
+  },
+  {
+    name: 'EvaluatorCallResult',
+    declaration: 'export interface EvaluatorCallResult {\n    readonly callId: EvaluationCallId;\n    readonly outputText: string;\n}',
+  },
+  {
+    name: 'EvaluatorEvidenceGrade',
+    declaration: 'export type EvaluatorEvidenceGrade = EvaluationEvidenceGrade;',
+  },
+  {
+    name: 'EvaluatorExecutionIdentity',
+    declaration: 'export type EvaluatorExecutionIdentity = EvaluationExecutionIdentity;',
+  },
+  {
+    name: 'EvaluatorExecutionMode',
+    declaration: 'export type EvaluatorExecutionMode = EvaluationExecutionMode;',
+  },
+  {
+    name: 'EvaluatorExecutionRequest',
+    declaration: 'export interface EvaluatorExecutionRequest {\n    readonly agent: Agent;\n    readonly evaluator: PreparedEvaluator;\n    readonly studyId: StudyId;\n    readonly evaluationRunId: EvaluationRunId;\n    readonly candidateId: CandidateId;\n    readonly evaluationScope: EvaluationScope;\n    readonly evaluationProfile: Exclude<EvaluationProfile, \'static-v1\'>;\n    readonly attempt: number;\n    readonly requestTemplate: \'segmentation-slash-v1\';\n    readonly checkpointPrompt: EvaluatorPrompt;\n    readonly candidatePrompt: EvaluatorPrompt;\n    readonly manifest: EvaluatorManifest;\n    readonly userPrompt: string;\n    readonly calls: readonly EvaluatorCall[];\n    readonly signal: AbortSignal;\n}',
+  },
+  {
+    name: 'EvaluatorExecutionResult',
+    declaration: 'export interface EvaluatorExecutionResult {\n    readonly calls: readonly EvaluatorCallResult[];\n}',
+  },
+  {
+    name: 'EvaluatorManifest',
+    declaration: 'export interface EvaluatorManifest {\n    readonly artifactRef: ArtifactRef;\n    readonly sha256: string;\n    readonly sampleCount: number;\n    readonly repeatCount: number;\n}',
+  },
+  {
+    name: 'EvaluatorPrepareRequest',
+    declaration: 'export interface EvaluatorPrepareRequest {\n    readonly evaluationScope: EvaluationScope;\n    readonly evaluationProfile: Exclude<EvaluationProfile, \'static-v1\'>;\n    readonly signal?: AbortSignal;\n}',
+  },
+  {
+    name: 'EvaluatorPrompt',
+    declaration: 'export interface EvaluatorPrompt {\n    readonly artifactRef: ArtifactRef;\n    readonly sha256: string;\n    readonly systemPrompt: string;\n}',
+  },
+  {
+    name: 'ExhaustionCompletionCertificate',
+    declaration: 'export interface ExhaustionCompletionCertificate extends CompletionCertificateBase {\n    terminalState: \'exhausted\';\n    outcome: \'exhausted\';\n    directiveId: DirectiveId;\n    episodeId: EpisodeId;\n    hypothesisId: HypothesisId;\n    reasonCodes: ExhaustionReasonCode[];\n    insufficientBudgetNames: string[];\n    exhaustionSummarySha256: string;\n}',
+  },
+  {
+    name: 'ExhaustionReasonCode',
+    declaration: 'export type ExhaustionReasonCode = \'NEXT_EPISODE_BUDGET_INSUFFICIENT\';',
   },
   {
     name: 'ExperimentAction',
-    declaration: 'export type ExperimentAction = CandidateAction | EvaluationAction;',
+    declaration: 'export type ExperimentAction = EpisodeAction | CandidateAction | CandidatePoolAction | EvaluationAction;',
   },
   {
     name: 'ExperimentRequest',
-    declaration: 'export type ExperimentRequest = MaterializeCandidateRequest | ScreenCandidateRequest | EvaluateCandidateRequest;',
+    declaration: 'export type ExperimentRequest = OpenEpisodeRequest | MaterializeCandidateRequest | ScreenCandidateRequest | CandidatePoolRequest | EvaluateCandidateRequest | EvaluateFinalistRequest;',
   },
   {
     name: 'ExperimentRequestBase',
@@ -3291,6 +3666,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'FileLocation',
     declaration: 'export interface FileLocation {\n    path: string;\n    line?: number;\n}',
+  },
+  {
+    name: 'FinalistDecisionSummary',
+    declaration: 'export interface FinalistDecisionSummary {\n    evaluationRunId: EvaluationRunId;\n    candidateId: CandidateId;\n    episodeId: EpisodeId;\n    decision: \'eligible\' | \'reject\';\n    reasonCode: string;\n    gateBand: \'low\' | \'mid\' | \'high\';\n    reasonCodes: string[];\n    decisionHash: string;\n    reportRef: ArtifactRef;\n    committedRevision: number;\n}',
   },
   {
     name: 'FinishReason',
@@ -3345,6 +3724,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface FsWriteOutcome {\n    operation: \'create\' | \'update\';\n    version: FsVersion;\n    before: string | null;\n    after: string;\n}',
   },
   {
+    name: 'GateRequest',
+    declaration: 'export interface GateRequest extends ExperimentRequestBase {\n    candidateId: CandidateId;\n}',
+  },
+  {
     name: 'GenerateOptions',
     declaration: 'export interface GenerateOptions {\n    provider: string;\n    model: string;\n    reasoningEffort?: ReasoningEffortId;\n    messages: Message[];\n    system?: string;\n    tools?: ToolSchema[];\n    temperature?: number;\n    maxTokens?: number;\n    stop?: string[];\n    signal?: AbortSignal;\n    sessionId?: Branded<\'SessionId\'>;\n    purpose?: \'compaction\' | \'session-title\';\n}',
   },
@@ -3369,12 +3752,24 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface GoalChanged {\n    readonly operation: GoalOperation;\n    readonly ref: GoalRef;\n    readonly goal?: GoalView;\n}',
   },
   {
+    name: 'GoalCompletionAuthorizationRequest',
+    declaration: 'export interface GoalCompletionAuthorizationRequest {\n    goalId: GoalId;\n    goalRevision: number;\n    signal?: AbortSignal;\n}',
+  },
+  {
     name: 'GoalOperation',
     declaration: 'export type GoalOperation = \'create\' | \'edit\' | \'pause\' | \'resume\' | \'complete\' | \'block\' | \'clear\';',
   },
   {
     name: 'GoalPhase',
     declaration: 'export type GoalPhase = \'active\' | \'paused\' | \'blocked\' | \'complete\';',
+  },
+  {
+    name: 'GoalRoundAdmission',
+    declaration: 'export type GoalRoundAdmission = {\n    readonly kind: \'allow\';\n} | {\n    readonly kind: \'defer\';\n} | {\n    readonly kind: \'block\';\n    readonly code: string;\n    readonly message: string;\n};',
+  },
+  {
+    name: 'GoalRoundAdmissionRequest',
+    declaration: 'export interface GoalRoundAdmissionRequest {\n    readonly agent: Agent;\n    readonly goal: GoalView;\n    readonly round: number;\n}',
   },
   {
     name: 'GoalSnapshot',
@@ -3650,7 +4045,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'MaterializeCandidateRequest',
-    declaration: 'export interface MaterializeCandidateRequest extends ExperimentRequestBase {\n    operation: \'materialize_candidate\';\n    hypothesisId: HypothesisId;\n    parentCandidateIds: CandidateId[];\n    candidatePrompt: string;\n}',
+    declaration: 'export interface MaterializeCandidateRequest extends ExperimentRequestBase {\n    operation: \'materialize_candidate\';\n    episodeId: EpisodeId;\n    hypothesisId: HypothesisId;\n    parentCandidateIds: CandidateId[];\n    candidatePrompt: string;\n}',
   },
   {
     name: 'Message',
@@ -3762,11 +4157,11 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'Observation',
-    declaration: 'export interface Observation {\n    schemaVersion: 5;\n    studyId: StudyId;\n    revision: number;\n    state: StudyState;\n    objective: string;\n    prompt: CandidatePromptIdentity;\n    aggregateMetrics: AggregateMetric[];\n    failureClusters: FailureCluster[];\n    hypotheses: Hypothesis[];\n    frontier: CandidateFrontier;\n    evaluations: EvaluationSummary[];\n    budget: BudgetSnapshot;\n    controller: ControllerAuthority;\n    allowedActions: AllowedAction[];\n    artifactRefs: ArtifactRef[];\n    protection: ObservationProtection;\n}',
+    declaration: 'export interface Observation {\n    schemaVersion: 12;\n    studyId: StudyId;\n    revision: number;\n    state: StudyState;\n    objective: string;\n    prompt: CandidatePromptIdentity;\n    aggregateMetrics: AggregateMetric[];\n    failureClusters: FailureCluster[];\n    hypotheses: Hypothesis[];\n    candidatePool: CandidatePool;\n    frontier: CandidateFrontier;\n    evaluations: EvaluationSummary[];\n    causalLedger: CausalLedgerSummary[];\n    finalistDecisions: FinalistDecisionSummary[];\n    directives: ContinuationDirectiveSummary[];\n    promotion: PromotionSummary | null;\n    completionCertificate: CompletionCertificate | null;\n    budget: BudgetSnapshot;\n    controller: ControllerAuthority;\n    allowedActions: AllowedAction[];\n    artifactRefs: ArtifactRef[];\n    protection: ObservationProtection;\n}',
   },
   {
     name: 'ObservationProtection',
-    declaration: 'export interface ObservationProtection {\n    rawExamplesIncluded: false;\n    perExampleOutputsIncluded: false;\n    protectedMetricsIncluded: false;\n    selectionInputsIncluded: false;\n    selectionOutputsIncluded: false;\n}',
+    declaration: 'export interface ObservationProtection {\n    rawExamplesIncluded: false;\n    perExampleOutputsIncluded: false;\n    protectedMetricsIncluded: false;\n    selectionInputsIncluded: false;\n    selectionOutputsIncluded: false;\n    protectedInputsIncluded: false;\n    protectedOutputsIncluded: false;\n}',
   },
   {
     name: 'ObserveRequest',
@@ -3777,12 +4172,20 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface OneShotSubagentDescriptorData extends SubagentDescriptorBase {\n    readonly mode: \'one-shot\';\n    readonly label?: string;\n}',
   },
   {
+    name: 'OpenEpisodeRequest',
+    declaration: 'export interface OpenEpisodeRequest extends ExperimentRequestBase {\n    operation: \'open_episode\';\n    hypothesisId: HypothesisId;\n    candidateLimit: number;\n}',
+  },
+  {
     name: 'PermissionSelect',
     declaration: 'export interface PermissionSelect {\n    options: PresetOption[];\n    currentValue: string;\n}',
   },
   {
     name: 'PostToolDecision',
     declaration: 'export type PostToolDecision = {\n    kind: \'accept\';\n    content?: ContentBlock[];\n    value?: never;\n    additionalContexts?: UserMessage[];\n} | {\n    kind: \'accept\';\n    value: JsonValue;\n    content?: never;\n    additionalContexts?: UserMessage[];\n} | {\n    kind: \'block\';\n    feedback: ContentBlock[];\n    additionalContexts?: UserMessage[];\n};',
+  },
+  {
+    name: 'PreparedEvaluator',
+    declaration: 'export interface PreparedEvaluator {\n    readonly backendId: EvaluatorBackendId;\n    readonly evidenceGrade: EvaluatorEvidenceGrade;\n    readonly executionMode: EvaluatorExecutionMode;\n    readonly executionIdentity: EvaluatorExecutionIdentity;\n}',
   },
   {
     name: 'PreparedLlmCall',
@@ -3837,12 +4240,28 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface ProjectionSnapshot {\n    asOfSeq: number;\n    values: Partial<SessionProjectionMap>;\n}',
   },
   {
+    name: 'PromotionCompletionCertificate',
+    declaration: 'export interface PromotionCompletionCertificate extends CompletionCertificateBase {\n    terminalState: \'completed\';\n    outcome: \'promoted\';\n    candidateId: CandidateId;\n    evaluationRunId: EvaluationRunId;\n    metricsSummarySha256: string;\n    protectedDecisionSha256: string;\n}',
+  },
+  {
+    name: 'PromotionSummary',
+    declaration: 'export interface PromotionSummary {\n    candidateId: CandidateId;\n    evaluationRunId: EvaluationRunId;\n    prompt: CandidatePromptIdentity;\n    protectedDecisionHash: string;\n    promotedRevision: number;\n}',
+  },
+  {
     name: 'PromptAssembly',
     declaration: 'export interface PromptAssembly {\n    sections: AssembledSection[];\n    contexts: AssembledContext[];\n    tools: ToolSchema[];\n    variables: Record<string, string | undefined>;\n}',
   },
   {
     name: 'PromptContext',
     declaration: 'export interface PromptContext {\n    readonly name: string;\n    readonly order: number;\n    readonly text: string | ((context: AssembleContext) => string);\n}',
+  },
+  {
+    name: 'PromptOptimizationEvaluatorBackend',
+    declaration: 'export interface PromptOptimizationEvaluatorBackend {\n    readonly id: EvaluatorBackendId;\n    readonly evidenceGrade: EvaluatorEvidenceGrade;\n    readonly executionMode: EvaluatorExecutionMode;\n    readonly supportsCancellation: boolean;\n    readonly supportsRecovery: boolean;\n    available(): boolean;\n    prepare(agent: Agent, request: EvaluatorPrepareRequest): Promise<EvaluatorExecutionIdentity>;\n    execute(request: EvaluatorExecutionRequest): Promise<EvaluatorExecutionResult>;\n}',
+  },
+  {
+    name: 'PromptOptimizationEvaluatorBackendId',
+    declaration: 'export type PromptOptimizationEvaluatorBackendId = EvaluatorBackendId;',
   },
   {
     name: 'PromptSection',
@@ -4018,7 +4437,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ScreenCandidateRequest',
-    declaration: 'export interface ScreenCandidateRequest extends ExperimentRequestBase {\n    operation: \'screen_candidate\';\n    candidateId: CandidateId;\n    evaluationProfile: \'static-v1\';\n}',
+    declaration: 'export interface ScreenCandidateRequest extends ExperimentRequestBase {\n    operation: \'screen_candidate\';\n    candidateId: CandidateId;\n    evaluationProfile: \'static-v1\' | \'opt-train-screen-v1\';\n    evidenceGrade?: EvaluationEvidenceGrade;\n}',
   },
   {
     name: 'SearchFileMatches',
@@ -4415,6 +4834,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'StreamChunk',
     declaration: 'export type StreamChunk = {\n    type: \'block-start\';\n    index: number;\n    blockType: ContentBlockType;\n} | {\n    type: \'text-delta\';\n    index: number;\n    text: string;\n} | {\n    type: \'reasoning-delta\';\n    index: number;\n    text: string;\n} | {\n    type: \'tool-call-delta\';\n    index: number;\n    id: CallId;\n    name?: string;\n    argumentsDelta: string;\n} | {\n    type: \'block-end\';\n    index: number;\n    block: ContentBlock;\n} | {\n    type: \'usage\';\n    usage: TokenUsage;\n} | {\n    type: \'finish\';\n    reason: FinishReason;\n    replayState?: ReplayEnvelope;\n};',
+  },
+  {
+    name: 'StudyDatasetSourceHandles',
+    declaration: 'export interface StudyDatasetSourceHandles {\n    optTrain: DatasetSourceHandleId;\n    optVal: DatasetSourceHandleId;\n    dev: DatasetSourceHandleId;\n    protected: DatasetSourceHandleId;\n}',
   },
   {
     name: 'StudyId',

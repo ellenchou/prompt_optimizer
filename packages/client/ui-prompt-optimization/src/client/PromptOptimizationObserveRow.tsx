@@ -153,12 +153,38 @@ export function PromptOptimizationObserveRow({ block, inspect, t }: ObserveRowPr
           ))}</ul>
       </section>
       <section className={css.section}>
+        <div className={css.sectionTitle}>{t('field.episodes')}</div>
+        <ul className={css.list}>{model.episodes.length === 0
+          ? <li className={css.muted}>{t('empty.none')}</li>
+          : model.episodes.map(episode => (
+            <li key={episode.id} className={css.item}>
+              {episode.id} · {episode.status} · {episode.hypothesisId}
+              {' · '}{episode.candidateIds.length}/{episode.candidateLimit}
+              {episode.selectedCandidateId === undefined ? '' : ` · ${t('field.finalist')} ${episode.selectedCandidateId}`}
+            </li>
+          ))}</ul>
+      </section>
+      <section className={css.section}>
+        <div className={css.sectionTitle}>{t('field.rankings')}</div>
+        <ul className={css.list}>{model.rankings.length === 0
+          ? <li className={css.muted}>{t('empty.none')}</li>
+          : model.rankings.map(ranking => (
+            <li key={ranking.actionId} className={css.item}>
+              {ranking.operation} · {ranking.status} · {ranking.episodeId}
+              {' · '}{textList(ranking.selectedCandidateIds, t('empty.none'))}
+              {ranking.finalistCandidateId === undefined ? '' : ` · ${t('field.finalist')} ${ranking.finalistCandidateId}`}
+              {' · '}{ranking.reportRef}
+            </li>
+          ))}</ul>
+      </section>
+      <section className={css.section}>
         <div className={css.sectionTitle}>{t('field.candidates')}</div>
         <ul className={css.list}>{model.candidates.length === 0
           ? <li className={css.muted}>{t('empty.none')}</li>
           : model.candidates.map(candidate => (
             <li key={candidate.id} className={css.item}>
-              {candidate.id} · {candidate.status} · {candidate.hypothesisId} · g{candidate.generation}
+              {candidate.id} · {candidate.status} · {candidate.episodeId} #{candidate.candidateOrdinal}
+              {' · '}{candidate.hypothesisId} · g{candidate.generation}
               {' · '}{textList(candidate.parentCandidateIds, t('empty.none'))}
               {' · '}{candidate.artifactRef} · {candidate.promptHash}
             </li>
@@ -172,14 +198,104 @@ export function PromptOptimizationObserveRow({ block, inspect, t }: ObserveRowPr
             <li key={evaluation.id} className={css.item}>
               {evaluation.id} · {evaluation.status} · {evaluation.candidateId} · {evaluation.scope}/{evaluation.profile}
               {' · '}{t('field.attempt')} {evaluation.attempt}
+              {evaluation.screenManifestHash === undefined ? '' : ` · ${t('field.screenManifest')} ${evaluation.screenManifestHash}`}
               {evaluation.selectionManifestHash === undefined ? '' : ` · ${t('field.selectionManifest')} ${evaluation.selectionManifestHash}`}
+              {evaluation.devManifestHash === undefined ? '' : ` · ${t('field.devManifest')} ${evaluation.devManifestHash}`}
               {' · '}{evaluation.budgets.map(budget => `${budget.name}: ${budget.committed} committed / ${budget.released} released / ${budget.reserved} reserved`).join(', ')}
               {evaluation.metrics.length === 0 ? '' : ` · ${evaluation.metrics.map(metric => `${metric.name}: ${metric.value}`).join(', ')}`}
               {evaluation.evidenceRef === undefined ? '' : ` · ${evaluation.evidenceRef}`}
               {evaluation.reasonCode === undefined ? '' : ` · ${evaluation.reasonCode}`}
+              {evaluation.gateDecision === undefined ? '' : ` · ${t('field.gateDecision')} ${evaluation.gateDecision.decision}/${evaluation.gateDecision.reasonCode} · ${t('field.repeatCount')} ${evaluation.gateDecision.repeatCount} · ${t('field.promoted')} ${t(evaluation.gateDecision.promoted ? 'value.yes' : 'value.no')} · ${t('field.decisionHash')} ${evaluation.gateDecision.decisionHash}`}
             </li>
           ))}</ul>
       </section>
+      <section className={css.section}>
+        <div className={css.sectionTitle}>{t('field.causalLedger')}</div>
+        <ul className={css.list}>{model.causalLedger.length === 0
+          ? <li className={css.muted}>{t('empty.none')}</li>
+          : model.causalLedger.map(entry => (
+            <li key={entry.evaluationRunId} className={css.item}>
+              {entry.candidateId} · {entry.hypothesisOutcome} · {entry.alignedSampleCount}
+              {' · '}{Object.entries(entry.outcomeCounts).map(([name, count]) => `${name}: ${count}`).join(', ')}
+              {entry.reflection === undefined ? '' : (
+                ` · ${t('field.reflection')}: hard_validity ${entry.reflection.candidateHardValidityBps} bps`
+                + `, parse_failures ${entry.reflection.parseFailureCount}`
+                + `, combined_delta ${entry.reflection.overallDeltaCombinedScoreBps}/${entry.reflection.targetDeltaCombinedScoreBps}/${entry.reflection.guardDeltaCombinedScoreBps} bps`
+                + (entry.reflection.prioritizedFailingClusters.length === 0
+                  ? ''
+                  : `, clusters ${entry.reflection.prioritizedFailingClusters.map(cluster => `${cluster.clusterId}:${cluster.unresolvedCount}`).join(', ')}`)
+              )}
+              {' · '}{entry.evidenceRef}
+            </li>
+          ))}</ul>
+      </section>
+      <section className={css.section}>
+        <div className={css.sectionTitle}>{t('field.finalistDecisions')}</div>
+        <ul className={css.list}>{model.finalistDecisions.length === 0
+          ? <li className={css.muted}>{t('empty.none')}</li>
+          : model.finalistDecisions.map(decision => (
+            <li key={decision.evaluationRunId} className={css.item}>
+              {decision.candidateId} · {decision.decision}/{decision.reasonCode}
+              {' · '}{t('field.gateBand')} {decision.gateBand}
+              {' · '}{textList(decision.reasonCodes, t('empty.none'))} · {decision.reportRef}
+            </li>
+          ))}</ul>
+      </section>
+      <section className={css.section}>
+        <div className={css.sectionTitle}>{t('field.directives')}</div>
+        <ul className={css.list}>{model.directives.length === 0
+          ? <li className={css.muted}>{t('empty.none')}</li>
+          : model.directives.map(directive => (
+            <li key={directive.id} className={css.item}>
+              {directive.operation} · {directive.episodeId} · {directive.hypothesisId}
+              {' · '}{t('field.nextAction')} {directive.nextAction}
+              {' · '}{textList(directive.targetClusterIds, t('empty.none'))}
+            </li>
+          ))}</ul>
+      </section>
+      {model.promotion !== undefined && (
+        <section className={css.section}>
+          <div className={css.sectionTitle}>{t('field.promotion')}</div>
+          <div className={css.item}>
+            {model.promotion.candidateId} · {model.promotion.evaluationRunId} · r{model.promotion.promotedRevision}
+            {' · '}{model.promotion.artifactRef} · {model.promotion.promptHash}
+            {' · '}{model.promotion.protectedDecisionHash}
+          </div>
+        </section>
+      )}
+      {model.certificate !== undefined && (
+        <section className={css.section}>
+          <div className={css.sectionTitle}>{t('field.completionCertificate')}</div>
+          <dl className={css.fields}>
+            <dt className={css.label}>{t('field.certificateId')}</dt><dd className={css.value}>{model.certificate.certificateId}</dd>
+            <dt className={css.label}>{t('field.certificateHash')}</dt><dd className={css.value}>{model.certificate.certificateHash}</dd>
+            <dt className={css.label}>{t('field.study')}</dt><dd className={css.value}>{model.certificate.studyId}</dd>
+            <dt className={css.label}>{t('field.revision')}</dt><dd className={css.value}>{model.certificate.studyRevision}</dd>
+            <dt className={css.label}>{t('field.outcome')}</dt><dd className={css.value}>{model.certificate.outcome}</dd>
+            {model.certificate.outcome === 'promoted' ? (
+              <>
+                <dt className={css.label}>{t('field.candidate')}</dt><dd className={css.value}>{model.certificate.candidateId}</dd>
+                <dt className={css.label}>{t('field.evaluation')}</dt><dd className={css.value}>{model.certificate.evaluationRunId}</dd>
+                <dt className={css.label}>{t('field.metricsSummaryHash')}</dt><dd className={css.value}>{model.certificate.metricsSummaryHash}</dd>
+                <dt className={css.label}>{t('field.decisionHash')}</dt><dd className={css.value}>{model.certificate.protectedDecisionHash}</dd>
+              </>
+            ) : (
+              <>
+                <dt className={css.label}>{t('field.directive')}</dt><dd className={css.value}>{model.certificate.directiveId}</dd>
+                <dt className={css.label}>{t('field.episode')}</dt><dd className={css.value}>{model.certificate.episodeId}</dd>
+                <dt className={css.label}>{t('field.hypothesis')}</dt><dd className={css.value}>{model.certificate.hypothesisId}</dd>
+                <dt className={css.label}>{t('field.reasonCodes')}</dt><dd className={css.value}>{textList(model.certificate.reasonCodes, t('empty.none'))}</dd>
+                <dt className={css.label}>{t('field.insufficientBudgets')}</dt><dd className={css.value}>{textList(model.certificate.insufficientBudgetNames, t('empty.none'))}</dd>
+                <dt className={css.label}>{t('field.exhaustionSummaryHash')}</dt><dd className={css.value}>{model.certificate.exhaustionSummaryHash}</dd>
+              </>
+            )}
+            <dt className={css.label}>{t('field.goal')}</dt><dd className={css.value}>{model.certificate.goalId}</dd>
+            <dt className={css.label}>{t('field.goalObjectiveHash')}</dt><dd className={css.value}>{model.certificate.goalObjectiveHash}</dd>
+            <dt className={css.label}>{t('field.budgetAuditHash')}</dt><dd className={css.value}>{model.certificate.budgetAuditHash}</dd>
+            <dt className={css.label}>{t('field.artifactManifestHash')}</dt><dd className={css.value}>{model.certificate.artifactManifestHash}</dd>
+          </dl>
+        </section>
+      )}
       <section className={css.section}>
         <div className={css.sectionTitle}>{t('field.budget')}</div>
         <ul className={css.list}>{model.budgets.length === 0

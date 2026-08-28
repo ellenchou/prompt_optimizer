@@ -32,6 +32,11 @@
 
     - id: typert-loader
       name: '@deepseek-ai/dsh-typert-loader'
+      config:
+        # Prompt Optimization providers live inside per-Agent preset groups,
+        # so their Service Definition has no top-level Loader entry to discover.
+        packages:
+          - '@deepseek-ai/dsh-prompt-optimization'
 
     - id: typert-gateway
       name: '@deepseek-ai/dsh-api-gateway'

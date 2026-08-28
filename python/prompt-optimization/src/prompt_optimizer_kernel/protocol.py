@@ -12,6 +12,14 @@ PROTOCOL_VERSION = 1
 MAX_REQUEST_BYTES = 1_048_576
 REQUEST_FIELDS = {"version", "method", "params"}
 BOOTSTRAP_PARAMS_FIELDS = {"seed_file"}
+DATASET_SOURCES_PARAMS_FIELDS = {"workspace_root", "workspace_id", "harness_session_id", "query"}
+DATASET_IMPORT_PREVIEW_PARAMS_FIELDS = {
+    "study_id", "workspace_id", "harness_session_id", "source_handle_ids", "template_file"
+}
+DATASET_IMPORT_COMMIT_PARAMS_FIELDS = {
+    "study_id", "workspace_id", "harness_session_id", "preview_id",
+    "source_fingerprint", "idempotency_key", "template_file"
+}
 OBSERVE_PARAMS_FIELDS = {"study_id", "expected_revision", "harness_session_id", "goal_id", "goal_phase"}
 CONTROLLER_LEASE_PARAMS_FIELDS = {
     "study_id",
@@ -27,17 +35,75 @@ EXPERIMENT_PARAMS_FIELDS = {
     "expected_revision",
     "idempotency_key",
     "operation",
+    "episode_id",
     "hypothesis_id",
+    "candidate_limit",
     "parent_candidate_ids",
     "candidate_prompt",
     "candidate_id",
     "evaluation_profile",
+    "evaluator_backend_id",
+    "evaluator_evidence_grade",
+    "evaluator_execution_mode",
+    "evaluator_execution_identity",
+    "evaluator_backend_id",
+    "evaluator_evidence_grade",
+    "evaluator_execution_mode",
+    "evaluator_execution_identity",
+    "evaluator_backend_id",
+    "evaluator_evidence_grade",
+    "evaluator_execution_mode",
+    "evaluator_execution_identity",
     "evaluator_provider",
     "evaluator_model",
     "evaluator_max_tokens",
+    "evaluator_temperature",
     "evaluator_reasoning_effort",
     "evidence_refs",
     "rationale",
+    "harness_session_id",
+    "goal_id",
+    "goal_phase",
+}
+DIRECTIVE_PARAMS_FIELDS = {
+    "study_id",
+    "expected_revision",
+    "idempotency_key",
+    "operation",
+    "episode_id",
+    "target_cluster_ids",
+    "evidence_refs",
+    "rationale",
+    "goal_objective_sha256",
+    "harness_session_id",
+    "goal_id",
+    "goal_phase",
+}
+GATE_PARAMS_FIELDS = {
+    "study_id",
+    "expected_revision",
+    "idempotency_key",
+    "candidate_id",
+    "evidence_refs",
+    "rationale",
+    "evaluator_backend_id",
+    "evaluator_evidence_grade",
+    "evaluator_execution_mode",
+    "evaluator_execution_identity",
+    "evaluator_backend_id",
+    "evaluator_evidence_grade",
+    "evaluator_execution_mode",
+    "evaluator_execution_identity",
+    "evaluator_backend_id",
+    "evaluator_evidence_grade",
+    "evaluator_execution_mode",
+    "evaluator_execution_identity",
+    "evaluator_provider",
+    "evaluator_model",
+    "evaluator_max_tokens",
+    "evaluator_temperature",
+    "evaluator_reasoning_effort",
+    "goal_objective_sha256",
     "harness_session_id",
     "goal_id",
     "goal_phase",
@@ -82,6 +148,12 @@ EVALUATION_RECOVER_PARAMS_FIELDS = {
     "harness_session_id",
     "goal_id",
     "goal_phase",
+}
+GOAL_COMPLETION_AUTHORIZATION_PARAMS_FIELDS = {
+    "harness_session_id",
+    "goal_id",
+    "goal_phase",
+    "goal_objective_sha256",
 }
 HYPOTHESIS_PARAMS_FIELDS = {
     "study_id",
@@ -144,6 +216,19 @@ def handle_request(store: StudyStore, request: Any) -> dict[str, Any]:
             if not isinstance(seed, dict):
                 raise KernelError("INVALID_SEED", "trusted study seed must be an object")
             result = store.bootstrap(seed)
+        elif method == "dataset_sources":
+            _reject_unknown_fields(params, DATASET_SOURCES_PARAMS_FIELDS, "dataset_sources params")
+            result = store.list_dataset_sources(params)
+        elif method == "dataset_import_preview":
+            _reject_unknown_fields(
+                params, DATASET_IMPORT_PREVIEW_PARAMS_FIELDS, "dataset_import_preview params"
+            )
+            result = store.preview_dataset_import(params)
+        elif method == "dataset_import_commit":
+            _reject_unknown_fields(
+                params, DATASET_IMPORT_COMMIT_PARAMS_FIELDS, "dataset_import_commit params"
+            )
+            result = store.commit_dataset_import(params)
         elif method == "observe":
             _reject_unknown_fields(params, OBSERVE_PARAMS_FIELDS, "observe params")
             study_id = params.get("study_id")
@@ -184,6 +269,12 @@ def handle_request(store: StudyStore, request: Any) -> dict[str, Any]:
         elif method == "experiment":
             _reject_unknown_fields(params, EXPERIMENT_PARAMS_FIELDS, "experiment params")
             result = store.commit_experiment(params)
+        elif method == "directive":
+            _reject_unknown_fields(params, DIRECTIVE_PARAMS_FIELDS, "directive params")
+            result = store.commit_directive(params)
+        elif method == "gate":
+            _reject_unknown_fields(params, GATE_PARAMS_FIELDS, "gate params")
+            result = store.request_gate(params)
         elif method == "evaluation_execute":
             _reject_unknown_fields(params, EVALUATION_EXECUTE_PARAMS_FIELDS, "evaluation_execute params")
             study_id = params.get("study_id")
@@ -216,6 +307,13 @@ def handle_request(store: StudyStore, request: Any) -> dict[str, Any]:
         elif method == "evaluation_recover":
             _reject_unknown_fields(params, EVALUATION_RECOVER_PARAMS_FIELDS, "evaluation_recover params")
             result = store.recover_evaluation(params)
+        elif method == "goal_completion_authorization":
+            _reject_unknown_fields(
+                params,
+                GOAL_COMPLETION_AUTHORIZATION_PARAMS_FIELDS,
+                "goal_completion_authorization params",
+            )
+            result = store.authorize_goal_completion(params)
         else:
             raise KernelError("METHOD_NOT_FOUND", "requested method is unavailable")
         return {"version": PROTOCOL_VERSION, "ok": True, "result": result}

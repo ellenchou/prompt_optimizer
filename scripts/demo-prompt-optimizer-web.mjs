@@ -36,6 +36,7 @@ const env = {
     process.env.DSH_PROMPT_OPTIMIZER_PYTHON_EXECUTABLE ?? 'python3',
   DSH_PROMPT_OPTIMIZER_KERNEL_ROOT: join(repoRoot, 'python/prompt-optimization/src'),
   DSH_PROMPT_OPTIMIZER_DATABASE_PATH: join(state, 'prompt-optimizer.sqlite'),
+  DSH_PROMPT_OPTIMIZER_GLM_LEDGER_PATH: join(state, 'prompt-optimizer-glm-oss.sqlite'),
   DSH_PROMPT_OPTIMIZER_ARTIFACT_ROOT: join(state, 'artifacts'),
   DSH_PROMPT_OPTIMIZER_SEED_FILE: join(repoRoot, 'examples/prompt-optimizer/study.seed.json'),
 }

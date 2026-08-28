@@ -1,16 +1,36 @@
-- group "命令输入": /goal Improve the segmentation-v1 prompt through one falsifiable hypothesis, Candidate, Screen, and Selection Evaluation.
-- 'button "goal Goal created Status: active Objective: Improve the segmentation-v1 prompt through one falsifiable hypothesis, Candidate, Screen, and Selection Evaluation. Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"':
+- button "已导入 Prompt Optimization 数据集 segmentation-imported-web · r1 · 四个 split 已持久化" [expanded]:
+  - img
+  - text: 已导入 Prompt Optimization 数据集 segmentation-imported-web · r1 · 四个 split 已持久化
+- term: Study
+- definition: segmentation-imported-web
+- term: Revision
+- definition: "1"
+- term: Workspace
+- definition: {{uuid}}
+- term: opt_train
+- definition: "2"
+- term: opt_val
+- definition: "2"
+- term: dev
+- definition: "2"
+- term: protected
+- definition: "2"
+- term: Action
+- definition: dataset-import-action-{{sha256}}
+- group "命令输入": /goal Improve segmentation-v1 through a two-Candidate evidence funnel and an approved protected Gate.
+- 'button "goal Goal created Status: active Objective: Improve segmentation-v1 through a two-Candidate evidence funnel and an approved protected Gate. Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"':
   - img
   - img
-  - text: "goal Goal created Status: active Objective: Improve the segmentation-v1 prompt through one falsifiable hypothesis, Candidate, Screen, and Selection Evaluation. Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"
+  - text: "goal Goal created Status: active Objective: Improve segmentation-v1 through a two-Candidate evidence funnel and an approved protected Gate. Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"
 - group "Prompt 自优化命令输入": /prompt-optimizer attach segmentation-v1
 - 'button "prompt-optimizer Prompt Optimization Controller Lease attached. Study: segmentation-v1 Revision: 4 Lease generation: 1"':
   - img
   - img
   - text: "prompt-optimizer Prompt Optimization Controller Lease attached. Study: segmentation-v1 Revision: 4 Lease generation: 1"
-- text: 观察 segmentation-v1，提交一个可证伪假设，物化一个 Candidate，完成静态 Screen，再完成一次 selection-v1 配对评估，分别收集 Job 输出，最后重新观察 revision 10。不要执行 protected evaluation、Gate、晋级或完成判定。 {{clock}}
-- button "复制":
+- button "上下文注入 goal":
   - img
+  - img
+  - text: 上下文注入 goal
 - button "观察 Prompt Study segmentation-v1 · r4 · Controller 已拥有" [expanded]:
   - img
   - text: 观察 Prompt Study segmentation-v1 · r4 · Controller 已拥有
@@ -41,24 +61,43 @@
 - text: 假设
 - list:
   - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: 无
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: 无
 - text: Candidate frontier
 - list:
   - listitem: 无
 - text: Evaluation runs
 - list:
   - listitem: 无
+- text: 因果账本
+- list:
+  - listitem: 无
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
 - text: 硬预算
 - list:
   - listitem: "episodes: 2/8 · reserved 0 · 6"
   - listitem: "candidates: 7/32 · reserved 0 · 25"
-  - listitem: "model_calls: 0/20 · reserved 0 · 20"
+  - listitem: "model_calls: 0/32 · reserved 0 · 32"
   - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 0/100 · reserved 0 · 100"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
 - text: 允许动作
 - list:
   - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
-  - listitem: request_experiment · execute · The active Goal may materialize one Candidate.
-  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
-- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+  - listitem: request_experiment · execute · The active Goal may open one bounded Episode.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
 - button "检查调用"
 - button "提出假设 propose hypothesis-web-1 · r4 → r5" [expanded]:
   - img
@@ -84,6 +123,20 @@
 - term: Revision 变化
 - definition: 4 → 5
 - button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- button "上下文注入 goal":
+  - img
+  - img
+  - text: 上下文注入 goal
 - button "观察 Prompt Study segmentation-v1 · r5 · Controller 已拥有" [expanded]:
   - img
   - text: 观察 Prompt Study segmentation-v1 · r5 · Controller 已拥有
@@ -115,56 +168,84 @@
 - list:
   - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
   - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: 无
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: 无
 - text: Candidate frontier
 - list:
   - listitem: 无
 - text: Evaluation runs
 - list:
   - listitem: 无
+- text: 因果账本
+- list:
+  - listitem: 无
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
 - text: 硬预算
 - list:
   - listitem: "episodes: 2/8 · reserved 0 · 6"
   - listitem: "candidates: 7/32 · reserved 0 · 25"
-  - listitem: "model_calls: 0/20 · reserved 0 · 20"
+  - listitem: "model_calls: 0/32 · reserved 0 · 32"
   - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 0/100 · reserved 0 · 100"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
 - text: 允许动作
 - list:
   - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
-  - listitem: request_experiment · execute · The active Goal may materialize one Candidate.
-  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
-- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+  - listitem: request_experiment · execute · The active Goal may open one bounded Episode.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
 - button "检查调用"
-- button "物化 Candidate candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · r5 → r6" [expanded]:
+- button "开启优化 Episode episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · r5 → r6" [expanded]:
   - img
-  - text: 物化 Candidate candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · r5 → r6
+  - text: 开启优化 Episode episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · r5 → r6
 - term: Study
 - definition: segmentation-v1
 - term: 操作
-- definition: materialize_candidate
+- definition: open_episode
 - term: 假设 ID
 - definition: hypothesis-web-1
-- term: Candidate ID
-- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: Episode ID
+- definition: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8
+- term: Candidate 上限
+- definition: "2"
+- term: Candidate 数量
+- definition: "0"
 - term: 提交后状态
-- definition: materialized
-- term: Candidate generation
-- definition: "1"
+- definition: open
 - term: 父 Candidate
 - definition: 无
 - term: 证据引用
 - definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 - term: 研究理由
-- definition: Materialize one bounded Prompt that directly tests the proposed suffix-boundary hypothesis.
-- term: Prompt Artifact
-- definition: artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
-- term: Prompt 哈希
-- definition: 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
-- term: 硬预算
-- definition: candidates · committed 1 · remaining 24
+- definition: Open one bounded two-Candidate Episode for the suffix-boundary hypothesis.
 - term: Revision 变化
 - definition: 5 → 6
-- text: 专属摘要和后续观测不显示 Candidate Prompt；原文仍保留在会话工具参数中，并作为 Candidate 内容写入私有 Artifact Store。
 - button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- button "上下文注入 goal":
+  - img
+  - img
+  - text: 上下文注入 goal
 - button "观察 Prompt Study segmentation-v1 · r6 · Controller 已拥有" [expanded]:
   - img
   - text: 观察 Prompt Study segmentation-v1 · r6 · Controller 已拥有
@@ -196,69 +277,100 @@
 - list:
   - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
   - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · open · hypothesis-web-1 · 0/2
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: 无
 - text: Candidate frontier
 - list:
-  - listitem: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · materialized · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+  - listitem: 无
 - text: Evaluation runs
+- list:
+  - listitem: 无
+- text: 因果账本
+- list:
+  - listitem: 无
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
 - list:
   - listitem: 无
 - text: 硬预算
 - list:
   - listitem: "episodes: 2/8 · reserved 0 · 6"
-  - listitem: "candidates: 8/32 · reserved 0 · 24"
-  - listitem: "model_calls: 0/20 · reserved 0 · 20"
+  - listitem: "candidates: 7/32 · reserved 0 · 25"
+  - listitem: "model_calls: 0/32 · reserved 0 · 32"
   - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 0/100 · reserved 0 · 100"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
 - text: 允许动作
 - list:
   - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
-  - listitem: request_experiment · execute · The active Goal may materialize one Candidate or screen one materialized Candidate.
-  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
-- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+  - listitem: request_experiment · execute · The active Goal may materialize one Candidate.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
 - button "检查调用"
-- button "运行 Candidate Screen evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · r6 → r7" [expanded]:
+- button "物化 Candidate candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · r6 → r7" [expanded]:
   - img
-  - text: 运行 Candidate Screen evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · r6 → r7
+  - text: 物化 Candidate candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · r6 → r7
 - term: Study
 - definition: segmentation-v1
 - term: 操作
-- definition: screen_candidate
+- definition: materialize_candidate
+- term: 假设 ID
+- definition: hypothesis-web-1
+- term: Episode ID
+- definition: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8
 - term: Candidate ID
 - definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
-- term: Evaluation Run ID
-- definition: evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917
-- term: Evaluation scope
-- definition: screen
-- term: Evaluation profile
-- definition: static-v1
-- term: Attempt
+- term: Candidate 序号
 - definition: "1"
-- term: Harness Job
-- definition: prompt-optimization-evaluation-1
 - term: 提交后状态
-- definition: running
+- definition: materialized
+- term: Candidate generation
+- definition: "1"
 - term: 父 Candidate
 - definition: 无
 - term: 证据引用
 - definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 - term: 研究理由
-- definition: Run one deterministic structural Screen before choosing the next research action.
+- definition: Materialize the concise Candidate for empirical comparison.
+- term: Prompt Artifact
+- definition: artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+- term: Prompt 哈希
+- definition: 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
 - term: 硬预算
-- definition: episodes · reserved 1 · remaining 5
+- definition: candidates · committed 1 · remaining 24
 - term: Revision 变化
 - definition: 6 → 7
-- text: 这里只显示 Evaluation Run、Harness Job 和聚合证据；原始样本、逐样本输出、worker 日志与文件路径均不会进入会话展示。
+- text: 专属摘要和后续观测不显示 Candidate Prompt；原文仍保留在会话工具参数中，并作为 Candidate 内容写入私有 Artifact Store。
 - button "检查调用"
-- button "Tool call job_output · prompt-optimization-evaluation-1":
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- button "上下文注入 goal":
   - img
   - img
-  - text: Tool call job_output · prompt-optimization-evaluation-1
-- button "观察 Prompt Study segmentation-v1 · r8 · Controller 已拥有" [expanded]:
+  - text: 上下文注入 goal
+- button "观察 Prompt Study segmentation-v1 · r7 · Controller 已拥有" [expanded]:
   - img
-  - text: 观察 Prompt Study segmentation-v1 · r8 · Controller 已拥有
+  - text: 观察 Prompt Study segmentation-v1 · r7 · Controller 已拥有
 - term: Study
 - definition: segmentation-v1
 - term: Revision
-- definition: "8"
+- definition: "7"
 - term: 状态
 - definition: exploring
 - term: 目标
@@ -283,44 +395,63 @@
 - list:
   - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
   - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · open · hypothesis-web-1 · 1/2
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: 无
 - text: Candidate frontier
 - list:
-  - listitem: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · materialized · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · materialized · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
 - text: Evaluation runs
 - list:
-  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/static-v1 · Attempt 1 · episodes: 1 committed / 0 released / 0 reserved · prompt_bytes: 118, prompt_nonempty_lines: 1, prompt_unique_terms: 16, static_screen_pass_bps: 10000 · artifact:sha256:8911ec809c8f3003621e1034aa99431ef4f0379614b38b982b1ccabc393f4512"
+  - listitem: 无
+- text: 因果账本
+- list:
+  - listitem: 无
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
 - text: 硬预算
 - list:
-  - listitem: "episodes: 3/8 · reserved 0 · 5"
+  - listitem: "episodes: 2/8 · reserved 0 · 6"
   - listitem: "candidates: 8/32 · reserved 0 · 24"
-  - listitem: "model_calls: 0/20 · reserved 0 · 20"
+  - listitem: "model_calls: 0/32 · reserved 0 · 32"
   - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 0/100 · reserved 0 · 100"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
 - text: 允许动作
 - list:
   - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
-  - listitem: request_experiment · execute · The active Goal may materialize one Candidate or evaluate one screened Candidate on selection-v1.
-  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
-- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+  - listitem: request_experiment · execute · The active Goal may materialize one Candidate or screen one materialized Candidate.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
 - button "检查调用"
-- button "运行 Candidate Selection evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · r8 → r9" [expanded]:
+- button "运行 Candidate Screen evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · r7 → r8" [expanded]:
   - img
-  - text: 运行 Candidate Selection evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · r8 → r9
+  - text: 运行 Candidate Screen evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · r7 → r8
 - term: Study
 - definition: segmentation-v1
 - term: 操作
-- definition: evaluate_candidate
+- definition: screen_candidate
 - term: Candidate ID
 - definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
 - term: Evaluation Run ID
-- definition: evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12
+- definition: evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917
 - term: Evaluation scope
-- definition: selection
+- definition: screen
 - term: Evaluation profile
-- definition: selection-v1
+- definition: opt-train-screen-v1
 - term: Attempt
 - definition: "1"
 - term: Harness Job
-- definition: prompt-optimization-evaluation-2
+- definition: prompt-optimization-evaluation-1
 - term: 提交后状态
 - definition: running
 - term: 父 Candidate
@@ -328,25 +459,157 @@
 - term: 证据引用
 - definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 - term: 研究理由
-- definition: Compare the screened Candidate against the frozen checkpoint on trusted Selection data.
+- definition: Run the inexpensive empirical opt_train Screen for Candidate one.
 - term: 硬预算
-- definition: episodes · reserved 1 · remaining 4 model_calls · reserved 2 · remaining 18 selection_samples · reserved 4 · remaining 96
+- definition: episodes · reserved 1 · remaining 5 model_calls · reserved 2 · remaining 30 screening_samples · reserved 4 · remaining 96
 - term: Checkpoint Prompt 哈希
 - definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
-- term: Selection manifest
-- definition: 546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256
-- term: Selection 样本 × 重复次数
+- term: Screen manifest
+- definition: b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7
+- term: Screen 样本 × 重复次数
 - definition: 2 × 1
 - term: Evaluator 路由
 - definition: deepseek-official / deepseek-v4-flash
 - term: Revision 变化
-- definition: 8 → 9
-- text: 这里只显示 Evaluation Run、Harness Job 和聚合证据；原始样本、逐样本输出、worker 日志与文件路径均不会进入会话展示。
+- definition: 7 → 8
+- text: 这里只显示 Evaluation Run、Harness Job 和聚合结果；原始样本、逐样本输出、protected 指标与 evidence、worker 日志和文件路径均不会进入会话展示。
 - button "检查调用"
-- button "Tool call job_output · prompt-optimization-evaluation-2":
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- 'button "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75…"':
   - img
   - img
-  - text: Tool call job_output · prompt-optimization-evaluation-2
+  - text: "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75…"
+- button "Tool call job_output · prompt-optimization-evaluation-1":
+  - img
+  - img
+  - text: Tool call job_output · prompt-optimization-evaluation-1
+- button "观察 Prompt Study segmentation-v1 · r9 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r9 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "9"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · open · hypothesis-web-1 · 1/2
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: 无
+- text: Candidate frontier
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen_passed · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+- text: 因果账本
+- list:
+  - listitem: 无
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 3/8 · reserved 0 · 5"
+  - listitem: "candidates: 8/32 · reserved 0 · 24"
+  - listitem: "model_calls: 2/32 · reserved 0 · 30"
+  - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 4/100 · reserved 0 · 96"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may materialize one Candidate.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "物化 Candidate candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · r9 → r10" [expanded]:
+  - img
+  - text: 物化 Candidate candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · r9 → r10
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: materialize_candidate
+- term: 假设 ID
+- definition: hypothesis-web-1
+- term: Episode ID
+- definition: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8
+- term: Candidate ID
+- definition: candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503
+- term: Candidate 序号
+- definition: "2"
+- term: 提交后状态
+- definition: materialized
+- term: Candidate generation
+- definition: "2"
+- term: 父 Candidate
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Materialize a broader alternative Candidate for the same falsifiable hypothesis.
+- term: Prompt Artifact
+- definition: artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1
+- term: Prompt 哈希
+- definition: 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1
+- term: 硬预算
+- definition: candidates · committed 1 · remaining 23
+- term: Revision 变化
+- definition: 9 → 10
+- text: 专属摘要和后续观测不显示 Candidate Prompt；原文仍保留在会话工具参数中，并作为 Candidate 内容写入私有 Artifact Store。
+- button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- button "上下文注入 goal":
+  - img
+  - img
+  - text: 上下文注入 goal
 - button "观察 Prompt Study segmentation-v1 · r10 · Controller 已拥有" [expanded]:
   - img
   - text: 观察 Prompt Study segmentation-v1 · r10 · Controller 已拥有
@@ -378,27 +641,979 @@
 - list:
   - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
   - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · open · hypothesis-web-1 · 2/2
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: 无
 - text: Candidate frontier
 - list:
-  - listitem: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · materialized · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen_passed · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · materialized · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #2 · hypothesis-web-1 · g2 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1 · 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1"
 - text: Evaluation runs
 - list:
-  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/static-v1 · Attempt 1 · episodes: 1 committed / 0 released / 0 reserved · prompt_bytes: 118, prompt_nonempty_lines: 1, prompt_unique_terms: 16, static_screen_pass_bps: 10000 · artifact:sha256:8911ec809c8f3003621e1034aa99431ef4f0379614b38b982b1ccabc393f4512"
-  - listitem: "evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · selection/selection-v1 · Attempt 1 · Selection manifest 546b57d0a91a10fde86d40bcb2a82fddfa0c990b54a8cc983e165c2bdfa93256 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, selection_samples: 4 committed / 0 released / 0 reserved · guard_baseline_f1_bps: 10000, guard_candidate_f1_bps: 10000, guard_delta_f1_bps: 0, guard_sample_count: 1, overall_baseline_f1_bps: 8334, overall_candidate_f1_bps: 10000, overall_delta_f1_bps: 1666, parse_failure_count: 0, selection_call_count: 2, selection_repeat_count: 1, selection_sample_count: 2, target_baseline_f1_bps: 6667, target_candidate_f1_bps: 10000, target_delta_f1_bps: 3333, target_sample_count: 1 · artifact:sha256:c7ec9810a008b870ee3fca59db759363c2de848e580e0db6fbb19c6f138b667c"
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+- text: 因果账本
+- list:
+  - listitem: 无
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
 - text: 硬预算
 - list:
-  - listitem: "episodes: 4/8 · reserved 0 · 4"
-  - listitem: "candidates: 8/32 · reserved 0 · 24"
-  - listitem: "model_calls: 2/20 · reserved 0 · 18"
-  - listitem: "selection_samples: 4/100 · reserved 0 · 96"
+  - listitem: "episodes: 3/8 · reserved 0 · 5"
+  - listitem: "candidates: 9/32 · reserved 0 · 23"
+  - listitem: "model_calls: 2/32 · reserved 0 · 30"
+  - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 4/100 · reserved 0 · 96"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
 - text: 允许动作
 - list:
   - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
-  - listitem: request_experiment · execute · The active Goal may materialize one Candidate.
-  - listitem: stop · suggest_only · The agent may recommend stopping, but this slice cannot terminate the study.
-- text: 原始样本、Selection 输入、逐调用输出和 protected 指标均未进入观测
+  - listitem: request_experiment · execute · The active Goal may screen one materialized Candidate.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
 - button "检查调用"
-- paragraph: 已提交可证伪假设、物化 Candidate，并依次完成静态 Screen 与配对 Selection Evaluation。Study 已重新观测到 revision 10，Selection 仅公开聚合质量差值，相关硬预算均已提交；尚未执行 protected evaluation、Gate、晋级或完成判定。
+- button "运行 Candidate Screen evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · r10 → r11" [expanded]:
+  - img
+  - text: 运行 Candidate Screen evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · r10 → r11
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: screen_candidate
+- term: Candidate ID
+- definition: candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503
+- term: Evaluation Run ID
+- definition: evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e
+- term: Evaluation scope
+- definition: screen
+- term: Evaluation profile
+- definition: opt-train-screen-v1
+- term: Attempt
+- definition: "1"
+- term: Harness Job
+- definition: prompt-optimization-evaluation-2
+- term: 提交后状态
+- definition: running
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Run the inexpensive empirical opt_train Screen for Candidate two.
+- term: 硬预算
+- definition: episodes · reserved 1 · remaining 4 model_calls · reserved 2 · remaining 28 screening_samples · reserved 4 · remaining 92
+- term: Checkpoint Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Screen manifest
+- definition: b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7
+- term: Screen 样本 × 重复次数
+- definition: 2 × 1
+- term: Evaluator 路由
+- definition: deepseek-official / deepseek-v4-flash
+- term: Revision 变化
+- definition: 10 → 11
+- text: 这里只显示 Evaluation Run、Harness Job 和聚合结果；原始样本、逐样本输出、protected 指标与 evidence、worker 日志和文件路径均不会进入会话展示。
+- button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- 'button "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea…"':
+  - img
+  - img
+  - text: "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea…"
+- button "Tool call job_output · prompt-optimization-evaluation-2":
+  - img
+  - img
+  - text: Tool call job_output · prompt-optimization-evaluation-2
+- button "观察 Prompt Study segmentation-v1 · r12 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r12 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "12"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · open · hypothesis-web-1 · 2/2
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: 无
+- text: Candidate frontier
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen_passed · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · screen_passed · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #2 · hypothesis-web-1 · g2 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1 · 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1"
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+  - listitem: "evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:8ebf668d2f3486c20466b37a196f7acd30d188f2e2626f189dd604e81b988368"
+- text: 因果账本
+- list:
+  - listitem: 无
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 4/8 · reserved 0 · 4"
+  - listitem: "candidates: 9/32 · reserved 0 · 23"
+  - listitem: "model_calls: 4/32 · reserved 0 · 28"
+  - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 8/100 · reserved 0 · 92"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may commit deterministic Screen Top-K.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "选择 Screen Top-K episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · r12 → r13" [expanded]:
+  - img
+  - text: 选择 Screen Top-K episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · r12 → r13
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: select_candidates
+- term: Episode ID
+- definition: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8
+- term: 入选 Candidates
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466, candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503
+- term: 聚合报告
+- definition: artifact:sha256:58a5dcb8f3104deec611ad280f524b13c3cc19c35d79dea0daad26e4ad079baf · 58a5dcb8f3104deec611ad280f524b13c3cc19c35d79dea0daad26e4ad079baf
+- term: 提交后状态
+- definition: shortlisted
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Commit deterministic Screen Top-K after both Candidate Screens settle.
+- term: Revision 变化
+- definition: 12 → 13
+- button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- button "上下文注入 goal":
+  - img
+  - img
+  - text: 上下文注入 goal
+- button "观察 Prompt Study segmentation-v1 · r13 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r13 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "13"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · selection · hypothesis-web-1 · 2/2
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: select_candidates · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466, candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · artifact:sha256:58a5dcb8f3104deec611ad280f524b13c3cc19c35d79dea0daad26e4ad079baf
+- text: Candidate frontier
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #2 · hypothesis-web-1 · g2 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1 · 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1"
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+  - listitem: "evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:8ebf668d2f3486c20466b37a196f7acd30d188f2e2626f189dd604e81b988368"
+- text: 因果账本
+- list:
+  - listitem: 无
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 4/8 · reserved 0 · 4"
+  - listitem: "candidates: 9/32 · reserved 0 · 23"
+  - listitem: "model_calls: 4/32 · reserved 0 · 28"
+  - listitem: "selection_samples: 0/100 · reserved 0 · 100"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 8/100 · reserved 0 · 92"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may evaluate one shortlisted Candidate on selection-v1.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "运行 Candidate Selection evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · r13 → r14" [expanded]:
+  - img
+  - text: 运行 Candidate Selection evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · r13 → r14
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: evaluate_candidate
+- term: Candidate ID
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: Evaluation Run ID
+- definition: evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12
+- term: Evaluation scope
+- definition: selection
+- term: Evaluation profile
+- definition: selection-v1
+- term: Attempt
+- definition: "1"
+- term: Harness Job
+- definition: prompt-optimization-evaluation-3
+- term: 提交后状态
+- definition: running
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Collect K=3 opt_val evidence for shortlisted Candidate one.
+- term: 硬预算
+- definition: episodes · reserved 1 · remaining 3 model_calls · reserved 6 · remaining 22 selection_samples · reserved 12 · remaining 88
+- term: Checkpoint Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Selection manifest
+- definition: 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171
+- term: Selection 样本 × 重复次数
+- definition: 2 × 3
+- term: Evaluator 路由
+- definition: deepseek-official / deepseek-v4-flash
+- term: Revision 变化
+- definition: 13 → 14
+- text: 这里只显示 Evaluation Run、Harness Job 和聚合结果；原始样本、逐样本输出、protected 指标与 evidence、worker 日志和文件路径均不会进入会话展示。
+- button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- 'button "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75…"':
+  - img
+  - img
+  - text: "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75…"
+- button "Tool call job_output · prompt-optimization-evaluation-3":
+  - img
+  - img
+  - text: Tool call job_output · prompt-optimization-evaluation-3
+- button "观察 Prompt Study segmentation-v1 · r15 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r15 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "15"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · selection · hypothesis-web-1 · 2/2
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: select_candidates · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466, candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · artifact:sha256:58a5dcb8f3104deec611ad280f524b13c3cc19c35d79dea0daad26e4ad079baf
+- text: Candidate frontier
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · evaluated · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #2 · hypothesis-web-1 · g2 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1 · 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1"
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+  - listitem: "evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:8ebf668d2f3486c20466b37a196f7acd30d188f2e2626f189dd604e81b988368"
+  - listitem: "evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:5010145c95ebc3f77d5d2d9b920b9b3105f3f06982ca92b2ceaf839b952bc1f6"
+- text: 因果账本
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:06e633f0a7c9a8c1d5b583565887284237dace7cf02b4a24ee9946aee242234c"
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 5/8 · reserved 0 · 3"
+  - listitem: "candidates: 9/32 · reserved 0 · 23"
+  - listitem: "model_calls: 10/32 · reserved 0 · 22"
+  - listitem: "selection_samples: 12/100 · reserved 0 · 88"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 8/100 · reserved 0 · 92"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may evaluate one shortlisted Candidate on selection-v1.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "运行 Candidate Selection evaluation-run-b9bb33529285f8f7ef401bb5dfccc69ee6c36de37a88b8b2955cf2f1bcc332fd · r15 → r16" [expanded]:
+  - img
+  - text: 运行 Candidate Selection evaluation-run-b9bb33529285f8f7ef401bb5dfccc69ee6c36de37a88b8b2955cf2f1bcc332fd · r15 → r16
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: evaluate_candidate
+- term: Candidate ID
+- definition: candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503
+- term: Evaluation Run ID
+- definition: evaluation-run-b9bb33529285f8f7ef401bb5dfccc69ee6c36de37a88b8b2955cf2f1bcc332fd
+- term: Evaluation scope
+- definition: selection
+- term: Evaluation profile
+- definition: selection-v1
+- term: Attempt
+- definition: "1"
+- term: Harness Job
+- definition: prompt-optimization-evaluation-4
+- term: 提交后状态
+- definition: running
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Collect K=3 opt_val evidence for shortlisted Candidate two.
+- term: 硬预算
+- definition: episodes · reserved 1 · remaining 2 model_calls · reserved 6 · remaining 16 selection_samples · reserved 12 · remaining 76
+- term: Checkpoint Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Selection manifest
+- definition: 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171
+- term: Selection 样本 × 重复次数
+- definition: 2 × 3
+- term: Evaluator 路由
+- definition: deepseek-official / deepseek-v4-flash
+- term: Revision 变化
+- definition: 15 → 16
+- text: 这里只显示 Evaluation Run、Harness Job 和聚合结果；原始样本、逐样本输出、protected 指标与 evidence、worker 日志和文件路径均不会进入会话展示。
+- button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- 'button "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea…"':
+  - img
+  - img
+  - text: "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea…"
+- button "上下文注入 goal":
+  - img
+  - img
+  - text: 上下文注入 goal
+- button "Tool call job_output · prompt-optimization-evaluation-4":
+  - img
+  - img
+  - text: Tool call job_output · prompt-optimization-evaluation-4
+- button "观察 Prompt Study segmentation-v1 · r17 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r17 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "17"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · proposed · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · selection · hypothesis-web-1 · 2/2
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: select_candidates · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466, candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · artifact:sha256:58a5dcb8f3104deec611ad280f524b13c3cc19c35d79dea0daad26e4ad079baf
+- text: Candidate frontier
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · evaluated · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · evaluated · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #2 · hypothesis-web-1 · g2 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1 · 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1"
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+  - listitem: "evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:8ebf668d2f3486c20466b37a196f7acd30d188f2e2626f189dd604e81b988368"
+  - listitem: "evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:5010145c95ebc3f77d5d2d9b920b9b3105f3f06982ca92b2ceaf839b952bc1f6"
+  - listitem: "evaluation-run-b9bb33529285f8f7ef401bb5dfccc69ee6c36de37a88b8b2955cf2f1bcc332fd · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:0dcc8b4b70a840a5259e5dacef160a29d694386ea57966945d24db22cb8aa944"
+- text: 因果账本
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:06e633f0a7c9a8c1d5b583565887284237dace7cf02b4a24ee9946aee242234c"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:3e5e8096d676c7d669efe42ed0bf858aee1e46047b8e44be95e9f780ce7b8949"
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 6/8 · reserved 0 · 2"
+  - listitem: "candidates: 9/32 · reserved 0 · 23"
+  - listitem: "model_calls: 16/32 · reserved 0 · 16"
+  - listitem: "selection_samples: 24/100 · reserved 0 · 76"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 8/100 · reserved 0 · 92"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may select one Pareto finalist.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "选择 Pareto Finalist episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · r17 → r18" [expanded]:
+  - img
+  - text: 选择 Pareto Finalist episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · r17 → r18
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: select_finalist
+- term: Episode ID
+- definition: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8
+- term: 入选 Candidates
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: Finalist
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: 聚合报告
+- definition: artifact:sha256:09598c05c476864903f8c96643a152ba1f20db348247a99aa91ef0c016fe65b9 · 09598c05c476864903f8c96643a152ba1f20db348247a99aa91ef0c016fe65b9
+- term: 提交后状态
+- definition: finalist_selected
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Select the unique deterministic Pareto finalist from opt_val evidence.
+- term: Revision 变化
+- definition: 17 → 18
+- button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- button "上下文注入 goal":
+  - img
+  - img
+  - text: 上下文注入 goal
+- button "观察 Prompt Study segmentation-v1 · r18 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r18 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "18"
+- term: 状态
+- definition: exploring
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · supported · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · finalist_selected · hypothesis-web-1 · 2/2 · Finalist candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: select_candidates · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466, candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · artifact:sha256:58a5dcb8f3104deec611ad280f524b13c3cc19c35d79dea0daad26e4ad079baf
+  - listitem: select_finalist · finalist_selected · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · Finalist candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:09598c05c476864903f8c96643a152ba1f20db348247a99aa91ef0c016fe65b9
+- text: Candidate frontier
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · finalist · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · pareto_rejected · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #2 · hypothesis-web-1 · g2 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1 · 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1"
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+  - listitem: "evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:8ebf668d2f3486c20466b37a196f7acd30d188f2e2626f189dd604e81b988368"
+  - listitem: "evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:5010145c95ebc3f77d5d2d9b920b9b3105f3f06982ca92b2ceaf839b952bc1f6"
+  - listitem: "evaluation-run-b9bb33529285f8f7ef401bb5dfccc69ee6c36de37a88b8b2955cf2f1bcc332fd · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:0dcc8b4b70a840a5259e5dacef160a29d694386ea57966945d24db22cb8aa944"
+- text: 因果账本
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:06e633f0a7c9a8c1d5b583565887284237dace7cf02b4a24ee9946aee242234c"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:3e5e8096d676c7d669efe42ed0bf858aee1e46047b8e44be95e9f780ce7b8949"
+- text: Finalist 决策
+- list:
+  - listitem: 无
+- text: Continuation 指令
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 6/8 · reserved 0 · 2"
+  - listitem: "candidates: 9/32 · reserved 0 · 23"
+  - listitem: "model_calls: 16/32 · reserved 0 · 16"
+  - listitem: "selection_samples: 24/100 · reserved 0 · 76"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 8/100 · reserved 0 · 92"
+  - listitem: "development_samples: 0/200 · reserved 0 · 200"
+- text: 允许动作
+- list:
+  - listitem: propose_hypothesis · execute · The active Goal owns the Study Controller Lease for one revision-fenced hypothesis mutation.
+  - listitem: request_experiment · execute · The active Goal may evaluate the Pareto finalist on dev-v1.
+  - listitem: stop · suggest_only · Stopping requires a promotion or Kernel-proven hard-budget exhaustion certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "运行独立 Dev 评估 evaluation-run-9fdab4186d56bbde6080c8cf43dc5c4a7ba9e4e0f3c595e29b30cd41b5e6c224 · r18 → r19" [expanded]:
+  - img
+  - text: 运行独立 Dev 评估 evaluation-run-9fdab4186d56bbde6080c8cf43dc5c4a7ba9e4e0f3c595e29b30cd41b5e6c224 · r18 → r19
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: evaluate_finalist
+- term: Candidate ID
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: Evaluation Run ID
+- definition: evaluation-run-9fdab4186d56bbde6080c8cf43dc5c4a7ba9e4e0f3c595e29b30cd41b5e6c224
+- term: Evaluation scope
+- definition: development
+- term: Evaluation profile
+- definition: dev-v1
+- term: Attempt
+- definition: "1"
+- term: Harness Job
+- definition: prompt-optimization-evaluation-5
+- term: 提交后状态
+- definition: running
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Validate the Pareto finalist on the independent K=3 dev split.
+- term: 硬预算
+- definition: episodes · reserved 1 · remaining 1 model_calls · reserved 6 · remaining 10 development_samples · reserved 12 · remaining 188
+- term: Checkpoint Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Dev manifest
+- definition: ac4680d46a05d3d9f77d3f3de1ab06851a24f4bab4fa00e88de4ebac6042ac54
+- term: Dev 样本 × 重复次数
+- definition: 2 × 3
+- term: Evaluator 路由
+- definition: deepseek-official / deepseek-v4-flash
+- term: Revision 变化
+- definition: 18 → 19
+- text: 这里只显示 Evaluation Run、Harness Job 和聚合结果；原始样本、逐样本输出、protected 指标与 evidence、worker 日志和文件路径均不会进入会话展示。
+- button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- 'button "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75…"':
+  - img
+  - img
+  - text: "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75…"
+- button "上下文注入 goal":
+  - img
+  - img
+  - text: 上下文注入 goal
+- button "Tool call job_output · prompt-optimization-evaluation-5":
+  - img
+  - img
+  - text: Tool call job_output · prompt-optimization-evaluation-5
+- button "观察 Prompt Study segmentation-v1 · r20 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r20 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "20"
+- term: 状态
+- definition: gate_ready
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · supported · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · finalist_selected · hypothesis-web-1 · 2/2 · Finalist candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: select_candidates · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466, candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · artifact:sha256:58a5dcb8f3104deec611ad280f524b13c3cc19c35d79dea0daad26e4ad079baf
+  - listitem: select_finalist · finalist_selected · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · Finalist candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:09598c05c476864903f8c96643a152ba1f20db348247a99aa91ef0c016fe65b9
+- text: Candidate frontier
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · gate_ready · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · pareto_rejected · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #2 · hypothesis-web-1 · g2 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1 · 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1"
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+  - listitem: "evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:8ebf668d2f3486c20466b37a196f7acd30d188f2e2626f189dd604e81b988368"
+  - listitem: "evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:5010145c95ebc3f77d5d2d9b920b9b3105f3f06982ca92b2ceaf839b952bc1f6"
+  - listitem: "evaluation-run-b9bb33529285f8f7ef401bb5dfccc69ee6c36de37a88b8b2955cf2f1bcc332fd · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:0dcc8b4b70a840a5259e5dacef160a29d694386ea57966945d24db22cb8aa944"
+  - listitem: "evaluation-run-9fdab4186d56bbde6080c8cf43dc5c4a7ba9e4e0f3c595e29b30cd41b5e6c224 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · development/dev-v1 · Attempt 1 · Dev manifest ac4680d46a05d3d9f77d3f3de1ab06851a24f4bab4fa00e88de4ebac6042ac54 · development_samples: 12 committed / 0 released / 0 reserved, episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:e6650fd24d7dcc115f0f9ddf484e30bfafe827f2b2db017991edaa6630057e86"
+- text: 因果账本
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:06e633f0a7c9a8c1d5b583565887284237dace7cf02b4a24ee9946aee242234c"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:3e5e8096d676c7d669efe42ed0bf858aee1e46047b8e44be95e9f780ce7b8949"
+- text: Finalist 决策
+- list:
+  - listitem: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · eligible/FINALIST_THRESHOLDS_MET · 自适应区间 mid · 无 · artifact:sha256:a950dd51350c8b849ae6eb59013356fe36d22696ed1e5bd3241fd7119a6f9326
+- text: Continuation 指令
+- list:
+  - listitem: 无
+- text: 硬预算
+- list:
+  - listitem: "episodes: 7/8 · reserved 0 · 1"
+  - listitem: "candidates: 9/32 · reserved 0 · 23"
+  - listitem: "model_calls: 22/32 · reserved 0 · 10"
+  - listitem: "selection_samples: 24/100 · reserved 0 · 76"
+  - listitem: "gate_requests: 0/4 · reserved 0 · 4"
+  - listitem: "protected_runs: 0/4 · reserved 0 · 4"
+  - listitem: "screening_samples: 8/100 · reserved 0 · 92"
+  - listitem: "development_samples: 12/200 · reserved 0 · 188"
+- text: 允许动作
+- list:
+  - listitem: request_gate · execute · The active owning Goal may request an approved protected Gate for the sole finalist.
+  - listitem: stop · suggest_only · The agent may recommend stopping instead of requesting protected evaluation.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- button "请求受保护 Gate evaluation-run-d55a19e7946f86d9e6004fc27c1ccaee85152cf69f6d8a52c305eb47b6a395fe · r20 → r21" [expanded]:
+  - img
+  - text: 请求受保护 Gate evaluation-run-d55a19e7946f86d9e6004fc27c1ccaee85152cf69f6d8a52c305eb47b6a395fe · r20 → r21
+- term: Study
+- definition: segmentation-v1
+- term: 操作
+- definition: request_gate
+- term: Candidate ID
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: Evaluation Run ID
+- definition: evaluation-run-d55a19e7946f86d9e6004fc27c1ccaee85152cf69f6d8a52c305eb47b6a395fe
+- term: Evaluation scope
+- definition: protected
+- term: Evaluation profile
+- definition: protected-v1
+- term: Attempt
+- definition: "1"
+- term: Harness Job
+- definition: prompt-optimization-evaluation-6
+- term: 提交后状态
+- definition: running
+- term: 父 Candidate
+- definition: 无
+- term: 证据引用
+- definition: artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- term: 研究理由
+- definition: Request the protected Gate for the unique dev-eligible finalist.
+- term: 硬预算
+- definition: gate_requests · reserved 1 · remaining 3 model_calls · reserved 6 · remaining 4 protected_runs · reserved 1 · remaining 3
+- term: Protected 样本 × 重复次数
+- definition: 2 × 3
+- term: Evaluator 路由
+- definition: deepseek-official / deepseek-v4-flash
+- term: Revision 变化
+- definition: 20 → 21
+- text: 这里只显示 Evaluation Run、Harness Job 和聚合结果；原始样本、逐样本输出、protected 指标与 evidence、worker 日志和文件路径均不会进入会话展示。
+- button "检查调用"
+- paragraph: Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round.
+- button "复制":
+  - img
+- button "好的回答":
+  - img
+- button "有问题的回答":
+  - img
+- button "在新对话中分支":
+  - img
+- text: {{clock}} 用时 {{duration}} 首 token {{duration}} {{throughput}} tok/s
+- 'button "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75…"':
+  - img
+  - img
+  - text: "上下文注入 tool-jobs prompt-optimization-evaluation segmentation-v1: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75…"
+- button "上下文注入 goal":
+  - img
+  - img
+  - text: 上下文注入 goal
+- button "Tool call job_output · prompt-optimization-evaluation-6":
+  - img
+  - img
+  - text: Tool call job_output · prompt-optimization-evaluation-6
+- button "观察 Prompt Study segmentation-v1 · r22 · Controller 已拥有" [expanded]:
+  - img
+  - text: 观察 Prompt Study segmentation-v1 · r22 · Controller 已拥有
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "22"
+- term: 状态
+- definition: completed
+- term: 目标
+- definition: Improve Chinese product-query segmentation precision.
+- term: Prompt 哈希
+- definition: 42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Checkpoint Prompt Artifact
+- definition: artifact:sha256:42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c
+- term: Controller
+- definition: Controller 已拥有
+- term: Lease generation
+- definition: "1"
+- text: 聚合指标
+- list:
+  - listitem: "baseline_score_bps: 8210"
+  - listitem: "current_score_bps: 8340"
+  - listitem: "evaluated_cases: 120"
+- text: 失败簇
+- list:
+  - listitem: cluster-model-suffix · model suffix boundaries · 18 · 1500 bps · artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- text: 假设
+- list:
+  - listitem: hypothesis-1 · active · Explicit suffix counterexamples may reduce over-segmentation. · Reject if the cluster score does not improve by 50 bps. · cluster-model-suffix
+  - listitem: hypothesis-web-1 · supported · Adding explicit compound-noun counterexamples should reduce over-segmentation. · Reject when the model-suffix cluster score does not improve by 50 bps. · cluster-model-suffix
+- text: CandidatePool Episodes
+- list:
+  - listitem: episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · finalist_selected · hypothesis-web-1 · 2/2 · Finalist candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- text: Top-K / Pareto 排名
+- list:
+  - listitem: select_candidates · shortlisted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466, candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · artifact:sha256:58a5dcb8f3104deec611ad280f524b13c3cc19c35d79dea0daad26e4ad079baf
+  - listitem: select_finalist · finalist_selected · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · Finalist candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:09598c05c476864903f8c96643a152ba1f20db348247a99aa91ef0c016fe65b9
+- text: Candidate frontier
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · promoted · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #1 · hypothesis-web-1 · g1 · 无 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · pareto_rejected · episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8 #2 · hypothesis-web-1 · g2 · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · artifact:sha256:2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1 · 2bd0e02d8637fa7284dde1c044d5bdc2a09aa9ab018dc20721df807f62939ae1"
+- text: Evaluation runs
+- list:
+  - listitem: "evaluation-run-af11e34feca8306cf5034966f13f7d954f067c98cdebb71d8e78b382d606d917 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:e3ea24989d68d65aa5d5d1f3563ffe3629a98d5d599811d0ccd875aa5ad8dda7"
+  - listitem: "evaluation-run-681fad9111aee5cc55ab0ca903297d68db8963e365c99c16167967da84e5b47e · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · screen/opt-train-screen-v1 · Attempt 1 · Screen manifest b43113b89e25a8b2148ea0b91e9fa4115e77c32571e592371a9087b446e63ae7 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 2 committed / 0 released / 0 reserved, screening_samples: 4 committed / 0 released / 0 reserved · guard_delta_combined_score_bps: 0, new_regression_advisory_exceeded_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_delta_combined_score_bps: 2666, parse_failure_count: 0, positive_direction_bps: 10000, screen_pass_bps: 10000, screen_utility_bps: 3999, target_delta_boundary_f1_bps: 3333, target_delta_combined_score_bps: 5333 · artifact:sha256:8ebf668d2f3486c20466b37a196f7acd30d188f2e2626f189dd604e81b988368"
+  - listitem: "evaluation-run-9be5f4e028c744f87eb0eda8b6205682e64dabdcbec5668ad0b1a181bebd2d12 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:5010145c95ebc3f77d5d2d9b920b9b3105f3f06982ca92b2ceaf839b952bc1f6"
+  - listitem: "evaluation-run-b9bb33529285f8f7ef401bb5dfccc69ee6c36de37a88b8b2955cf2f1bcc332fd · completed · candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · selection/selection-v1 · Attempt 1 · Selection manifest 85a21b8f31177d4619ce9683551e49fd680212453979b05920aaf134c1697171 · episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, selection_samples: 12 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:0dcc8b4b70a840a5259e5dacef160a29d694386ea57966945d24db22cb8aa944"
+  - listitem: "evaluation-run-9fdab4186d56bbde6080c8cf43dc5c4a7ba9e4e0f3c595e29b30cd41b5e6c224 · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · development/dev-v1 · Attempt 1 · Dev manifest ac4680d46a05d3d9f77d3f3de1ab06851a24f4bab4fa00e88de4ebac6042ac54 · development_samples: 12 committed / 0 released / 0 reserved, episodes: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved · fixed_badcase_count: 1, guard_delta_boundary_f1_bps: 0, guard_delta_boundary_f1_lcb_bps: 0, new_regression_count: 0, new_regression_rate_bps: 0, overall_candidate_hard_validity_bps: 10000, overall_delta_combined_score_bps: 2666, overall_delta_combined_score_lcb_bps: 2666, overall_delta_combined_score_sem_bps: 0, overall_delta_combined_score_std_bps: 0, overall_delta_combined_score_ucb_bps: 2666, overall_delta_exact_match_bps: 5000, overall_delta_exact_match_lcb_bps: 5000, parse_failure_count: 0, persistent_failure_count: 0, retained_correct_count: 1, selection_call_count: 6, selection_repeat_count: 3, selection_sample_count: 2, target_delta_boundary_f1_bps: 3333, target_delta_boundary_f1_lcb_bps: 3333, target_delta_boundary_f1_sem_bps: 0, target_delta_boundary_f1_std_bps: 0, target_delta_boundary_f1_ucb_bps: 3333, unstable_sample_count: 0 · artifact:sha256:e6650fd24d7dcc115f0f9ddf484e30bfafe827f2b2db017991edaa6630057e86"
+  - listitem: "evaluation-run-d55a19e7946f86d9e6004fc27c1ccaee85152cf69f6d8a52c305eb47b6a395fe · completed · candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · protected/protected-v1 · Attempt 1 · gate_requests: 1 committed / 0 released / 0 reserved, model_calls: 6 committed / 0 released / 0 reserved, protected_runs: 1 committed / 0 released / 0 reserved · Gate 裁决 pass/PROTECTED_THRESHOLDS_MET · 重复次数 3 · 已晋级 是 · 裁决哈希 a845ee6e991b15a06e159e146061a0cd751222b19bb14ed0e41ddeb36fa25bf0"
+- text: 因果账本
+- list:
+  - listitem: "candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:06e633f0a7c9a8c1d5b583565887284237dace7cf02b4a24ee9946aee242234c"
+  - listitem: "candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503 · supported · 2 · fixed_badcase: 1, new_regression: 0, persistent_failure: 0, retained_correct: 1, unstable: 0 · 下一轮反思: hard_validity 10000 bps, parse_failures 0, combined_delta 2666/5333/0 bps · artifact:sha256:3e5e8096d676c7d669efe42ed0bf858aee1e46047b8e44be95e9f780ce7b8949"
+- text: Finalist 决策
+- list:
+  - listitem: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · eligible/FINALIST_THRESHOLDS_MET · 自适应区间 mid · 无 · artifact:sha256:a950dd51350c8b849ae6eb59013356fe36d22696ed1e5bd3241fd7119a6f9326
+- text: Continuation 指令
+- list:
+  - listitem: 无
+- text: 晋级结果 candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466 · evaluation-run-d55a19e7946f86d9e6004fc27c1ccaee85152cf69f6d8a52c305eb47b6a395fe · r22 · artifact:sha256:04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · 04963080159a5d5d54fd86d4112869cb1e90c444117bb8cf947c29966ab08ae3 · a845ee6e991b15a06e159e146061a0cd751222b19bb14ed0e41ddeb36fa25bf0 Completion Certificate
+- term: Certificate ID
+- definition: completion-certificate-{{sha256}}
+- term: Certificate 哈希
+- definition: {{sha256}}
+- term: Study
+- definition: segmentation-v1
+- term: Revision
+- definition: "22"
+- term: 结果
+- definition: promoted
+- term: Candidate ID
+- definition: candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466
+- term: Evaluation Run ID
+- definition: evaluation-run-d55a19e7946f86d9e6004fc27c1ccaee85152cf69f6d8a52c305eb47b6a395fe
+- term: 指标摘要哈希
+- definition: b6d6b4d4e9901bd7844161f7fbf6ccd6f90e9c5a462c7e07a93dc92532d05972
+- term: 裁决哈希
+- definition: a845ee6e991b15a06e159e146061a0cd751222b19bb14ed0e41ddeb36fa25bf0
+- term: Goal ID
+- definition: goal-{{uuid}}
+- term: Goal 目标哈希
+- definition: 7ef0e915e933dc0a2a77ab05ab6bdd72eaa12785912d1c16eab12dd6002fa95c
+- term: 预算审计哈希
+- definition: fb4a1637b96470c01846ce02ddd0184e080d902bfcd63e07169ceaf3ff15fd29
+- term: Artifact 清单哈希
+- definition: 8201f5f0a29da7b31e1199c88e31ce9d66c64cf5a55fcd711c0bd45a9e14f97c
+- text: 硬预算
+- list:
+  - listitem: "episodes: 7/8 · reserved 0 · 1"
+  - listitem: "candidates: 9/32 · reserved 0 · 23"
+  - listitem: "model_calls: 28/32 · reserved 0 · 4"
+  - listitem: "selection_samples: 24/100 · reserved 0 · 76"
+  - listitem: "gate_requests: 1/4 · reserved 0 · 3"
+  - listitem: "protected_runs: 1/4 · reserved 0 · 3"
+  - listitem: "screening_samples: 8/100 · reserved 0 · 92"
+  - listitem: "development_samples: 12/200 · reserved 0 · 188"
+- text: 允许动作
+- list:
+  - listitem: complete_goal · execute · The owning Goal may complete from the revalidated terminal certificate.
+- text: 原始样本、Selection/Protected 输入、逐调用输出和 protected 指标均未进入观测
+- button "检查调用"
+- 'button "Tool call get_goal · {}"':
+  - img
+  - img
+  - text: "Tool call get_goal · {}"
+- button "Tool call update_goal · goal-{{uuid}}":
+  - img
+  - img
+  - text: Tool call update_goal · goal-{{uuid}}
+- 'button "上下文注入 tool-goal complete: Improve segmentation-v1 through a two-Candidate evidence funnel and an approved protected Gate."':
+  - img
+  - img
+  - text: "上下文注入 tool-goal complete: Improve segmentation-v1 through a two-Candidate evidence funnel and an approved protected Gate."
+- paragraph: 已完成一个受治理的多 Candidate 优化 Episode：两个 Candidate 均通过 opt_train Screen，进入 deterministic Top-K，并完成 K=3 opt_val Selection；随后选出唯一 Pareto finalist，完成 K=3 独立 dev 评估并进入 gate_ready。在人工一次性批准后，protected Gate 通过，Candidate 被原子晋级，并在 revision 22 生成了匹配当前 Session、Goal 和目标的 Completion Certificate。重新观测 Certificate 后，Completion Policy 完成了重新校验，Harness Goal 已标记为完成。只公开聚合证据、统计界限、因果摘要、晋级身份和 Certificate 哈希。
 - button "复制":
   - img
 - button "好的回答":

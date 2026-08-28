@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write docs/subsystems/prompt-optimization.md
-prompt-optimization.md: 74d5701c07578c0b179fe0d9963bfef9108f0bea
-prompt-optimization.zh.md: ef2da151413451d6fa8f89676f6228c0b38e27c4
+prompt-optimization.md: 5db2dbffa2534a3844f7f76b37a27e365f72343e
+prompt-optimization.zh.md: bc5ab1c78408c0684a77ffaa5a928ceb7102edab

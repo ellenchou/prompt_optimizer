@@ -552,7 +552,59 @@ Source: [`packages/plan/plan-mode/src/index.ts:53`](../packages/plan/plan-mode/s
 }
 ```
 
-Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:683`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:1410`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+
+<a id="prompt-optimizationdatasets-imported--log-only"></a>
+
+#### `prompt-optimization/datasets-imported` — log-only
+
+```ts persistence-catalog
+/** Redacted human-authorized dataset import that created one immutable Study. */
+'prompt-optimization/datasets-imported': {
+  version: 1
+  actionId: DatasetImportActionId
+  studyId: StudyId
+  revision: number
+  workspaceId: WorkspaceId
+  sampleCounts: Record<DatasetSplit, number>
+}
+```
+
+Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:1401`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+
+<a id="prompt-optimizationdevelopment-evaluation-llm-request--log-only"></a>
+
+#### `prompt-optimization/development-evaluation-llm-request` — log-only
+
+```ts persistence-catalog
+/** Private-data-safe reconstruction record appended before one independent dev dispatch. */
+'prompt-optimization/development-evaluation-llm-request': {
+  version: 1
+  studyId: StudyId
+  evaluationRunId: EvaluationRunId
+  candidateId: CandidateId
+  attempt: number
+  callId: EvaluationCallId
+  arm: 'baseline' | 'candidate'
+  repeatIndex: number
+  requestTemplate: 'segmentation-slash-v1'
+  promptArtifactRef: ArtifactRef
+  devManifestRef: ArtifactRef
+  devManifestSha256: string
+  evaluatorBackendId: EvaluatorBackendId
+  evaluatorEvidenceGrade: EvaluationEvidenceGrade
+  evaluatorExecutionMode: EvaluationExecutionMode
+  evaluatorProvider: string
+  evaluatorModel: string
+  evaluatorMaxTokens: number
+  evaluatorTemperature?: number
+  evaluatorReasoningEffort?: string
+  systemPromptSha256: string
+  userPromptSha256: string
+}
+```
+
+Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:1488`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
 
 <a id="prompt-optimizationevaluation-job--log-only"></a>
 
@@ -575,7 +627,7 @@ Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:683`](..
 }
 ```
 
-Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:697`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:1424`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
 
 <a id="prompt-optimizationevaluation-llm-request--log-only"></a>
 
@@ -592,20 +644,92 @@ Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:697`](..
   callId: EvaluationCallId
   arm: 'baseline' | 'candidate'
   repeatIndex: number
-  requestTemplate: 'segmentation-boundaries-v1'
+  requestTemplate: 'segmentation-slash-v1'
   promptArtifactRef: ArtifactRef
   selectionManifestRef: ArtifactRef
   selectionManifestSha256: string
+  evaluatorBackendId: EvaluatorBackendId
+  evaluatorEvidenceGrade: EvaluationEvidenceGrade
+  evaluatorExecutionMode: EvaluationExecutionMode
   evaluatorProvider: string
   evaluatorModel: string
   evaluatorMaxTokens: number
+  evaluatorTemperature?: number
   evaluatorReasoningEffort?: string
   systemPromptSha256: string
   userPromptSha256: string
 }
 ```
 
-Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:711`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:1463`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+
+<a id="prompt-optimizationprotected-evaluation-llm-request--log-only"></a>
+
+#### `prompt-optimization/protected-evaluation-llm-request` — log-only
+
+```ts persistence-catalog
+/** Private-data-safe reconstruction record for one protected evaluator dispatch. */
+'prompt-optimization/protected-evaluation-llm-request': {
+  version: 1
+  studyId: StudyId
+  evaluationRunId: EvaluationRunId
+  candidateId: CandidateId
+  attempt: number
+  callId: EvaluationCallId
+  arm: 'baseline' | 'candidate'
+  repeatIndex: number
+  requestTemplate: 'segmentation-slash-v1'
+  promptArtifactRef: ArtifactRef
+  protectedManifestRef: ArtifactRef
+  protectedManifestSha256: string
+  evaluatorBackendId: EvaluatorBackendId
+  evaluatorEvidenceGrade: EvaluationEvidenceGrade
+  evaluatorExecutionMode: EvaluationExecutionMode
+  evaluatorProvider: string
+  evaluatorModel: string
+  evaluatorMaxTokens: number
+  evaluatorTemperature?: number
+  evaluatorReasoningEffort?: string
+  systemPromptSha256: string
+  userPromptSha256: string
+}
+```
+
+Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:1513`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
+
+<a id="prompt-optimizationscreen-evaluation-llm-request--log-only"></a>
+
+#### `prompt-optimization/screen-evaluation-llm-request` — log-only
+
+```ts persistence-catalog
+/** Private-data-safe reconstruction record appended before one opt_train Screen model dispatch. */
+'prompt-optimization/screen-evaluation-llm-request': {
+  version: 1
+  studyId: StudyId
+  evaluationRunId: EvaluationRunId
+  candidateId: CandidateId
+  attempt: number
+  callId: EvaluationCallId
+  arm: 'baseline' | 'candidate'
+  repeatIndex: number
+  requestTemplate: 'segmentation-slash-v1'
+  promptArtifactRef: ArtifactRef
+  screenManifestRef: ArtifactRef
+  screenManifestSha256: string
+  evaluatorBackendId: EvaluatorBackendId
+  evaluatorEvidenceGrade: EvaluationEvidenceGrade
+  evaluatorExecutionMode: EvaluationExecutionMode
+  evaluatorProvider: string
+  evaluatorModel: string
+  evaluatorMaxTokens: number
+  evaluatorTemperature?: number
+  evaluatorReasoningEffort?: string
+  systemPromptSha256: string
+  userPromptSha256: string
+}
+```
+
+Source: [`packages/prompt-optimization/prompt-optimization/src/types.ts:1438`](../packages/prompt-optimization/prompt-optimization/src/types.ts)
 
 ### `request/*`
 

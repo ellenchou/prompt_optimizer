@@ -274,4 +274,52 @@ Goal mutation accepted by one live agent. The matching `goal/change` session eve
 Types: [Agent](core.md) · [Scoped](scope.md)
 
 Source: [`packages/goal/goal/src/domain.ts:114`](../../packages/goal/goal/src/domain.ts)
+
+<a id="goal-round-events"></a>
+
+### `goal-round/*` events
+
+<a id="goal-roundadmit--waterfall"></a>
+
+#### `goal-round/admit` — waterfall
+
+Decide whether the driver may reserve one automatic Goal Round. A policy returns `defer` when an external state change must wake the driver, or `block` when the Goal cannot continue without intervention. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+
+```ts cordis-catalog
+/**
+ * Decide whether the driver may reserve one automatic Goal Round. A policy
+ * returns `defer` when an external state change must wake the driver, or
+ * `block` when the Goal cannot continue without intervention.
+ * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+ * @param payload - exact live Agent, Goal projection, and proposed round.
+ * @param next - delegate to the next admission policy.
+ * @mode waterfall
+ */
+'goal-round/admit'( this: Scoped<Agent>, payload: GoalRoundAdmissionRequest, next: () => Promise<GoalRoundAdmission>, ): Promise<GoalRoundAdmission>
+```
+
+Types: [Agent](core.md) · [Scoped](scope.md)
+
+Source: [`packages/goal/goal-round-driver/src/index.ts:47`](../../packages/goal/goal-round-driver/src/index.ts)
+
+<a id="goal-roundwake--emit"></a>
+
+#### `goal-round/wake` — emit
+
+Notify the driver that external state relevant to deferred admission changed. The notification only schedules a recheck; it does not grant continuation. Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+
+```ts cordis-catalog
+/**
+ * Notify the driver that external state relevant to deferred admission changed.
+ * The notification only schedules a recheck; it does not grant continuation.
+ * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+ * @param payload.agent - exact live Agent whose Goal should be reconsidered.
+ * @mode emit
+ */
+'goal-round/wake'(this: Scoped<Agent>, payload: { readonly agent: Agent }): void
+```
+
+Types: [Agent](core.md) · [Scoped](scope.md)
+
+Source: [`packages/goal/goal-round-driver/src/index.ts:59`](../../packages/goal/goal-round-driver/src/index.ts)
 <!-- END GENERATED cordis-surface -->

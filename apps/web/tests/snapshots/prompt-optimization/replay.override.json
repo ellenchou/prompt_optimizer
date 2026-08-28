@@ -10,7 +10,7 @@
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-observe-1",
+        "id": "prompt-opt-1",
         "name": "prompt_optimization_observe",
         "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4}"
       },
@@ -19,7 +19,7 @@
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-observe-1",
+          "id": "prompt-opt-1",
           "name": "prompt_optimization_observe",
           "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4}"
         }
@@ -50,7 +50,7 @@
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-hypothesis-1",
+        "id": "prompt-opt-2",
         "name": "prompt_optimization_hypothesis",
         "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4,\"idempotency_key\":\"web-propose-1\",\"operation\":\"propose\",\"hypothesis_id\":\"hypothesis-web-1\",\"statement\":\"Adding explicit compound-noun counterexamples should reduce over-segmentation.\",\"falsification_condition\":\"Reject when the model-suffix cluster score does not improve by 50 bps.\",\"target_cluster_ids\":[\"cluster-model-suffix\"],\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"The aggregate suffix cluster remains the largest observed failure mode.\"}"
       },
@@ -59,7 +59,7 @@
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-hypothesis-1",
+          "id": "prompt-opt-2",
           "name": "prompt_optimization_hypothesis",
           "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":4,\"idempotency_key\":\"web-propose-1\",\"operation\":\"propose\",\"hypothesis_id\":\"hypothesis-web-1\",\"statement\":\"Adding explicit compound-noun counterexamples should reduce over-segmentation.\",\"falsification_condition\":\"Reject when the model-suffix cluster score does not improve by 50 bps.\",\"target_cluster_ids\":[\"cluster-model-suffix\"],\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"The aggregate suffix cluster remains the largest observed failure mode.\"}"
         }
@@ -85,12 +85,48 @@
       {
         "type": "block-start",
         "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
         "blockType": "tool-call"
       },
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-observe-2",
+        "id": "prompt-opt-3",
         "name": "prompt_optimization_observe",
         "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5}"
       },
@@ -99,7 +135,7 @@
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-observe-2",
+          "id": "prompt-opt-3",
           "name": "prompt_optimization_observe",
           "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5}"
         }
@@ -130,18 +166,18 @@
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-experiment-1",
+        "id": "prompt-opt-4",
         "name": "prompt_optimization_experiment",
-        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5,\"idempotency_key\":\"web-candidate-1\",\"operation\":\"materialize_candidate\",\"hypothesis_id\":\"hypothesis-web-1\",\"parent_candidate_ids\":[],\"candidate_prompt\":\"Segment compound product-model suffixes as one unit unless aggregate evidence identifies an explicit lexical boundary.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize one bounded Prompt that directly tests the proposed suffix-boundary hypothesis.\"}"
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5,\"idempotency_key\":\"web-episode-1\",\"operation\":\"open_episode\",\"hypothesis_id\":\"hypothesis-web-1\",\"candidate_limit\":2,\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Open one bounded two-Candidate Episode for the suffix-boundary hypothesis.\"}"
       },
       {
         "type": "block-end",
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-experiment-1",
+          "id": "prompt-opt-4",
           "name": "prompt_optimization_experiment",
-          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5,\"idempotency_key\":\"web-candidate-1\",\"operation\":\"materialize_candidate\",\"hypothesis_id\":\"hypothesis-web-1\",\"parent_candidate_ids\":[],\"candidate_prompt\":\"Segment compound product-model suffixes as one unit unless aggregate evidence identifies an explicit lexical boundary.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize one bounded Prompt that directly tests the proposed suffix-boundary hypothesis.\"}"
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":5,\"idempotency_key\":\"web-episode-1\",\"operation\":\"open_episode\",\"hypothesis_id\":\"hypothesis-web-1\",\"candidate_limit\":2,\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Open one bounded two-Candidate Episode for the suffix-boundary hypothesis.\"}"
         }
       },
       {
@@ -165,12 +201,48 @@
       {
         "type": "block-start",
         "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
         "blockType": "tool-call"
       },
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-observe-3",
+        "id": "prompt-opt-5",
         "name": "prompt_optimization_observe",
         "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6}"
       },
@@ -179,7 +251,7 @@
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-observe-3",
+          "id": "prompt-opt-5",
           "name": "prompt_optimization_observe",
           "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6}"
         }
@@ -210,18 +282,94 @@
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-screen-1",
+        "id": "prompt-opt-6",
         "name": "prompt_optimization_experiment",
-        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6,\"idempotency_key\":\"web-screen-1\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"static-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run one deterministic structural Screen before choosing the next research action.\"}"
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6,\"idempotency_key\":\"web-candidate-1\",\"operation\":\"materialize_candidate\",\"episode_id\":\"episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8\",\"hypothesis_id\":\"hypothesis-web-1\",\"parent_candidate_ids\":[],\"candidate_prompt\":\"Segment compound product-model suffixes as one unit unless aggregate evidence identifies an explicit lexical boundary.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize the concise Candidate for empirical comparison.\"}"
       },
       {
         "type": "block-end",
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-screen-1",
+          "id": "prompt-opt-6",
           "name": "prompt_optimization_experiment",
-          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6,\"idempotency_key\":\"web-screen-1\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"static-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run one deterministic structural Screen before choosing the next research action.\"}"
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":6,\"idempotency_key\":\"web-candidate-1\",\"operation\":\"materialize_candidate\",\"episode_id\":\"episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8\",\"hypothesis_id\":\"hypothesis-web-1\",\"parent_candidate_ids\":[],\"candidate_prompt\":\"Segment compound product-model suffixes as one unit unless aggregate evidence identifies an explicit lexical boundary.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize the concise Candidate for empirical comparison.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-7",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":7}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-7",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":7}"
         }
       },
       {
@@ -250,7 +398,227 @@
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-job-output-1",
+        "id": "prompt-opt-8",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":7,\"idempotency_key\":\"web-screen-1\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"opt-train-screen-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run the inexpensive empirical opt_train Screen for Candidate one.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-8",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":7,\"idempotency_key\":\"web-screen-1\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"opt-train-screen-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run the inexpensive empirical opt_train Screen for Candidate one.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "荣耀magic6/手机膜"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "荣耀magic6/手机膜"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米手机/充电头"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米手机/充电头"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "荣耀/magic6/手机膜"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "荣耀/magic6/手机膜"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米手机/充电头"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米手机/充电头"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-9",
         "name": "job_output",
         "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-1\",\"wait\":true,\"timeout_ms\":5000}"
       },
@@ -259,7 +627,7 @@
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-job-output-1",
+          "id": "prompt-opt-9",
           "name": "job_output",
           "arguments": "{\"job_id\":\"prompt-optimization-evaluation-1\",\"wait\":true,\"timeout_ms\":5000}"
         }
@@ -290,18 +658,18 @@
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-observe-4",
+        "id": "prompt-opt-10",
         "name": "prompt_optimization_observe",
-        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8}"
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":9}"
       },
       {
         "type": "block-end",
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-observe-4",
+          "id": "prompt-opt-10",
           "name": "prompt_optimization_observe",
-          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8}"
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":9}"
         }
       },
       {
@@ -330,58 +698,18 @@
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-selection-1",
+        "id": "prompt-opt-11",
         "name": "prompt_optimization_experiment",
-        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8,\"idempotency_key\":\"web-selection-1\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Compare the screened Candidate against the frozen checkpoint on trusted Selection data.\"}"
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":9,\"idempotency_key\":\"web-candidate-2\",\"operation\":\"materialize_candidate\",\"episode_id\":\"episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8\",\"hypothesis_id\":\"hypothesis-web-1\",\"parent_candidate_ids\":[\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\"],\"candidate_prompt\":\"Explicitly split recognized product brands from model identifiers while preserving complete accessory noun compounds and avoiding splits within known product names.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize a broader alternative Candidate for the same falsifiable hypothesis.\"}"
       },
       {
         "type": "block-end",
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-selection-1",
+          "id": "prompt-opt-11",
           "name": "prompt_optimization_experiment",
-          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":8,\"idempotency_key\":\"web-selection-1\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Compare the screened Candidate against the frozen checkpoint on trusted Selection data.\"}"
-        }
-      },
-      {
-        "type": "usage",
-        "usage": {
-          "inputTokens": 256,
-          "outputTokens": 64
-        }
-      },
-      {
-        "type": "finish",
-        "reason": {
-          "kind": "tool-calls"
-        }
-      }
-    ]
-  },
-  {
-    "kind": "chunks",
-    "chunks": [
-      {
-        "type": "block-start",
-        "index": 0,
-        "blockType": "tool-call"
-      },
-      {
-        "type": "tool-call-delta",
-        "index": 0,
-        "id": "prompt-opt-job-output-2",
-        "name": "job_output",
-        "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-2\",\"wait\":true,\"timeout_ms\":5000}"
-      },
-      {
-        "type": "block-end",
-        "index": 0,
-        "block": {
-          "type": "tool-call",
-          "id": "prompt-opt-job-output-2",
-          "name": "job_output",
-          "arguments": "{\"job_id\":\"prompt-optimization-evaluation-2\",\"wait\":true,\"timeout_ms\":5000}"
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":9,\"idempotency_key\":\"web-candidate-2\",\"operation\":\"materialize_candidate\",\"episode_id\":\"episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8\",\"hypothesis_id\":\"hypothesis-web-1\",\"parent_candidate_ids\":[\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\"],\"candidate_prompt\":\"Explicitly split recognized product brands from model identifiers while preserving complete accessory noun compounds and avoiding splits within known product names.\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Materialize a broader alternative Candidate for the same falsifiable hypothesis.\"}"
         }
       },
       {
@@ -410,57 +738,21 @@
       {
         "type": "text-delta",
         "index": 0,
-        "text": "{\"outputs\":[{\"sample_id\":\"selection-target-1\",\"segments\":[\"华为mate60pro\",\"手机壳\"]},{\"sample_id\":\"selection-guard-1\",\"segments\":[\"苹果手机\",\"充电器\"]}]}"
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
       },
       {
         "type": "block-end",
         "index": 0,
         "block": {
           "type": "text",
-          "text": "{\"outputs\":[{\"sample_id\":\"selection-target-1\",\"segments\":[\"华为mate60pro\",\"手机壳\"]},{\"sample_id\":\"selection-guard-1\",\"segments\":[\"苹果手机\",\"充电器\"]}]}"
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
         }
       },
       {
         "type": "usage",
         "usage": {
-          "inputTokens": 128,
-          "outputTokens": 48
-        }
-      },
-      {
-        "type": "finish",
-        "reason": {
-          "kind": "stop"
-        }
-      }
-    ]
-  },
-  {
-    "kind": "chunks",
-    "chunks": [
-      {
-        "type": "block-start",
-        "index": 0,
-        "blockType": "text"
-      },
-      {
-        "type": "text-delta",
-        "index": 0,
-        "text": "{\"outputs\":[{\"sample_id\":\"selection-target-1\",\"segments\":[\"华为\",\"mate60pro\",\"手机壳\"]},{\"sample_id\":\"selection-guard-1\",\"segments\":[\"苹果手机\",\"充电器\"]}]}"
-      },
-      {
-        "type": "block-end",
-        "index": 0,
-        "block": {
-          "type": "text",
-          "text": "{\"outputs\":[{\"sample_id\":\"selection-target-1\",\"segments\":[\"华为\",\"mate60pro\",\"手机壳\"]},{\"sample_id\":\"selection-guard-1\",\"segments\":[\"苹果手机\",\"充电器\"]}]}"
-        }
-      },
-      {
-        "type": "usage",
-        "usage": {
-          "inputTokens": 128,
-          "outputTokens": 48
+          "inputTokens": 256,
+          "outputTokens": 32
         }
       },
       {
@@ -482,7 +774,7 @@
       {
         "type": "tool-call-delta",
         "index": 0,
-        "id": "prompt-opt-observe-5",
+        "id": "prompt-opt-12",
         "name": "prompt_optimization_observe",
         "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":10}"
       },
@@ -491,7 +783,7 @@
         "index": 0,
         "block": {
           "type": "tool-call",
-          "id": "prompt-opt-observe-5",
+          "id": "prompt-opt-12",
           "name": "prompt_optimization_observe",
           "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":10}"
         }
@@ -517,26 +809,2990 @@
       {
         "type": "block-start",
         "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-13",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":10,\"idempotency_key\":\"web-screen-2\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503\",\"evaluation_profile\":\"opt-train-screen-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run the inexpensive empirical opt_train Screen for Candidate two.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-13",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":10,\"idempotency_key\":\"web-screen-2\",\"operation\":\"screen_candidate\",\"candidate_id\":\"candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503\",\"evaluation_profile\":\"opt-train-screen-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Run the inexpensive empirical opt_train Screen for Candidate two.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
         "blockType": "text"
       },
       {
         "type": "text-delta",
         "index": 0,
-        "text": "已提交可证伪假设、物化 Candidate，并依次完成静态 Screen 与配对 Selection Evaluation。Study 已重新观测到 revision 10，Selection 仅公开聚合质量差值，相关硬预算均已提交；尚未执行 protected evaluation、Gate、晋级或完成判定。"
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
       },
       {
         "type": "block-end",
         "index": 0,
         "block": {
           "type": "text",
-          "text": "已提交可证伪假设、物化 Candidate，并依次完成静态 Screen 与配对 Selection Evaluation。Study 已重新观测到 revision 10，Selection 仅公开聚合质量差值，相关硬预算均已提交；尚未执行 protected evaluation、Gate、晋级或完成判定。"
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "荣耀magic6/手机膜"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "荣耀magic6/手机膜"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米手机/充电头"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米手机/充电头"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "荣耀/magic6/手机膜"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "荣耀/magic6/手机膜"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米手机/充电头"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米手机/充电头"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-14",
+        "name": "job_output",
+        "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-2\",\"wait\":true,\"timeout_ms\":5000}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-14",
+          "name": "job_output",
+          "arguments": "{\"job_id\":\"prompt-optimization-evaluation-2\",\"wait\":true,\"timeout_ms\":5000}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-15",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":12}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-15",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":12}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-16",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":12,\"idempotency_key\":\"web-shortlist-1\",\"operation\":\"select_candidates\",\"episode_id\":\"episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Commit deterministic Screen Top-K after both Candidate Screens settle.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-16",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":12,\"idempotency_key\":\"web-shortlist-1\",\"operation\":\"select_candidates\",\"episode_id\":\"episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Commit deterministic Screen Top-K after both Candidate Screens settle.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-17",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":13}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-17",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":13}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-18",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":13,\"idempotency_key\":\"web-selection-1\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Collect K=3 opt_val evidence for shortlisted Candidate one.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-18",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":13,\"idempotency_key\":\"web-selection-1\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Collect K=3 opt_val evidence for shortlisted Candidate one.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为/mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为/mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为/mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为/mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为/mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为/mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-19",
+        "name": "job_output",
+        "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-3\",\"wait\":true,\"timeout_ms\":5000}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-19",
+          "name": "job_output",
+          "arguments": "{\"job_id\":\"prompt-optimization-evaluation-3\",\"wait\":true,\"timeout_ms\":5000}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-20",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":15}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-20",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":15}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-21",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":15,\"idempotency_key\":\"web-selection-2\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Collect K=3 opt_val evidence for shortlisted Candidate two.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-21",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":15,\"idempotency_key\":\"web-selection-2\",\"operation\":\"evaluate_candidate\",\"candidate_id\":\"candidate-69b149b6f8029fb186345f9e5100c6d3e459c042bf8e3a72119a28ac8b2ea503\",\"evaluation_profile\":\"selection-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Collect K=3 opt_val evidence for shortlisted Candidate two.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为/mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为/mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为/mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为/mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "华为/mate60pro/手机壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "华为/mate60pro/手机壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "苹果手机/充电器"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "苹果手机/充电器"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-22",
+        "name": "job_output",
+        "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-4\",\"wait\":true,\"timeout_ms\":5000}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-22",
+          "name": "job_output",
+          "arguments": "{\"job_id\":\"prompt-optimization-evaluation-4\",\"wait\":true,\"timeout_ms\":5000}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-23",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":17}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-23",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":17}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-24",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":17,\"idempotency_key\":\"web-finalist-1\",\"operation\":\"select_finalist\",\"episode_id\":\"episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Select the unique deterministic Pareto finalist from opt_val evidence.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-24",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":17,\"idempotency_key\":\"web-finalist-1\",\"operation\":\"select_finalist\",\"episode_id\":\"episode-4e74ea4a75859cc242c9cfd4ba99a8d7387679dc3b01f333f99f659c3a6f66d8\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Select the unique deterministic Pareto finalist from opt_val evidence.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-25",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":18}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-25",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":18}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-26",
+        "name": "prompt_optimization_experiment",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":18,\"idempotency_key\":\"web-development-1\",\"operation\":\"evaluate_finalist\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"dev-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Validate the Pareto finalist on the independent K=3 dev split.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-26",
+          "name": "prompt_optimization_experiment",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":18,\"idempotency_key\":\"web-development-1\",\"operation\":\"evaluate_finalist\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evaluation_profile\":\"dev-v1\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Validate the Pareto finalist on the independent K=3 dev split.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米14ultra/保护壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米14ultra/保护壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "三星手机/数据线"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "三星手机/数据线"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米/14ultra/保护壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米/14ultra/保护壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "三星手机/数据线"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "三星手机/数据线"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米14ultra/保护壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米14ultra/保护壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "三星手机/数据线"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "三星手机/数据线"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米/14ultra/保护壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米/14ultra/保护壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "三星手机/数据线"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "三星手机/数据线"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米14ultra/保护壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米14ultra/保护壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "三星手机/数据线"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "三星手机/数据线"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "小米/14ultra/保护壳"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "小米/14ultra/保护壳"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "三星手机/数据线"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "三星手机/数据线"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-27",
+        "name": "job_output",
+        "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-5\",\"wait\":true,\"timeout_ms\":5000}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-27",
+          "name": "job_output",
+          "arguments": "{\"job_id\":\"prompt-optimization-evaluation-5\",\"wait\":true,\"timeout_ms\":5000}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-28",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":20}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-28",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":20}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-29",
+        "name": "prompt_optimization_request_gate",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":20,\"idempotency_key\":\"web-gate-1\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Request the protected Gate for the unique dev-eligible finalist.\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-29",
+          "name": "prompt_optimization_request_gate",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":20,\"idempotency_key\":\"web-gate-1\",\"candidate_id\":\"candidate-66cd9c600fe618a2d47d32b7a0133149ba8d5a398d3709c531a7fd1ff0e75466\",\"evidence_refs\":[\"artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"],\"rationale\":\"Request the protected Gate for the unique dev-eligible finalist.\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "Committed one atomic Prompt Optimization action. Continue from a fresh Kernel observation in the next Goal Round."
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 32
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "TOP_SECRET_PROTECTED_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "TOP_SECRET_PROTECTED_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "HIDDEN_GUARD/_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "HIDDEN_GUARD/_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "TOP_SECRET/_PROTECTED_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "TOP_SECRET/_PROTECTED_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "HIDDEN_GUARD/_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "HIDDEN_GUARD/_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "TOP_SECRET_PROTECTED_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "TOP_SECRET_PROTECTED_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "HIDDEN_GUARD/_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "HIDDEN_GUARD/_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "TOP_SECRET/_PROTECTED_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "TOP_SECRET/_PROTECTED_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "HIDDEN_GUARD/_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "HIDDEN_GUARD/_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "TOP_SECRET_PROTECTED_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "TOP_SECRET_PROTECTED_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "HIDDEN_GUARD/_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "HIDDEN_GUARD/_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "TOP_SECRET/_PROTECTED_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "TOP_SECRET/_PROTECTED_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "HIDDEN_GUARD/_SAMPLE"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "HIDDEN_GUARD/_SAMPLE"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 128,
+          "outputTokens": 48
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "stop"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-30",
+        "name": "job_output",
+        "argumentsDelta": "{\"job_id\":\"prompt-optimization-evaluation-6\",\"wait\":true,\"timeout_ms\":5000}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-30",
+          "name": "job_output",
+          "arguments": "{\"job_id\":\"prompt-optimization-evaluation-6\",\"wait\":true,\"timeout_ms\":5000}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-31",
+        "name": "prompt_optimization_observe",
+        "argumentsDelta": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":22}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-31",
+          "name": "prompt_optimization_observe",
+          "arguments": "{\"study_id\":\"segmentation-v1\",\"expected_revision\":22}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-32",
+        "name": "get_goal",
+        "argumentsDelta": "{}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-32",
+          "name": "get_goal",
+          "arguments": "{}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "tool-call"
+      },
+      {
+        "type": "tool-call-delta",
+        "index": 0,
+        "id": "prompt-opt-33",
+        "name": "update_goal",
+        "argumentsDelta": "{\"goal_id\":\"{{fromRequest:goal-[0-9a-f-]+}}\",\"revision\":1,\"action\":\"complete\"}"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "tool-call",
+          "id": "prompt-opt-33",
+          "name": "update_goal",
+          "arguments": "{\"goal_id\":\"{{fromRequest:goal-[0-9a-f-]+}}\",\"revision\":1,\"action\":\"complete\"}"
+        }
+      },
+      {
+        "type": "usage",
+        "usage": {
+          "inputTokens": 256,
+          "outputTokens": 64
+        }
+      },
+      {
+        "type": "finish",
+        "reason": {
+          "kind": "tool-calls"
+        }
+      }
+    ]
+  },
+  {
+    "kind": "chunks",
+    "chunks": [
+      {
+        "type": "block-start",
+        "index": 0,
+        "blockType": "text"
+      },
+      {
+        "type": "text-delta",
+        "index": 0,
+        "text": "已完成一个受治理的多 Candidate 优化 Episode：两个 Candidate 均通过 opt_train Screen，进入 deterministic Top-K，并完成 K=3 opt_val Selection；随后选出唯一 Pareto finalist，完成 K=3 独立 dev 评估并进入 gate_ready。在人工一次性批准后，protected Gate 通过，Candidate 被原子晋级，并在 revision 22 生成了匹配当前 Session、Goal 和目标的 Completion Certificate。重新观测 Certificate 后，Completion Policy 完成了重新校验，Harness Goal 已标记为完成。只公开聚合证据、统计界限、因果摘要、晋级身份和 Certificate 哈希。"
+      },
+      {
+        "type": "block-end",
+        "index": 0,
+        "block": {
+          "type": "text",
+          "text": "已完成一个受治理的多 Candidate 优化 Episode：两个 Candidate 均通过 opt_train Screen，进入 deterministic Top-K，并完成 K=3 opt_val Selection；随后选出唯一 Pareto finalist，完成 K=3 独立 dev 评估并进入 gate_ready。在人工一次性批准后，protected Gate 通过，Candidate 被原子晋级，并在 revision 22 生成了匹配当前 Session、Goal 和目标的 Completion Certificate。重新观测 Certificate 后，Completion Policy 完成了重新校验，Harness Goal 已标记为完成。只公开聚合证据、统计界限、因果摘要、晋级身份和 Certificate 哈希。"
         }
       },
       {
         "type": "usage",
         "usage": {
           "inputTokens": 512,
-          "outputTokens": 96
+          "outputTokens": 160
         }
       },
       {

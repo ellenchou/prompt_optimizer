@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/proposed/architecture/2026-08-20-harness-native-autonomous-prompt-optimizer.md
-2026-08-20-harness-native-autonomous-prompt-optimizer.md: cb7939fe9bdb4f18cbe43331d22e220815980aaf
-2026-08-20-harness-native-autonomous-prompt-optimizer.zh.md: fda19eabfc66f7cd6e9c5ecc2c84de40805ea1d7
+2026-08-20-harness-native-autonomous-prompt-optimizer.md: dead68f1f9bf0c35fe82018e4916322399ea75d3
+2026-08-20-harness-native-autonomous-prompt-optimizer.zh.md: 0a3fe3f4f6bca49d7d1a2085b63b7aa9e52a10b4

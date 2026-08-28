@@ -1372,11 +1372,119 @@ export interface PlanModeConfig {
 
 Source: [`packages/plan/plan-mode/src/index.ts:70`](../packages/plan/plan-mode/src/index.ts)
 
+<a id="deepseek-aidsh-prompt-optimization-autonomy-policy"></a>
+
+## `@deepseek-ai/dsh-prompt-optimization-autonomy-policy`
+
+Requires: `agents` · `goals` · `jobs` · `promptOptimization` · `tools`
+
+```ts config-catalog
+/** Select the one Study whose state controls automatic Goal Round admission. */
+export interface Config {
+  /** Durable Prompt Optimization Study identity. */
+  studyId: string
+}
+```
+
+Source: [`packages/prompt-optimization/prompt-optimization-autonomy-policy/src/index.ts:28`](../packages/prompt-optimization/prompt-optimization-autonomy-policy/src/index.ts)
+
+<a id="deepseek-aidsh-prompt-optimization-evaluator"></a>
+
+## `@deepseek-ai/dsh-prompt-optimization-evaluator`
+
+```ts config-catalog
+/** Deployment-owned backend selection for advisory and authoritative evidence. */
+export interface Config {
+  /** Explicit backend for low-cost research probes; omitted permits unambiguous auto-selection. */
+  advisoryBackend?: string
+  /** Explicit backend for promotion-bearing evidence; omitted permits unambiguous auto-selection. */
+  authoritativeBackend?: string
+}
+```
+
+Source: [`packages/prompt-optimization/prompt-optimization-evaluator/src/index.ts:38`](../packages/prompt-optimization/prompt-optimization-evaluator/src/index.ts)
+
+<a id="deepseek-aidsh-prompt-optimization-evaluator-glm-oss"></a>
+
+## `@deepseek-ai/dsh-prompt-optimization-evaluator-glm-oss`
+
+Requires: `credentials` · `promptOptimizationEvaluators`
+
+```ts config-catalog
+/** Deployment settings for authoritative GLM OSS batch evaluation. */
+export interface Config {
+  /** Private SQLite ledger path for remote batch and sample-result recovery. */
+  ledgerPath: string
+  /** GLM model submitted to the JDCloud batch endpoint. */
+  model?: string
+  /** Batch API base URL; the JDCloud endpoint requires `http://`. */
+  apiBaseUrl?: string
+  /** JDCloud OSS region. */
+  region?: string
+  /** Public or internal S3-compatible endpoint used by this process. */
+  ossEndpointMode?: 'public' | 'internal'
+  /** Object-key prefix for evaluator-owned input and result directories. */
+  objectPrefix?: string
+  /** Credential reference containing the GLM bearer token. */
+  tokenEnv?: string
+  /** Credential reference containing the JDCloud access-key id. */
+  accessKeyEnv?: string
+  /** Credential reference containing the JDCloud secret access key. */
+  secretKeyEnv?: string
+  /** Credential reference containing the JDCloud OSS bucket name. */
+  bucketEnv?: string
+  /** Generated-token limit for each sample request. */
+  maxTokens?: number
+  /** Optional sampling temperature frozen into each Evaluation Run. */
+  temperature?: number
+  /** Maximum sample requests in one remote batch shard. */
+  maxRequestsPerShard?: number
+  /** Maximum UTF-8 JSONL bytes in one remote batch shard. */
+  maxShardBytes?: number
+  /** Delay between remote status queries. */
+  pollIntervalMs?: number
+  /** Maximum wait for one remote batch before the Harness Job fails. */
+  maxWaitMs?: number
+  /** Consecutive retryable query failures allowed for one shard. */
+  maxQueryFailures?: number
+  /** Maximum remote shards submitted and polled concurrently. */
+  maxConcurrentShards?: number
+  /** Timeout for one GLM API request. */
+  requestTimeoutMs?: number
+  /** Timeout for one best-effort cancellation request. */
+  cancelTimeoutMs?: number
+}
+```
+
+Source: [`packages/prompt-optimization/prompt-optimization-evaluator-glm-oss/src/index.ts:35`](../packages/prompt-optimization/prompt-optimization-evaluator-glm-oss/src/index.ts)
+
+<a id="deepseek-aidsh-prompt-optimization-evaluator-online"></a>
+
+## `@deepseek-ai/dsh-prompt-optimization-evaluator-online`
+
+Requires: `llm` · `promptOptimizationEvaluators`
+
+```ts config-catalog
+/** Deployment settings for the low-latency online evaluator. */
+export interface Config {
+  /** Output-token limit used when the owning Agent does not set one. */
+  maxTokens?: number
+  /** Evidence authority assigned by the deployment; defaults to advisory. */
+  evidenceGrade?: 'advisory' | 'authoritative'
+  /** Optional sampling temperature frozen into every Evaluation Run. */
+  temperature?: number
+  /** Maximum complete UTF-8 response retained for one evaluator call. */
+  maxOutputBytes?: number
+}
+```
+
+Source: [`packages/prompt-optimization/prompt-optimization-evaluator-online/src/index.ts:33`](../packages/prompt-optimization/prompt-optimization-evaluator-online/src/index.ts)
+
 <a id="deepseek-aidsh-prompt-optimization-local"></a>
 
 ## `@deepseek-ai/dsh-prompt-optimization-local`
 
-Requires: `subprocess` · `agents` · `goals` · `jobs` · `llm`
+Requires: `subprocess` · `agents` · `goals` · `jobs` · `promptOptimizationEvaluators`
 
 ```ts config-catalog
 /** Trusted deployment configuration for the local deterministic kernel. */
@@ -1391,22 +1499,22 @@ export interface Config {
   artifactRoot: string
   /** Optional trusted seed imported idempotently before the service becomes injectable. */
   seedFile?: string
+  /** Trusted Study template used only for human dataset imports. Defaults to seedFile. */
+  datasetImportTemplateFile?: string
   /** Per-request timeout in milliseconds. */
   timeoutMs?: number
   /** Complete stdout and diagnostic-tail byte cap. */
   maxOutputBytes?: number
-  /** Dedicated response cap for one shared Selection work payload. */
+  /** Dedicated response cap for one shared paired-evaluation work payload. */
   selectionWorkMaxOutputBytes?: number
   /** Process-tree termination grace in milliseconds. */
   graceMs?: number
-  /** Maximum wall time for one background Screen or Selection Evaluation worker. */
+  /** Maximum wall time for one background Screen, Selection, or protected Evaluation worker. */
   evaluationTimeoutMs?: number
-  /** Selection evaluator output cap used when the Agent has no explicit maxTokens. */
-  selectionMaxTokens?: number
 }
 ```
 
-Source: [`packages/prompt-optimization/prompt-optimization-local/src/index.ts:71`](../packages/prompt-optimization/prompt-optimization-local/src/index.ts)
+Source: [`packages/prompt-optimization/prompt-optimization-local/src/index.ts:92`](../packages/prompt-optimization/prompt-optimization-local/src/index.ts)
 
 <a id="deepseek-aidsh-pwsh-local"></a>
 
@@ -3111,6 +3219,8 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 - `@deepseek-ai/dsh-host-plugin-inventory` — requires `loader` ([`packages/host/plugin-inventory/src/index.ts`](../packages/host/plugin-inventory/src/index.ts))
 - `@deepseek-ai/dsh-llm` ([`packages/llm/llm/src/index.ts`](../packages/llm/llm/src/index.ts))
 - `@deepseek-ai/dsh-lsp` ([`packages/lsp/lsp/src/index.ts`](../packages/lsp/lsp/src/index.ts))
+- `@deepseek-ai/dsh-prompt-optimization-gate-policy` — requires `tools` ([`packages/prompt-optimization/prompt-optimization-gate-policy/src/index.ts`](../packages/prompt-optimization/prompt-optimization-gate-policy/src/index.ts))
+- `@deepseek-ai/dsh-prompt-optimization-policy` — requires `promptOptimization` · `tools` ([`packages/prompt-optimization/prompt-optimization-policy/src/index.ts`](../packages/prompt-optimization/prompt-optimization-policy/src/index.ts))
 - `@deepseek-ai/dsh-schedule` — requires `agents` · `sessions` · `tools` · `sessionPersistence` ([`packages/schedule/schedule/src/index.ts`](../packages/schedule/schedule/src/index.ts))
 - `@deepseek-ai/dsh-session` ([`packages/core/session/src/index.ts`](../packages/core/session/src/index.ts))
 - `@deepseek-ai/dsh-session-checkpoint-policy` — requires `llm` · `sessionPersistence` · `sessions` · `tools` ([`packages/session/session-checkpoint-policy/src/index.ts`](../packages/session/session-checkpoint-policy/src/index.ts))

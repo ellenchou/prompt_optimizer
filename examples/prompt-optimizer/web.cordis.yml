@@ -1,11 +1,36 @@
-# Development-only Web overlay for the Prompt Optimization Selection Evaluation slice.
-# It keeps the shipped Web application and disables automatic Goal continuation
-# because protected evaluation, promotion, and completion certificates are not implemented.
+# Development-only Web overlay for the autonomous Prompt Optimization slice.
+# It keeps the shipped Web application while the preset-scoped autonomy policy
+# admits Goal Rounds from the configured Study's deterministic observations.
 
 - id: webserver
   config:
     host: 127.0.0.1
     port: 3082
 
-- id: goal-round-driver
-  disabled: true
+- insert:
+    # The provider is a Host service: both the browser Remote and the
+    # preset-selected Consumers address the same session-keyed Study store.
+    - id: prompt-optimization-evaluators
+      name: '@deepseek-ai/dsh-prompt-optimization-evaluator'
+      config:
+        advisoryBackend: online_evaluator
+        authoritativeBackend: !!js process.env.DSH_PROMPT_OPTIMIZER_AUTHORITATIVE_BACKEND ?? 'glm_oss_evaluator'
+
+    - id: prompt-optimization-online-evaluator
+      name: '@deepseek-ai/dsh-prompt-optimization-evaluator-online'
+      config:
+        evidenceGrade: !!js "process.env.DSH_PROMPT_OPTIMIZER_AUTHORITATIVE_BACKEND === 'online_evaluator' ? 'authoritative' : 'advisory'"
+
+    - id: prompt-optimization-glm-oss-evaluator
+      name: '@deepseek-ai/dsh-prompt-optimization-evaluator-glm-oss'
+      config:
+        ledgerPath: !!js process.env.DSH_PROMPT_OPTIMIZER_GLM_LEDGER_PATH
+
+    - id: prompt-optimization-provider
+      name: '@deepseek-ai/dsh-prompt-optimization-local'
+      config:
+        pythonExecutable: !!js process.env.DSH_PROMPT_OPTIMIZER_PYTHON_EXECUTABLE ?? 'python3'
+        kernelRoot: !!js process.env.DSH_PROMPT_OPTIMIZER_KERNEL_ROOT
+        databasePath: !!js process.env.DSH_PROMPT_OPTIMIZER_DATABASE_PATH
+        artifactRoot: !!js process.env.DSH_PROMPT_OPTIMIZER_ARTIFACT_ROOT
+        seedFile: !!js process.env.DSH_PROMPT_OPTIMIZER_SEED_FILE

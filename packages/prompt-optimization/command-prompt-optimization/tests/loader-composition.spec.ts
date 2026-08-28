@@ -20,8 +20,11 @@ import {
   type EvaluationAction,
   type EvaluationRecoveryRequest,
   type ControllerLeaseAction,
+  type ContinuationDirectiveAction,
+  type ContinuationDirectiveRequest,
   type ControllerLeaseRequest,
   type ExperimentRequest,
+  type GateRequest,
   type HypothesisAction,
   type HypothesisRequest,
   type Observation,
@@ -30,9 +33,13 @@ import {
 import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
 
 class LoaderPromptOptimizationService extends PromptOptimizationService {
+  override listDatasetSources(): Promise<never> { return Promise.reject(new Error('unused')) }
+  override previewDatasetImport(): Promise<never> { return Promise.reject(new Error('unused')) }
+  override commitDatasetImport(): Promise<never> { return Promise.reject(new Error('unused')) }
+
   async observe(_agent: Agent, request: ObserveRequest): Promise<Observation> {
     return {
-      schemaVersion: 5,
+      schemaVersion: 12,
       studyId: request.studyId,
       revision: 3,
       state: 'exploring',
@@ -41,8 +48,14 @@ class LoaderPromptOptimizationService extends PromptOptimizationService {
       aggregateMetrics: [],
       failureClusters: [],
       hypotheses: [],
+      candidatePool: { episodes: [], rankings: [] },
       frontier: { candidates: [] },
       evaluations: [],
+      causalLedger: [],
+      finalistDecisions: [],
+      directives: [],
+      promotion: null,
+      completionCertificate: null,
       budget: { counters: [] },
       controller: { status: 'unbound' },
       allowedActions: [{
@@ -57,6 +70,8 @@ class LoaderPromptOptimizationService extends PromptOptimizationService {
         protectedMetricsIncluded: false,
         selectionInputsIncluded: false,
         selectionOutputsIncluded: false,
+        protectedInputsIncluded: false,
+        protectedOutputsIncluded: false,
       },
     }
   }
@@ -84,8 +99,23 @@ class LoaderPromptOptimizationService extends PromptOptimizationService {
     throw new Error('hypothesis commit is outside this command composition test')
   }
 
+  async commitDirective(
+    _agent: Agent,
+    _request: ContinuationDirectiveRequest,
+  ): Promise<ContinuationDirectiveAction> {
+    throw new Error('continuation directives are outside this Controller command test')
+  }
+
   async commitExperiment(_agent: Agent, _request: ExperimentRequest): Promise<ExperimentAction> {
     throw new Error('Candidate materialization is outside this command composition test')
+  }
+
+  async requestGate(_agent: Agent, _request: GateRequest): Promise<EvaluationAction> {
+    throw new Error('protected Gate is outside this Controller command test')
+  }
+
+  async authorizeGoalCompletion(): Promise<never> {
+    throw new Error('Goal completion authorization is outside this test')
   }
 
   async recoverEvaluation(_agent: Agent, _request: EvaluationRecoveryRequest): Promise<EvaluationAction> {

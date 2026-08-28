@@ -22,7 +22,6 @@
     },
     {
       "path": "../../credentials/credentials"
-
     },
     {
       "path": "../../extensions/cordis-host-runner"
@@ -44,6 +43,9 @@
     },
     {
       "path": "../../preset/agent-presets"
+    },
+    {
+      "path": "../../prompt-optimization/prompt-optimization"
     },
     {
       "path": "../../settings/settings"

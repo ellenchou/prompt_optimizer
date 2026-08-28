@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "study": {
+    "id": "segmentation-v1",
+    "revision": 3,
+    "state": "exploring",
+    "objective": "Improve Chinese product-query segmentation precision.",
+    "prompt_sha256": "42fe9bfb2095c352eddc1fb2c62911ea14387ed34f583ad9bf074595902e780c",
+    "aggregate_metrics": {
+      "baseline_score_bps": 8210,
+      "current_score_bps": 8340,
+      "evaluated_cases": 120
+    },
+    "checkpoint_prompt": "Segment Chinese product queries conservatively. Return only JSON with a segments array."
+  },
+  "failure_clusters": [
+    {
+      "cluster_id": "cluster-model-suffix",
+      "label": "model suffix boundaries",
+      "count": 18,
+      "rate_bps": 1500,
+      "evidence_ref": "artifact:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis_id": "hypothesis-1",
+      "status": "active",
+      "statement": "Explicit suffix counterexamples may reduce over-segmentation.",
+      "falsification_condition": "Reject if the cluster score does not improve by 50 bps.",
+      "target_cluster_ids": [
+        "cluster-model-suffix"
+      ],
+      "evidence_refs": [
+        "artifact:sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "rationale": "The aggregate suffix cluster remains the largest observed failure mode."
+    }
+  ],
+  "budgets": [
+    {
+      "name": "episodes",
+      "hard_limit": 8,
+      "used": 2
+    },
+    {
+      "name": "candidates",
+      "hard_limit": 32,
+      "used": 7
+    },
+    {
+      "name": "model_calls",
+      "hard_limit": 32,
+      "used": 0
+    },
+    {
+      "name": "selection_samples",
+      "hard_limit": 100,
+      "used": 0
+    },
+    {
+      "name": "gate_requests",
+      "hard_limit": 4,
+      "used": 0
+    },
+    {
+      "name": "protected_runs",
+      "hard_limit": 4,
+      "used": 0
+    },
+    {
+      "name": "screening_samples",
+      "hard_limit": 100,
+      "used": 0
+    },
+    {
+      "name": "development_samples",
+      "hard_limit": 200,
+      "used": 0
+    }
+  ],
+  "artifact_refs": [
+    "artifact:sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  ],
+  "selection_manifest": {
+    "manifest_id": "selection-segmentation-v1",
+    "task": "segmentation_boundaries",
+    "repeat_count": 3,
+    "samples": [
+      {
+        "sample_id": "selection-target-1",
+        "input": "华为mate60pro手机壳",
+        "expected_segments": [
+          "华为",
+          "mate60pro",
+          "手机壳"
+        ],
+        "cluster_id": "cluster-model-suffix"
+      },
+      {
+        "sample_id": "selection-guard-1",
+        "input": "苹果手机充电器",
+        "expected_segments": [
+          "苹果手机",
+          "充电器"
+        ],
+        "cluster_id": null
+      }
+    ],
+    "policy": {
+      "min_overall_f1_lcb_bps": 0,
+      "min_target_f1_lcb_bps": 50,
+      "min_guard_f1_lcb_bps": 0,
+      "min_overall_combined_lcb_bps": 0,
+      "min_hard_validity_bps": 10000,
+      "max_parse_failure_count": 0
+    }
+  },
+  "protected_manifest": {
+    "manifest_id": "protected-segmentation-v1",
+    "task": "segmentation_boundaries",
+    "repeat_count": 3,
+    "policy": {
+      "min_overall_f1_lcb_bps": -150,
+      "min_target_f1_lcb_bps": -150,
+      "min_guard_f1_lcb_bps": -150,
+      "min_overall_combined_lcb_bps": -150,
+      "min_hard_validity_bps": 10000,
+      "max_parse_failure_count": 0
+    },
+    "samples": [
+      {
+        "sample_id": "protected-target-1",
+        "input": "TOP_SECRET_PROTECTED_SAMPLE",
+        "expected_segments": [
+          "TOP_SECRET",
+          "_PROTECTED_SAMPLE"
+        ],
+        "cluster_id": "cluster-model-suffix"
+      },
+      {
+        "sample_id": "protected-guard-1",
+        "input": "HIDDEN_GUARD_SAMPLE",
+        "expected_segments": [
+          "HIDDEN_GUARD",
+          "_SAMPLE"
+        ],
+        "cluster_id": null
+      }
+    ]
+  },
+  "screen_manifest": {
+    "manifest_id": "screen-segmentation-v1",
+    "task": "segmentation_boundaries",
+    "repeat_count": 1,
+    "policy": {
+      "min_overall_f1_delta_bps": -100,
+      "min_target_f1_delta_bps": -100,
+      "min_guard_f1_delta_bps": -200,
+      "min_hard_validity_delta_bps": 0,
+      "max_parse_failure_count": 0,
+      "max_new_regression_rate_bps": 500,
+      "new_regression_policy": "advisory",
+      "require_positive_direction": true
+    },
+    "samples": [
+      {
+        "sample_id": "screen-target-1",
+        "input": "荣耀magic6手机膜",
+        "expected_segments": [
+          "荣耀",
+          "magic6",
+          "手机膜"
+        ],
+        "cluster_id": "cluster-model-suffix"
+      },
+      {
+        "sample_id": "screen-guard-1",
+        "input": "小米手机充电头",
+        "expected_segments": [
+          "小米手机",
+          "充电头"
+        ],
+        "cluster_id": null
+      }
+    ]
+  },
+  "dev_manifest": {
+    "manifest_id": "dev-segmentation-v1",
+    "task": "segmentation_boundaries",
+    "repeat_count": 3,
+    "samples": [
+      {
+        "sample_id": "dev-target-1",
+        "input": "小米14ultra保护壳",
+        "expected_segments": [
+          "小米",
+          "14ultra",
+          "保护壳"
+        ],
+        "cluster_id": "cluster-model-suffix"
+      },
+      {
+        "sample_id": "dev-guard-1",
+        "input": "三星手机数据线",
+        "expected_segments": [
+          "三星手机",
+          "数据线"
+        ],
+        "cluster_id": null
+      }
+    ]
+  },
+  "episodes": [],
+  "pareto_policy": {
+    "top_k": 2,
+    "min_guard_f1_lcb_bps": -200,
+    "min_guard_combined_lcb_bps": -200,
+    "min_hard_validity_bps": 10000,
+    "max_parse_failure_count": 0
+  },
+  "finalist_policy": {
+    "band_low_mid_boundary_bps": 7500,
+    "band_mid_high_enter_bps": 8600,
+    "band_mid_high_exit_bps": 8400,
+    "low_band_target_f1_lcb_bps": 400,
+    "mid_band_target_f1_lcb_bps": 200,
+    "high_band_target_f1_lcb_bps": 100,
+    "min_opt_val_overall_f1_lcb_bps": -100,
+    "min_opt_val_guard_f1_lcb_bps": -200,
+    "min_opt_val_overall_combined_lcb_bps": -200,
+    "min_dev_overall_f1_lcb_bps": -100,
+    "min_dev_target_f1_lcb_bps": 0,
+    "min_dev_guard_f1_lcb_bps": -200,
+    "min_dev_overall_combined_lcb_bps": -200,
+    "min_hard_validity_bps": 10000,
+    "max_parse_failure_count": 0,
+    "late_target_f1_lcb_bps": -83,
+    "late_overall_f1_lcb_bps": -20,
+    "late_overall_combined_lcb_bps": -50,
+    "late_min_fixed_badcases": 1,
+    "late_max_new_regressions": 0
+  }
+}

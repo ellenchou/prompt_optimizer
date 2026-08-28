@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-24-atomic-selection-evaluation.md
-2026-08-24-atomic-selection-evaluation.md: 0013b1622d19f0ebebbb00bf09bf8980789e687e
-2026-08-24-atomic-selection-evaluation.zh.md: 9ec64fe8d38b111cd0bfb5d522dc8c479019870f
+2026-08-24-atomic-selection-evaluation.md: b22fe805d3fc304e90d9f6230303d090aa811861
+2026-08-24-atomic-selection-evaluation.zh.md: 45dcdc2e3b1724642215f3cfd43ac01cc880409b

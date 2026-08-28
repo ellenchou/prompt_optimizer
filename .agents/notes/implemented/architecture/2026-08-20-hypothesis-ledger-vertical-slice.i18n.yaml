@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-20-hypothesis-ledger-vertical-slice.md
-2026-08-20-hypothesis-ledger-vertical-slice.md: bcdcfc267330a710400696bcf89edb35461b0466
-2026-08-20-hypothesis-ledger-vertical-slice.zh.md: 00ffd86ed5fcce159cd14d672366827a0ed49ce4
+2026-08-20-hypothesis-ledger-vertical-slice.md: caf32df069a61bb1cde1f6c15d037d853203a396
+2026-08-20-hypothesis-ledger-vertical-slice.zh.md: 7b873296e3c08f59d41cd99d0376a5813873503a

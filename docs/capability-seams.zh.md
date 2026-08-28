@@ -164,9 +164,16 @@ flowchart LR
   pkg_jobs_local["jobs-local"]
   pkg_tool_jobs["tool-jobs"]
   pkg_prompt_optimization["prompt-optimization"]
-  svc_promptOptimization["ctx.promptOptimization<br/>Blind Prompt Optimization hypothesis ledger"]
+  svc_promptOptimization["ctx.promptOptimization<br/>Durable Prompt Optimization research protocol"]
   pkg_prompt_optimization_local["prompt-optimization-local"]
+  pkg_command_prompt_optimization["command-prompt-optimization"]
+  pkg_prompt_optimization_autonomy_policy["prompt-optimization-autonomy-policy"]
+  pkg_prompt_optimization_policy["prompt-optimization-policy"]
   pkg_tool_prompt_optimization["tool-prompt-optimization"]
+  pkg_prompt_optimization_evaluator["prompt-optimization-evaluator"]
+  svc_promptOptimizationEvaluators["ctx.promptOptimizationEvaluators<br/>Prompt Optimization evaluator registry"]
+  pkg_prompt_optimization_evaluator_online["prompt-optimization-evaluator-online"]
+  pkg_prompt_optimization_evaluator_glm_oss["prompt-optimization-evaluator-glm-oss"]
   pkg_web["web"]
   svc_web["ctx.web<br/>Web access provider registry"]
   pkg_web_search_exa["web-search-exa"]
@@ -244,6 +251,9 @@ flowchart LR
   pkg_permission_presets --> svc_permissionPresets
   pkg_plan_mode --> svc_planMode
   pkg_prompt_optimization --> svc_promptOptimization
+  pkg_prompt_optimization_evaluator --> svc_promptOptimizationEvaluators
+  pkg_prompt_optimization_evaluator_glm_oss --> svc_promptOptimizationEvaluators
+  pkg_prompt_optimization_evaluator_online --> svc_promptOptimizationEvaluators
   pkg_prompt_optimization_local --> svc_promptOptimization
   pkg_pwsh_local --> svc_shell
   pkg_sandbox --> svc_sandbox
@@ -336,7 +346,11 @@ flowchart LR
   svc_llm --> pkg_agent_loop
   svc_llm --> pkg_compaction_basic
   svc_lsp --> pkg_tool_lsp
+  svc_promptOptimization --> pkg_command_prompt_optimization
+  svc_promptOptimization --> pkg_prompt_optimization_autonomy_policy
+  svc_promptOptimization --> pkg_prompt_optimization_policy
   svc_promptOptimization --> pkg_tool_prompt_optimization
+  svc_promptOptimizationEvaluators --> pkg_prompt_optimization_local
   svc_sandbox --> pkg_bash_sandbox
   svc_sandbox --> pkg_terminal_bash
   svc_sandboxPolicy --> pkg_bash_sandbox
@@ -466,7 +480,8 @@ flowchart LR
 | `ctx.compaction` | `seam` | [`compaction`](../packages/compaction/compaction) | [`compaction-basic`](../packages/compaction/compaction-basic) | [`compaction-basic`](../packages/compaction/compaction-basic) | - | 基础后端消费步骤后的压力事件和请求错误恢复事件；不存在面向模型的压缩工具。 |
 | `ctx.subagents` | `seam` | [`subagent`](../packages/subagent/subagent) | [`subagent-spawn-in-process`](../packages/subagent/subagent-spawn-in-process), [`subagent-fork-in-process`](../packages/subagent/subagent-fork-in-process), [`subagent-acp`](../packages/subagent/subagent-acp), [`subagent-codex`](../packages/subagent/subagent-codex), [`subagent-claude-code`](../packages/subagent/subagent-claude-code), [`subagent-dsh-sdk`](../packages/subagent/subagent-dsh-sdk) | [`tool-subagent`](../packages/subagent/tool-subagent), [`tool-subagent-control`](../packages/subagent/tool-subagent-control), [`tool-ralph`](../packages/workflow/tool-ralph) | - | 提供方实现传输；该服务还负责可选的、基于 Activation 的延续编排，tool-subagent 选择一次性或可延续委派，tool-subagent-control 传递后续消息，而 tool-ralph 要求一条全新的结构化输出路由。 |
 | `ctx.jobs` | `seam` | [`jobs`](../packages/jobs/jobs) | [`jobs-local`](../packages/jobs/jobs-local) | [`tool-bash`](../packages/shell/tool-bash), [`tool-terminal`](../packages/terminal/tool-terminal), [`tool-subagent`](../packages/subagent/tool-subagent), [`tool-jobs`](../packages/jobs/tool-jobs) | - | 生产方（后台 bash、PTY 发送和 subagent 委派）登记正在运行的工作；tool-jobs 是面向模型的控制器，用于读取、列出和终止这些工作；jobs-local 是进程本地注册表。 |
-| `ctx.promptOptimization` | `seam` | [`prompt-optimization`](../packages/prompt-optimization/prompt-optimization) | [`prompt-optimization-local`](../packages/prompt-optimization/prompt-optimization-local) | [`tool-prompt-optimization`](../packages/prompt-optimization/tool-prompt-optimization) | - | 本地 Provider 校验本仓库自有的 Python/SQLite 观测与原子假设提交；Consumer 暴露盲化聚合证据和带 revision fence 的假设写入，但不提供实验、Candidate、预算或晋级执行器。 |
+| `ctx.promptOptimization` | `seam` | [`prompt-optimization`](../packages/prompt-optimization/prompt-optimization) | [`prompt-optimization-local`](../packages/prompt-optimization/prompt-optimization-local) | [`command-prompt-optimization`](../packages/prompt-optimization/command-prompt-optimization), [`prompt-optimization-autonomy-policy`](../packages/prompt-optimization/prompt-optimization-autonomy-policy), [`prompt-optimization-policy`](../packages/prompt-optimization/prompt-optimization-policy), [`tool-prompt-optimization`](../packages/prompt-optimization/tool-prompt-optimization) | - | 本地 Provider 协调本仓库自有的 Python/SQLite Study、私有 Artifact、持久化 Evaluation Run 与 Harness Job；模型和人工 Consumer 只暴露受治理动作。 |
+| `ctx.promptOptimizationEvaluators` | `seam` | [`prompt-optimization-evaluator`](../packages/prompt-optimization/prompt-optimization-evaluator) | [`prompt-optimization-evaluator-online`](../packages/prompt-optimization/prompt-optimization-evaluator-online), [`prompt-optimization-evaluator-glm-oss`](../packages/prompt-optimization/prompt-optimization-evaluator-glm-oss) | [`prompt-optimization-local`](../packages/prompt-optimization/prompt-optimization-local) | - | Evaluator Provider 声明 advisory 或 authoritative evidence 以及 online 或 batch execution；本地 Kernel Provider 为每个持久化 Evaluation Run 冻结一份非敏感 backend identity。 |
 | `ctx.web` | `seam` | [`web`](../packages/web/web) | [`web-search-exa`](../packages/web/web-search-exa), [`web-search-perplexity`](../packages/web/web-search-perplexity), [`web-search-deepseek`](../packages/web/web-search-deepseek), [`web-fetch-http`](../packages/web/web-fetch-http) | [`tool-web`](../packages/web/tool-web) | - | 搜索和抓取提供方注册到同一个 ctx.web seam；tool-web 负责稳定的面向模型名称。 |
 | `ctx.spillStore` | `seam` | [`spill`](../packages/spill/spill) | [`spill-local`](../packages/spill/spill-local) | [`spill-policy`](../packages/spill/spill-policy) | - | 后端保存过大的工具文本，并返回面向模型的定位信息和取回提示；spill-policy 是 tools/post-execute 消费方，负责决定何时 spill。 |
 | `ctx.directoryPicker` | `seam` | `directory-picker` | `directory-picker-native`, `directory-picker-browse` | `apiproxy` | - | 带判别标记的交互能力：原生后端在 Host 显示设备上打开一个操作系统选择器，浏览后端为应用内浏览器提供列表与创建原语；双端后端通过其浏览器侧填充 ui-workspace 目录流程的 slot（不通过协议发布）。 |

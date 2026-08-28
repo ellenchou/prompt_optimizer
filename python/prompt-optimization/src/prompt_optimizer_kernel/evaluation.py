@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from .artifact_store import ArtifactRecord, ArtifactStore
 
 STATIC_SCREEN_PROFILE = "static-v1"
-SUPPORTED_SCREEN_PROFILES = {STATIC_SCREEN_PROFILE}
+MODEL_SCREEN_PROFILE = "opt-train-screen-v1"
+SUPPORTED_SCREEN_PROFILES = {STATIC_SCREEN_PROFILE, MODEL_SCREEN_PROFILE}
 MAX_EVALUATION_EVIDENCE_BYTES = 131_072
 _TOKEN_PATTERN = re.compile(r"\w+", re.UNICODE)
 

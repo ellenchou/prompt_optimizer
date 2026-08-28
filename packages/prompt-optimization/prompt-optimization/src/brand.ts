@@ -38,6 +38,66 @@ export function HypothesisActionId(id: string): HypothesisActionId {
   return id as HypothesisActionId
 }
 
+/** Identifies one durable optimization Episode and its bounded CandidatePool. */
+export type EpisodeId = Branded<'PromptOptimizationEpisodeId'>
+
+/**
+ * Brand an already-validated Kernel-generated Episode identity.
+ * @param id - validated Episode identity.
+ * @returns the same string with its compile-time Episode brand.
+ */
+export function EpisodeId(id: string): EpisodeId {
+  return id as EpisodeId
+}
+
+/** Identifies one committed Episode mutation. */
+export type EpisodeActionId = Branded<'PromptOptimizationEpisodeActionId'>
+
+/**
+ * Brand an already-validated Episode action identity.
+ * @param id - validated Episode action identity.
+ * @returns the same string with its compile-time action brand.
+ */
+export function EpisodeActionId(id: string): EpisodeActionId {
+  return id as EpisodeActionId
+}
+
+
+/** Identifies one committed CandidatePool ranking action. */
+export type CandidatePoolActionId = Branded<'PromptOptimizationCandidatePoolActionId'>
+
+/**
+ * Brand an already-validated CandidatePool action identity.
+ * @param id - validated CandidatePool action identity.
+ * @returns the same string with its compile-time action brand.
+ */
+export function CandidatePoolActionId(id: string): CandidatePoolActionId {
+  return id as CandidatePoolActionId
+}
+
+/** Identifies one durable continuation directive. */
+export type DirectiveId = Branded<'PromptOptimizationDirectiveId'>
+
+/**
+ * Brand an already-validated Kernel-generated continuation directive identity.
+ * @param id - validated directive identity.
+ * @returns the same string with its compile-time directive brand.
+ */
+export function DirectiveId(id: string): DirectiveId {
+  return id as DirectiveId
+}
+
+/** Identifies one committed continuation directive action. */
+export type DirectiveActionId = Branded<'PromptOptimizationDirectiveActionId'>
+
+/**
+ * Brand an already-validated continuation action identity.
+ * @param id - validated directive action identity.
+ * @returns the same string with its compile-time action brand.
+ */
+export function DirectiveActionId(id: string): DirectiveActionId {
+  return id as DirectiveActionId
+}
 
 /** Identifies immutable content in the Prompt Optimization Artifact Store. */
 export type ArtifactRef = Branded<'PromptOptimizationArtifactRef'>
@@ -145,4 +205,75 @@ export type EvaluationSettlementId = Branded<'PromptOptimizationEvaluationSettle
  */
 export function EvaluationSettlementId(id: string): EvaluationSettlementId {
   return id as EvaluationSettlementId
+}
+
+/** Identifies one deterministic promotion completion certificate. */
+export type CompletionCertificateId = Branded<'PromptOptimizationCompletionCertificateId'>
+
+/**
+ * Brand an already-validated completion certificate identity.
+ * @param id - validated `completion-certificate-<sha256>` identity.
+ * @returns the same string with its compile-time certificate brand.
+ */
+export function CompletionCertificateId(id: string): CompletionCertificateId {
+  return id as CompletionCertificateId
+}
+/** Identifies one opaque Workspace dataset source selected by a human. */
+export type DatasetSourceHandleId = Branded<'PromptOptimizationDatasetSourceHandleId'>
+
+/**
+ * Brand an already-validated dataset source handle.
+ * @param id - validated opaque source handle.
+ * @returns the same string with its compile-time source-handle brand.
+ */
+export function DatasetSourceHandleId(id: string): DatasetSourceHandleId {
+  return id as DatasetSourceHandleId
+}
+
+/** Identifies one short-lived validated dataset import preview. */
+export type DatasetImportPreviewId = Branded<'PromptOptimizationDatasetImportPreviewId'>
+
+/**
+ * Brand an already-validated dataset import preview identity.
+ * @param id - validated preview identity.
+ * @returns the same string with its compile-time preview brand.
+ */
+export function DatasetImportPreviewId(id: string): DatasetImportPreviewId {
+  return id as DatasetImportPreviewId
+}
+
+/** Identifies one committed dataset import action. */
+export type DatasetImportActionId = Branded<'PromptOptimizationDatasetImportActionId'>
+
+/**
+ * Brand an already-validated dataset import action identity.
+ * @param id - validated import action identity.
+ * @returns the same string with its compile-time import-action brand.
+ */
+export function DatasetImportActionId(id: string): DatasetImportActionId {
+  return id as DatasetImportActionId
+}
+
+/** Identifies one private sample within an imported dataset manifest. */
+export type SampleId = Branded<'PromptOptimizationSampleId'>
+
+/**
+ * Brand an already-validated private sample identity.
+ * @param id - validated private sample identity.
+ * @returns the same string with its compile-time sample brand.
+ */
+export function SampleId(id: string): SampleId {
+  return id as SampleId
+}
+
+/** Identifies one registered Prompt Optimization evaluator backend. */
+export type EvaluatorBackendId = Branded<'PromptOptimizationEvaluatorBackendId'>
+
+/**
+ * Brand an already-validated evaluator backend identity.
+ * @param id - validated backend identity.
+ * @returns the same string with its compile-time evaluator backend brand.
+ */
+export function EvaluatorBackendId(id: string): EvaluatorBackendId {
+  return id as EvaluatorBackendId
 }

@@ -11,11 +11,11 @@ function list(values: readonly string[], empty: string): string {
   return values.length === 0 ? empty : values.join(', ')
 }
 
-/** Render a Candidate summary while leaving raw Tool arguments to the shared inspector. */
+/** Render one Candidate or Evaluation action while leaving raw Tool arguments to the shared inspector. */
 export function PromptOptimizationExperimentRow({ block, inspect, t }: ExperimentRowProps) {
   const model = experimentToolView(block)
   const operation = model.operation ?? 'unknown'
-  const identity = model.evaluationRunId ?? model.candidateId ?? model.hypothesisId ?? model.studyId
+  const identity = model.evaluationRunId ?? model.candidateId ?? model.episodeId ?? model.hypothesisId ?? model.studyId
   const transition = model.previousRevision === undefined || model.newRevision === undefined
     ? t('status.unknown')
     : `r${model.previousRevision} → r${model.newRevision}`
@@ -31,15 +31,25 @@ export function PromptOptimizationExperimentRow({ block, inspect, t }: Experimen
     <PromptOptimizationToolRow
       state={model.state}
       icon={<IconEnhanceOutline16 size={14} />}
-      title={t(model.operation === 'materialize_candidate'
-        ? 'experiment.title.materialize'
-        : model.operation === 'screen_candidate'
-          ? 'experiment.title.screen'
-          : model.operation === 'evaluate_candidate'
-            ? 'experiment.title.selection'
-            : model.operation === 'recover'
-              ? 'experiment.title.recover'
-              : 'experiment.title.unknown')}
+      title={t(model.operation === 'open_episode'
+        ? 'experiment.title.openEpisode'
+        : model.operation === 'materialize_candidate'
+          ? 'experiment.title.materialize'
+          : model.operation === 'screen_candidate'
+            ? 'experiment.title.screen'
+            : model.operation === 'select_candidates'
+              ? 'experiment.title.shortlist'
+              : model.operation === 'evaluate_candidate'
+                ? 'experiment.title.selection'
+                : model.operation === 'select_finalist'
+                  ? 'experiment.title.finalist'
+                  : model.operation === 'evaluate_finalist'
+                    ? 'experiment.title.development'
+                    : model.operation === 'request_gate'
+                      ? 'experiment.title.gate'
+                      : model.operation === 'recover'
+                        ? 'experiment.title.recover'
+                        : 'experiment.title.unknown')}
       summary={summary}
       inspect={inspect}
       t={t}
@@ -55,7 +65,14 @@ export function PromptOptimizationExperimentRow({ block, inspect, t }: Experimen
         <dt className={css.label}>{t('field.study')}</dt><dd className={css.value}>{model.studyId}</dd>
         <dt className={css.label}>{t('field.operation')}</dt><dd className={css.value}>{operation}</dd>
         {model.hypothesisId !== undefined && <><dt className={css.label}>{t('field.hypothesis')}</dt><dd className={css.value}>{model.hypothesisId}</dd></>}
+        {model.episodeId !== undefined && <><dt className={css.label}>{t('field.episode')}</dt><dd className={css.value}>{model.episodeId}</dd></>}
+        {model.candidateLimit !== undefined && <><dt className={css.label}>{t('field.candidateLimit')}</dt><dd className={css.value}>{model.candidateLimit}</dd></>}
+        {model.candidateCount !== undefined && <><dt className={css.label}>{t('field.candidateCount')}</dt><dd className={css.value}>{model.candidateCount}</dd></>}
         {model.candidateId !== undefined && <><dt className={css.label}>{t('field.candidate')}</dt><dd className={css.value}>{model.candidateId}</dd></>}
+        {model.candidateOrdinal !== undefined && <><dt className={css.label}>{t('field.candidateOrdinal')}</dt><dd className={css.value}>{model.candidateOrdinal}</dd></>}
+        {model.selectedCandidateIds.length > 0 && <><dt className={css.label}>{t('field.selectedCandidates')}</dt><dd className={css.value}>{list(model.selectedCandidateIds, t('empty.none'))}</dd></>}
+        {model.finalistCandidateId !== undefined && <><dt className={css.label}>{t('field.finalist')}</dt><dd className={css.value}>{model.finalistCandidateId}</dd></>}
+        {model.reportRef !== undefined && <><dt className={css.label}>{t('field.report')}</dt><dd className={css.value}>{model.reportRef} · {model.reportHash}</dd></>}
         {model.evaluationRunId !== undefined && <><dt className={css.label}>{t('field.evaluation')}</dt><dd className={css.value}>{model.evaluationRunId}</dd></>}
         {model.evaluationScope !== undefined && <><dt className={css.label}>{t('field.scope')}</dt><dd className={css.value}>{model.evaluationScope}</dd></>}
         {model.evaluationProfile !== undefined && <><dt className={css.label}>{t('field.profile')}</dt><dd className={css.value}>{model.evaluationProfile}</dd></>}
@@ -91,12 +108,22 @@ export function PromptOptimizationExperimentRow({ block, inspect, t }: Experimen
             </dd>
           </>
         )}
-        {model.selection !== undefined && (
+        {([
+          ['screen', model.screen, 'field.screenManifest', 'field.screenSize'],
+          ['selection', model.selection, 'field.selectionManifest', 'field.selectionSize'],
+          ['development', model.development, 'field.devManifest', 'field.devSize'],
+        ] as const).map(([kind, evaluation, manifestLabel, sizeLabel]) => evaluation === undefined ? null : (
+          <div key={kind}>
+            <dt className={css.label}>{t('field.checkpoint')}</dt><dd className={css.value}>{evaluation.checkpointHash}</dd>
+            <dt className={css.label}>{t(manifestLabel)}</dt><dd className={css.value}>{evaluation.manifestHash}</dd>
+            <dt className={css.label}>{t(sizeLabel)}</dt><dd className={css.value}>{evaluation.sampleCount} × {evaluation.repeatCount}</dd>
+            <dt className={css.label}>{t('field.evaluator')}</dt><dd className={css.value}>{evaluation.evaluatorProvider} / {evaluation.evaluatorModel}</dd>
+          </div>
+        ))}
+        {model.protected !== undefined && (
           <>
-            <dt className={css.label}>{t('field.checkpoint')}</dt><dd className={css.value}>{model.selection.checkpointHash}</dd>
-            <dt className={css.label}>{t('field.selectionManifest')}</dt><dd className={css.value}>{model.selection.manifestHash}</dd>
-            <dt className={css.label}>{t('field.selectionSize')}</dt><dd className={css.value}>{model.selection.sampleCount} × {model.selection.repeatCount}</dd>
-            <dt className={css.label}>{t('field.evaluator')}</dt><dd className={css.value}>{model.selection.evaluatorProvider} / {model.selection.evaluatorModel}</dd>
+            <dt className={css.label}>{t('field.protectedSize')}</dt><dd className={css.value}>{model.protected.sampleCount} × {model.protected.repeatCount}</dd>
+            <dt className={css.label}>{t('field.evaluator')}</dt><dd className={css.value}>{model.protected.evaluatorProvider} / {model.protected.evaluatorModel}</dd>
           </>
         )}
         {model.previousRevision !== undefined && model.newRevision !== undefined && (
@@ -104,7 +131,7 @@ export function PromptOptimizationExperimentRow({ block, inspect, t }: Experimen
         )}
       </dl>
       {model.operation === 'materialize_candidate' && <div>{t('candidate.promptPrivate')}</div>}
-      {(model.operation === 'screen_candidate' || model.operation === 'evaluate_candidate' || model.operation === 'recover') && <div>{t('evaluation.aggregateOnly')}</div>}
+      {(model.operation === 'screen_candidate' || model.operation === 'evaluate_candidate' || model.operation === 'evaluate_finalist' || model.operation === 'request_gate' || model.operation === 'recover') && <div>{t('evaluation.aggregateOnly')}</div>}
     </PromptOptimizationToolRow>
   )
 }

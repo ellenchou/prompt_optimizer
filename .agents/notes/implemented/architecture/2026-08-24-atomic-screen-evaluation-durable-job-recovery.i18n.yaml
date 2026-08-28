@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/architecture/2026-08-24-atomic-screen-evaluation-durable-job-recovery.md
-2026-08-24-atomic-screen-evaluation-durable-job-recovery.md: 36e8fdc9e33d788ca2fec4e0691ebc7d3e57db98
-2026-08-24-atomic-screen-evaluation-durable-job-recovery.zh.md: bd8a320cfa3be8832c8c79e8a2d5df9d931d52e2
+2026-08-24-atomic-screen-evaluation-durable-job-recovery.md: 7502cd94ef7a65cdd7e38ecccd411b53b798a393
+2026-08-24-atomic-screen-evaluation-durable-job-recovery.zh.md: b140075f71e32ffa893a4aa83cf5eb9aa66b5d6e

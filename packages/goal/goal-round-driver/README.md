@@ -27,6 +27,12 @@ When an exact live agent is idle with an active, armed goal and remaining capaci
 
 The retained prompt names the JSON-quoted objective and `round/maxGoalRounds`, treats the current workspace, tool results, and durable session state as authoritative, requires evidence before completion, and tells the model to leave the goal active when work remains. Quoting preserves multiline or tag-like objective text as data. Goal lifecycle mutations still require the independent authority checks in `dsh-tool-goal`.
 
+## Admission and wake
+
+Before reserving a round, the driver dispatches the agent-scoped `goal-round/admit` waterfall. The default result is `allow`; a policy may return `defer` when an external state transition must occur first, or `block` with a stable code and human-readable message when intervention is required. A deferred decision consumes no round and does not poll. The owning policy emits `goal-round/wake` when relevant state changes, which schedules a fresh admission check without granting continuation directly.
+
+Admission may await external services. After it resolves, the driver rechecks the exact live Agent, Goal id and revision, active phase, armed activation, durability state, and competing input before queuing work. A stale `allow` therefore cannot reserve a round for a replaced, edited, paused, blocked, or disarmed Goal.
+
 ## Idle checkpoint
 
 At whole-agent idle, durable goal phase and revision are authoritative. An active, armed goal with capacity reserves its next round; completion, pause, blocking, and edits suppress continuation. The driver does not classify the preceding activity by correlating the goal message with `turn/end`, so provider errors and token limits are not prompt-level goal outcomes.

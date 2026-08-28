@@ -18,7 +18,7 @@ Prompt 优化需要一个 agent，使其能够跨多个 Round 自主选择研究
 
 Experiment Worker 可以在一个 Job 内保留确定性的提交、轮询、对齐、指标计算和原子写入步骤，但不能把 hypothesis、Candidate 生成、Screen、selection evaluation、continuation 或 promotion evaluation 串成完整优化 Workflow。现有 Graph Node 可以转化为 Operator；原 Runner、Routing 和战略边不能成为 Harness 控制面。
 
-通过 Cordis Service Definition、Service Provider、Consumer、策略、preset 和 opt-in 组合包增加该能力，不修改核心 agent loop。详细架构、分阶段实施和验收检查见 [ADR-0001](../../../../ADR/0001-harness-native-autonomous-prompt-optimization.md#strategic-routing-ownership)。
+通过 Cordis Service Definition、Service Provider、Consumer、策略、preset 和 opt-in 组合包增加该能力，不修改核心 agent loop。Service、Provider、Consumer、终态 Policy 和自主开发组合已经实现；该提案继续负责受支持的产品 preset 与 opt-in Bundle，以及明确的默认配置和生命周期策略。详细架构、分阶段实施和验收检查见 [ADR-0001](../../../../ADR/0001-harness-native-autonomous-prompt-optimization.md#strategic-routing-ownership)。
 
 ## 仓库所有权
 
@@ -47,6 +47,7 @@ Experiment Worker 可以在一个 Job 内保留确定性的提交、轮询、对
 7. 能力通过插件组合实现，不修改核心 agent loop。
 8. 每个产生新研究证据的动作都在下一战略动作开始前将控制权返回 Agent。
 9. 任何 Tool 或 Experiment Spec 都不能表达完整优化 Round、Graph 节点序列、自动 continuation 或自动 promotion request。
+10. 受支持的产品 preset 与 opt-in Bundle 使用已记录的默认配置、升级行为和运维所有权暴露这项受治理能力。
 
 ## 风险
 

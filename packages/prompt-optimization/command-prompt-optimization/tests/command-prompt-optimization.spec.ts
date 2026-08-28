@@ -17,8 +17,11 @@ import {
   type EvaluationAction,
   type EvaluationRecoveryRequest,
   type ControllerLeaseAction,
+  type ContinuationDirectiveAction,
+  type ContinuationDirectiveRequest,
   type ControllerLeaseRequest,
   type ExperimentRequest,
+  type GateRequest,
   type HypothesisAction,
   type HypothesisRequest,
   type Observation,
@@ -32,6 +35,10 @@ interface ServiceCall<T> {
 }
 
 class StubPromptOptimizationService extends PromptOptimizationService {
+  override listDatasetSources(): Promise<never> { return Promise.reject(new Error('unused')) }
+  override previewDatasetImport(): Promise<never> { return Promise.reject(new Error('unused')) }
+  override commitDatasetImport(): Promise<never> { return Promise.reject(new Error('unused')) }
+
   readonly observations: ServiceCall<ObserveRequest>[] = []
   readonly controllerCalls: ServiceCall<ControllerLeaseRequest>[] = []
   controllerStatus: Observation['controller'] = { status: 'unbound' }
@@ -41,7 +48,7 @@ class StubPromptOptimizationService extends PromptOptimizationService {
     if (this.failure !== undefined) throw this.failure
     this.observations.push({ agent, request })
     return {
-      schemaVersion: 5,
+      schemaVersion: 12,
       studyId: request.studyId,
       revision: 3,
       state: 'exploring',
@@ -50,8 +57,14 @@ class StubPromptOptimizationService extends PromptOptimizationService {
       aggregateMetrics: [],
       failureClusters: [],
       hypotheses: [],
+      candidatePool: { episodes: [], rankings: [] },
       frontier: { candidates: [] },
       evaluations: [],
+      causalLedger: [],
+      finalistDecisions: [],
+      directives: [],
+      promotion: null,
+      completionCertificate: null,
       budget: { counters: [] },
       controller: this.controllerStatus,
       allowedActions: this.controllerStatus.status === 'owned'
@@ -64,6 +77,8 @@ class StubPromptOptimizationService extends PromptOptimizationService {
         protectedMetricsIncluded: false,
         selectionInputsIncluded: false,
         selectionOutputsIncluded: false,
+        protectedInputsIncluded: false,
+        protectedOutputsIncluded: false,
       },
     }
   }
@@ -105,8 +120,23 @@ class StubPromptOptimizationService extends PromptOptimizationService {
     }
   }
 
+  async commitDirective(
+    _agent: Agent,
+    _request: ContinuationDirectiveRequest,
+  ): Promise<ContinuationDirectiveAction> {
+    throw new Error('continuation directives are outside this Controller command test')
+  }
+
   async commitExperiment(_agent: Agent, _request: ExperimentRequest): Promise<ExperimentAction> {
     throw new Error('Candidate materialization is outside this Controller command test')
+  }
+
+  async requestGate(_agent: Agent, _request: GateRequest): Promise<EvaluationAction> {
+    throw new Error('protected Gate is outside this Controller command test')
+  }
+
+  async authorizeGoalCompletion(): Promise<never> {
+    throw new Error('Goal completion authorization is outside this test')
   }
 
   async recoverEvaluation(_agent: Agent, _request: EvaluationRecoveryRequest): Promise<EvaluationAction> {

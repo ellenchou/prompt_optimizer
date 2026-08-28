@@ -27,6 +27,12 @@
 
 保留的提示词会点明经过 JSON 引用的目标与 `round/maxGoalRounds`，将当前工作区、工具结果和持久会话状态视为权威信息，要求在完成前提供证据，并要求在工作仍未完成时保持目标 active。引用可将多行或形似标签的目标文本保留为数据。goal 生命周期变更仍必须通过 `dsh-tool-goal` 的独立权限检查。
 
+## 准入与唤醒
+
+Driver 会在预留 Round 前派发 agent-scoped `goal-round/admit` waterfall。默认结果为 `allow`；Policy 可以在必须先等待外部状态 transition 时返回 `defer`，也可以在需要人工介入时返回带稳定 code 与可读 message 的 `block`。Deferred decision 不消耗 Round，也不会轮询。拥有该状态的 Policy 会在相关事实变化后发出 `goal-round/wake`，用于调度新的准入检查，但不会直接授予续行权限。
+
+Admission 可以等待外部 Service。它完成后，Driver 会重新检查 exact live Agent、Goal id 与 revision、active phase、armed activation、持久化状态和竞争输入，再决定是否排队。因此，陈旧的 `allow` 不能为已替换、编辑、暂停、阻塞或 disarm 的 Goal 预留 Round。
+
 ## Idle 检查点
 
 整个 agent 进入 idle 时，持久 goal phase 和 revision 具有权威性。phase 为 active、已启用续行且仍有容量的 goal 会预留下一 Round；完成、暂停、阻塞和编辑都会阻止续行。驱动器不会通过关联 goal 消息与 `turn/end` 来对前一段活动分类，因此提供方错误和 token 上限不属于提示词级 goal 结果。

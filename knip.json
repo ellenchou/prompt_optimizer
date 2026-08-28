@@ -45,6 +45,7 @@
         "headless-agent/tests/fixtures/time-context-driver.ts",
         "headless-agent/tests/fixtures/time-context-mock-llm.ts",
         "prompt-optimizer/tests/fixtures/mock-llm.ts",
+        "prompt-optimizer/tests/fixtures/approve-gate.ts",
         "headless-agent/tests/fixtures/session-telemetry-otel-driver.ts",
         "headless-agent/tests/fixtures/telemetry-redact-rule.ts",
         "headless-agent/tests/fixtures/e2b/e2b/bin.ts",
@@ -426,6 +427,15 @@
       ]
     },
     "packages/goal/goal-round-driver": {
+      "entry": [
+        "tests/**/*.spec.ts"
+      ],
+      "project": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ]
+    },
+    "packages/prompt-optimization/prompt-optimization-autonomy-policy": {
       "entry": [
         "tests/**/*.spec.ts"
       ],

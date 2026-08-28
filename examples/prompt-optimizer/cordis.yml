@@ -1,6 +1,7 @@
-# Keyless Controller-owned Selection Evaluation slice: the driver creates an
-# active Goal and invokes the human Lease command before the scripted model
-# commits one hypothesis and Candidate, then settles Screen and Selection Jobs.
+# Keyless autonomous Candidate funnel: the driver creates an active Goal and
+# invokes the human Lease command before Goal Rounds let the scripted model
+# progress one hypothesis through a bounded two-Candidate Episode, certified
+# promotion, and Goal completion.
 
 - id: mock-llm
   name: './tests/fixtures/mock-llm.ts'
@@ -26,38 +27,74 @@
     goals: false
     persona: >-
       You are a Prompt Optimization researcher operating under a human-attached
-      Controller Lease. Observe the study first, use its executable action and
-      current revision, commit exactly one structured hypothesis with in-study
-      evidence, re-observe, materialize one bounded Candidate Prompt,
-      re-observe, run one static-v1 Screen, collect its Harness Job once,
-      re-observe, then run one selection-v1 paired Evaluation, collect its Job once,
-      and re-observe revision 10. Treat Selection metrics as non-protected evidence;
-      never claim protected-data access, Gate, promotion, or completion.
+      Controller Lease. Observe before every write. Commit one falsifiable
+      hypothesis, open one CandidatePool Episode with limit two, and materialize
+      two Candidate Prompts. Run opt-train-screen-v1 for each Candidate, commit
+      deterministic Top-K, run K=3 selection-v1 for each shortlisted Candidate,
+      select the Pareto finalist, and run K=3 dev-v1. Request the protected Gate
+      only for the unique dev-eligible finalist. Collect every returned Job once
+      with job_output, re-observe after every mutation or Job settlement, and end
+      at revision 22. Treat all private evaluation inputs and outputs as private;
+      report only aggregate evidence, the promoted Candidate identity, and the
+      public Completion Certificate. After observing the matching Certificate,
+      call get_goal and then update_goal complete with its exact identity and
+      revision.
 
-# The example needs durable Goal identity for Controller ownership but omits the
-# automatic Goal Round driver so the deterministic eleven-tool-call turn stays bounded.
+- id: approval
+  name: '@deepseek-ai/dsh-user-approval'
+  config:
+    policy: ask
+
+- id: approve-gate
+  name: './tests/fixtures/approve-gate.ts'
+
 - id: goal-domain
   name: '@deepseek-ai/dsh-goal'
+
+- id: goal-round-driver
+  name: '@deepseek-ai/dsh-goal-round-driver'
+
+- id: goal-tool
+  name: '@deepseek-ai/dsh-tool-goal'
 
 - id: commands
   name: '@deepseek-ai/dsh-commands'
 
+- id: prompt-optimization-evaluators
+  name: '@deepseek-ai/dsh-prompt-optimization-evaluator'
+  config:
+    authoritativeBackend: online_evaluator
+
+- id: prompt-optimization-online-evaluator
+  name: '@deepseek-ai/dsh-prompt-optimization-evaluator-online'
+  config:
+    evidenceGrade: authoritative
+
+- id: prompt-optimization-provider
+  name: '@deepseek-ai/dsh-prompt-optimization-local'
+  config:
+    kernelRoot: !!js process.env.DSH_PROMPT_OPTIMIZER_KERNEL_ROOT ?? './python/prompt-optimization/src'
+    databasePath: './prompt-optimizer.sqlite'
+    artifactRoot: './prompt-optimizer-artifacts'
+    seedFile: !!js process.env.DSH_PROMPT_OPTIMIZER_SEED_FILE ?? './examples/prompt-optimizer/autonomous-study.seed.json'
+
 - id: prompt-optimization
   name: cordis:group
   group: true
-  isolate:
-    promptOptimization: true
   config:
-    - id: local-provider
-      name: '@deepseek-ai/dsh-prompt-optimization-local'
-      config:
-        kernelRoot: !!js process.env.DSH_PROMPT_OPTIMIZER_KERNEL_ROOT ?? './python/prompt-optimization/src'
-        databasePath: './prompt-optimizer.sqlite'
-        artifactRoot: './prompt-optimizer-artifacts'
-        seedFile: !!js process.env.DSH_PROMPT_OPTIMIZER_SEED_FILE ?? './examples/prompt-optimizer/study.seed.json'
-
     - id: observe-tool
       name: '@deepseek-ai/dsh-tool-prompt-optimization'
+
+    - id: gate-policy
+      name: '@deepseek-ai/dsh-prompt-optimization-gate-policy'
+
+    - id: completion-policy
+      name: '@deepseek-ai/dsh-prompt-optimization-policy'
+
+    - id: autonomy-policy
+      name: '@deepseek-ai/dsh-prompt-optimization-autonomy-policy'
+      config:
+        studyId: segmentation-v1
 
     - id: controller-command
       name: '@deepseek-ai/dsh-command-prompt-optimization'

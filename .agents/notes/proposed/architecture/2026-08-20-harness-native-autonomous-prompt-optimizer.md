@@ -18,7 +18,7 @@ Each model-facing command performs at most one strategic action. New candidate, 
 
 Experiment workers may retain deterministic submission, polling, alignment, metric, and atomic-write steps within one job. They do not chain hypothesis formation, candidate generation, screening, selection evaluation, continuation, or promotion evaluation into a complete optimization workflow. Existing graph nodes may become operators; the earlier runner, routing, and strategic edges do not become the Harness control plane.
 
-Add the capability through Cordis Service Definition, Service Provider, Consumer, policy, preset, and opt-in bundle packages rather than changing the core agent loop. The detailed architecture, staged implementation, and acceptance checks live in [ADR-0001](../../../../ADR/0001-harness-native-autonomous-prompt-optimization.md#strategic-routing-ownership).
+Add the capability through Cordis Service Definition, Service Provider, Consumer, policy, preset, and opt-in bundle packages rather than changing the core agent loop. The Service, Provider, Consumers, terminal policies, and autonomous development composition are implemented; this proposal remains active for a supported product preset and opt-in Bundle with explicit defaults and lifecycle policy. The detailed architecture, staged implementation, and acceptance checks live in [ADR-0001](../../../../ADR/0001-harness-native-autonomous-prompt-optimization.md#strategic-routing-ownership).
 
 ## Repository ownership
 
@@ -47,6 +47,7 @@ All production source, configuration, prompts, schemas, migrations, fixtures, an
 7. The capability composes through plugins without modifying the core agent loop.
 8. Every action that produces new research evidence returns control to the agent before another strategic action begins.
 9. No tool or experiment specification can encode a complete optimization round, graph node sequence, automatic continuation, or automatic promotion request.
+10. A supported product preset and opt-in Bundle expose the governed capability with documented defaults, upgrade behavior, and operational ownership.
 
 ## Risks
 

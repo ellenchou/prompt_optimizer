@@ -21,6 +21,12 @@
       "path": "../prompt-optimization"
     },
     {
+      "path": "../prompt-optimization-evaluator"
+    },
+    {
+      "path": "../prompt-optimization-evaluator-online"
+    },
+    {
       "path": "../../subprocess/subprocess"
     },
     {
@@ -43,6 +49,9 @@
     },
     {
       "path": "../../jobs/jobs-local"
+    },
+    {
+      "path": "../../workspace/workspace"
     }
   ]
 }

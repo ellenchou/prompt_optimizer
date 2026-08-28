@@ -8,16 +8,9 @@ import z from '@deepseek-ai/schemastery'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { GoalId, GoalPhase } from '@deepseek-ai/dsh-goal/types'
 import { JobId, type JobOutcome } from '@deepseek-ai/dsh-jobs'
-import {
-  BlockAssembler,
-  createUserMessage,
-  deepFreeze,
-  ReasoningEffortId,
-  type FinishReason,
-  type GenerateOptions,
-  type LlmCallConfig,
-} from '@deepseek-ai/dsh-llm'
 import type { SessionId } from '@deepseek-ai/dsh-session'
+import type {} from '@deepseek-ai/dsh-workspace'
+import type { Workspace, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { resolve } from 'node:path'
@@ -27,14 +20,30 @@ import {
   PromptOptimizationError,
   PromptOptimizationService,
   type CandidateAction,
+  type CandidatePoolAction,
+  type CandidatePoolRequest,
+  type CompletionCertificate,
   type ControllerLeaseAction,
+  type DatasetImportAction,
+  type DatasetImportCommitRequest,
+  type DatasetImportPreview,
+  type DatasetImportPreviewRequest,
+  type DatasetSourceList,
+  type DatasetSourceListRequest,
+  type ContinuationDirectiveAction,
+  type ContinuationDirectiveRequest,
+  type EpisodeAction,
   type EvaluationAction,
   type EvaluateCandidateRequest,
+  type EvaluateFinalistRequest,
   type EvaluationRecoveryRequest,
   type EvaluationSettlement,
   type ExperimentAction,
   type ExperimentRequest,
+  type GateRequest,
+  type GoalCompletionAuthorizationRequest,
   type MaterializeCandidateRequest,
+  type OpenEpisodeRequest,
   type ScreenCandidateRequest,
   type ControllerLeaseRequest,
   type HypothesisAction,
@@ -44,22 +53,34 @@ import {
   type PromptOptimizationErrorCode,
   type PromptOptimizationErrorDetail,
 } from '@deepseek-ai/dsh-prompt-optimization'
+import type { PreparedEvaluator } from '@deepseek-ai/dsh-prompt-optimization-evaluator'
 import type { SubprocessHandle, SubprocessOutputReader } from '@deepseek-ai/dsh-subprocess'
 import { deadline, MAX_TIMER_DELAY_MS, timeoutOf } from '@deepseek-ai/dsh-timeout'
 import {
-  parseCandidateAction, parseControllerLeaseAction, parseEvaluationAction,
-  parseEvaluationSettlement, parseEvaluationWorkerResult, parseHypothesisAction, parseObservation, parseResponse,
-  parseSelectionCallRecord, parseSelectionWork,
+  parseCandidateAction, parseCandidatePoolAction, parseCompletionCertificate, parseControllerLeaseAction, parseDatasetImportAction,
+  parseDatasetImportPreview, parseDatasetSourceList, parseDirectiveAction,
+  parseEpisodeAction, parseEvaluationAction,
+  parseDevelopmentWork, parseEvaluationSettlement, parseEvaluationWorkerResult, parseHypothesisAction,
+  parseObservation, parseResponse, parseProtectedWork, parseScreenWork, parseSelectionCallRecord,
+  parseSelectionWork,
 } from './protocol.ts'
 
 const DEFAULT_TIMEOUT_MS = 30_000
 const DEFAULT_MAX_OUTPUT_BYTES = 262_144
 const DEFAULT_SELECTION_WORK_MAX_OUTPUT_BYTES = 2_097_152
-const DEFAULT_SELECTION_MAX_TOKENS = 4_096
-const MAX_SELECTION_OUTPUT_BYTES = 131_072
 const DEFAULT_GRACE_MS = 3_000
 const TIMEOUT_CODE = 'PROMPT_OPTIMIZATION_RPC_TIMEOUT'
 const EVALUATION_TIMEOUT_CODE = 'PROMPT_OPTIMIZATION_EVALUATION_TIMEOUT'
+const EVALUATOR_FAILURE_CODES = new Set<PromptOptimizationErrorCode>([
+  'EVALUATOR_BACKEND_MISMATCH',
+  'EVALUATOR_RESULT_INVALID',
+  'EVALUATOR_REQUEST_FAILED',
+  'EVALUATOR_REMOTE_SUBMISSION_AMBIGUOUS',
+  'EVALUATOR_UPLOAD_FAILED',
+  'EVALUATOR_QUERY_RETRY_EXHAUSTED',
+  'EVALUATOR_RESULT_DOWNLOAD_FAILED',
+  'EVALUATOR_CREDENTIAL_UNAVAILABLE',
+])
 
 declare module '@deepseek-ai/dsh-jobs' {
   interface JobKindMap {
@@ -79,18 +100,18 @@ export interface Config {
   artifactRoot: string
   /** Optional trusted seed imported idempotently before the service becomes injectable. */
   seedFile?: string
+  /** Trusted Study template used only for human dataset imports. Defaults to seedFile. */
+  datasetImportTemplateFile?: string
   /** Per-request timeout in milliseconds. */
   timeoutMs?: number
   /** Complete stdout and diagnostic-tail byte cap. */
   maxOutputBytes?: number
-  /** Dedicated response cap for one shared Selection work payload. */
+  /** Dedicated response cap for one shared paired-evaluation work payload. */
   selectionWorkMaxOutputBytes?: number
   /** Process-tree termination grace in milliseconds. */
   graceMs?: number
-  /** Maximum wall time for one background Screen or Selection Evaluation worker. */
+  /** Maximum wall time for one background Screen, Selection, or protected Evaluation worker. */
   evaluationTimeoutMs?: number
-  /** Selection evaluator output cap used when the Agent has no explicit maxTokens. */
-  selectionMaxTokens?: number
 }
 
 interface ResolvedConfig {
@@ -99,18 +120,24 @@ interface ResolvedConfig {
   readonly databasePath: string
   readonly artifactRoot: string
   readonly seedFile?: string
+  readonly datasetImportTemplateFile?: string
   readonly timeoutMs: number
   readonly maxOutputBytes: number
   readonly selectionWorkMaxOutputBytes: number
   readonly graceMs: number
   readonly evaluationTimeoutMs: number
-  readonly selectionMaxTokens: number
 }
 
 interface ControllerContextParams {
   readonly harness_session_id: SessionId
   readonly goal_id: GoalId
   readonly goal_phase: GoalPhase
+}
+
+interface LiveGoalContext {
+  readonly controller: ControllerContextParams
+  readonly goalRevision: number
+  readonly goalObjectiveSha256: string
 }
 
 interface RpcOptions {
@@ -121,11 +148,10 @@ interface RpcOptions {
 }
 
 type EvaluationWorkerResult = ReturnType<typeof parseEvaluationWorkerResult>
-type SelectionWork = ReturnType<typeof parseSelectionWork>
 
 /** Local Python-backed implementation of `ctx.promptOptimization`. */
 export class LocalPromptOptimizationService extends PromptOptimizationService {
-  static inject = ['subprocess', 'agents', 'goals', 'jobs', 'llm']
+  static inject = ['subprocess', 'agents', 'goals', 'jobs', 'promptOptimizationEvaluators']
 
   static Config: z<Config> = z.object({
     pythonExecutable: z.string().default('python3'),
@@ -133,19 +159,23 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     databasePath: z.string().required(),
     artifactRoot: z.string().required(),
     seedFile: z.string(),
+    datasetImportTemplateFile: z.string(),
     timeoutMs: z.number().min(1).max(MAX_TIMER_DELAY_MS).default(DEFAULT_TIMEOUT_MS),
     maxOutputBytes: z.number().step(1).min(1).default(DEFAULT_MAX_OUTPUT_BYTES),
     selectionWorkMaxOutputBytes: z.number().step(1).min(1).default(DEFAULT_SELECTION_WORK_MAX_OUTPUT_BYTES),
     graceMs: z.number().min(1).max(MAX_TIMER_DELAY_MS).default(DEFAULT_GRACE_MS),
     evaluationTimeoutMs: z.number().min(1).max(MAX_TIMER_DELAY_MS).default(DEFAULT_TIMEOUT_MS),
-    selectionMaxTokens: z.number().step(1).min(1).default(DEFAULT_SELECTION_MAX_TOKENS),
   })
 
   private readonly config: ResolvedConfig
   private readonly disposed = new AbortController()
+  private readonly announcedDatasetImportActions = new WeakMap<Agent, Set<string>>()
   private readonly announcedControllerActions = new WeakMap<Agent, Set<string>>()
   private readonly announcedHypothesisActions = new WeakMap<Agent, Set<string>>()
+  private readonly announcedDirectiveActions = new WeakMap<Agent, Set<string>>()
+  private readonly announcedEpisodeActions = new WeakMap<Agent, Set<string>>()
   private readonly announcedCandidateActions = new WeakMap<Agent, Set<string>>()
+  private readonly announcedCandidatePoolActions = new WeakMap<Agent, Set<string>>()
   private readonly announcedEvaluationActions = new WeakMap<Agent, Set<string>>()
   private readonly announcedEvaluationSettlements = new Set<string>()
   private readonly evaluationLaunches = new Map<string, Promise<EvaluationAction>>()
@@ -162,6 +192,118 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     if (this.config.seedFile !== undefined) {
       await this.rpc('bootstrap', { seed_file: this.config.seedFile })
     }
+  }
+
+  async listDatasetSources(agent: Agent, request: DatasetSourceListRequest): Promise<DatasetSourceList> {
+    const workspace = this.datasetWorkspace(agent, request.workspaceId)
+    const response = await this.rpc('dataset_sources', {
+      workspace_root: workspace.path,
+      workspace_id: request.workspaceId,
+      harness_session_id: agent.session.id,
+      query: request.query,
+    }, request.signal)
+    try {
+      return parseDatasetSourceList(response)
+    } catch {
+      throw new PromptOptimizationError(
+        'prompt optimization backend returned invalid dataset sources',
+        'BACKEND_PROTOCOL_ERROR',
+      )
+    }
+  }
+
+  async previewDatasetImport(
+    agent: Agent,
+    request: DatasetImportPreviewRequest,
+  ): Promise<DatasetImportPreview> {
+    this.datasetWorkspace(agent, request.workspaceId)
+    const templateFile = this.requireDatasetImportTemplate()
+    const response = await this.rpc('dataset_import_preview', {
+      study_id: request.studyId,
+      workspace_id: request.workspaceId,
+      harness_session_id: agent.session.id,
+      source_handle_ids: {
+        opt_train: request.sources.optTrain,
+        opt_val: request.sources.optVal,
+        dev: request.sources.dev,
+        protected: request.sources.protected,
+      },
+      template_file: templateFile,
+    }, request.signal, { maxOutputBytes: this.config.selectionWorkMaxOutputBytes })
+    let preview: DatasetImportPreview
+    try {
+      preview = parseDatasetImportPreview(response)
+    } catch {
+      throw new PromptOptimizationError(
+        'prompt optimization backend returned an invalid dataset import preview',
+        'BACKEND_PROTOCOL_ERROR',
+      )
+    }
+    assertBackendMatch(
+      { studyId: preview.studyId, workspaceId: preview.workspaceId },
+      { studyId: request.studyId, workspaceId: request.workspaceId },
+      'dataset import preview does not match its request',
+    )
+    return preview
+  }
+
+  async commitDatasetImport(
+    agent: Agent,
+    request: DatasetImportCommitRequest,
+  ): Promise<DatasetImportAction> {
+    this.datasetWorkspace(agent, request.workspaceId)
+    const response = await this.rpc('dataset_import_commit', {
+      study_id: request.studyId,
+      workspace_id: request.workspaceId,
+      harness_session_id: agent.session.id,
+      preview_id: request.previewId,
+      source_fingerprint: request.sourceFingerprint,
+      idempotency_key: request.idempotencyKey,
+      template_file: this.requireDatasetImportTemplate(),
+    }, request.signal, { maxOutputBytes: this.config.selectionWorkMaxOutputBytes })
+    let action: DatasetImportAction
+    try {
+      action = parseDatasetImportAction(response)
+    } catch {
+      throw new PromptOptimizationError(
+        'prompt optimization backend returned an invalid dataset import action',
+        'BACKEND_PROTOCOL_ERROR',
+      )
+    }
+    assertBackendMatch(
+      {
+        studyId: action.studyId,
+        workspaceId: action.workspaceId,
+        sourceFingerprint: action.sourceFingerprint,
+      },
+      {
+        studyId: request.studyId,
+        workspaceId: request.workspaceId,
+        sourceFingerprint: request.sourceFingerprint,
+      },
+      'dataset import action does not match its request',
+    )
+    const eventData = {
+      version: 1 as const,
+      actionId: action.actionId,
+      studyId: action.studyId,
+      revision: action.revision,
+      workspaceId: action.workspaceId,
+      sampleCounts: action.sampleCounts,
+    }
+    const [existingEvent, ...duplicateEvents] = agent.session.events.filter(
+      event => event.type === 'prompt-optimization/datasets-imported'
+        && event.data.actionId === action.actionId,
+    )
+    if (existingEvent === undefined) {
+      agent.session.append('prompt-optimization/datasets-imported', eventData)
+    } else if (duplicateEvents.length > 0 || !isDeepStrictEqual(existingEvent.data, eventData)) {
+      throw backendProtocolError('dataset import action conflicts with its existing Session Event')
+    }
+    this.announceOnce(this.announcedDatasetImportActions, agent, action.actionId, () => {
+      this.ctx.emit('prompt-optimization/datasets-imported', { agent, action })
+    })
+    return action
   }
 
   async observe(agent: Agent, request: ObserveRequest): Promise<Observation> {
@@ -282,19 +424,235 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     return action
   }
 
+  async commitDirective(
+    agent: Agent,
+    request: ContinuationDirectiveRequest,
+  ): Promise<ContinuationDirectiveAction> {
+    const liveGoal = this.liveGoalContext(agent)
+    const response = await this.rpc('directive', {
+      study_id: request.studyId,
+      expected_revision: request.expectedRevision,
+      idempotency_key: request.idempotencyKey,
+      operation: request.operation,
+      episode_id: request.episodeId,
+      target_cluster_ids: request.targetClusterIds,
+      evidence_refs: request.evidenceRefs,
+      rationale: request.rationale,
+      goal_objective_sha256: liveGoal.goalObjectiveSha256,
+      ...liveGoal.controller,
+    }, request.signal)
+    let action: ContinuationDirectiveAction
+    try {
+      action = parseDirectiveAction(response)
+    } catch {
+      throw new PromptOptimizationError(
+        'prompt optimization backend returned an invalid continuation directive action',
+        'BACKEND_PROTOCOL_ERROR',
+      )
+    }
+    assertBackendMatch(
+      {
+        studyId: action.studyId,
+        operation: action.operation,
+        episodeId: action.episodeId,
+        targetClusterIds: action.targetClusterIds,
+        evidenceRefs: action.evidenceRefs,
+        previousRevision: action.previousRevision,
+      },
+      {
+        studyId: request.studyId,
+        operation: request.operation,
+        episodeId: request.episodeId,
+        targetClusterIds: request.targetClusterIds,
+        evidenceRefs: request.evidenceRefs,
+        previousRevision: request.expectedRevision,
+      },
+      'continuation directive action does not match its request',
+    )
+    this.announceOnce(this.announcedDirectiveActions, agent, action.actionId, () => {
+      this.ctx.emit('prompt-optimization/directive-committed', action)
+    })
+    return action
+  }
+
   async commitExperiment(agent: Agent, request: ExperimentRequest): Promise<ExperimentAction> {
     const controller = this.controllerContext(agent)
     switch (request.operation) {
+      case 'open_episode':
+        return this.openEpisode(agent, request, controller)
       case 'materialize_candidate':
         return this.materializeCandidate(agent, request, controller)
       case 'screen_candidate':
         return this.prepareEvaluation(agent, request, controller)
+      case 'select_candidates':
+      case 'select_finalist':
+        return this.commitCandidatePool(agent, request, controller)
       case 'evaluate_candidate':
+      case 'evaluate_finalist':
         return this.prepareEvaluation(agent, request, controller)
       /* v8 ignore next 2 -- ExperimentRequest is a closed discriminated union. */
       default:
         return assertNever(request)
     }
+  }
+
+  private async openEpisode(
+    agent: Agent,
+    request: OpenEpisodeRequest,
+    controller: ControllerContextParams,
+  ): Promise<EpisodeAction> {
+    const response = await this.rpc('experiment', experimentParams(request, controller), request.signal)
+    let action: EpisodeAction
+    try {
+      action = parseEpisodeAction(response)
+    } catch {
+      throw new PromptOptimizationError(
+        'prompt optimization backend returned an invalid Episode action',
+        'BACKEND_PROTOCOL_ERROR',
+      )
+    }
+    assertBackendMatch(
+      {
+        studyId: action.studyId,
+        operation: action.operation,
+        hypothesisId: action.hypothesisId,
+        candidateLimit: action.candidateLimit,
+        previousRevision: action.previousRevision,
+      },
+      {
+        studyId: request.studyId,
+        operation: request.operation,
+        hypothesisId: request.hypothesisId,
+        candidateLimit: request.candidateLimit,
+        previousRevision: request.expectedRevision,
+      },
+      'Episode action does not match its request',
+    )
+    this.announceOnce(this.announcedEpisodeActions, agent, action.actionId, () => {
+      this.ctx.emit('prompt-optimization/episode-committed', action)
+    })
+    return action
+  }
+
+  private async commitCandidatePool(
+    agent: Agent,
+    request: CandidatePoolRequest,
+    controller: ControllerContextParams,
+  ): Promise<CandidatePoolAction> {
+    const response = await this.rpc('experiment', experimentParams(request, controller), request.signal)
+    let action: CandidatePoolAction
+    try {
+      action = parseCandidatePoolAction(response)
+    } catch {
+      throw new PromptOptimizationError(
+        'prompt optimization backend returned an invalid CandidatePool action',
+        'BACKEND_PROTOCOL_ERROR',
+      )
+    }
+    assertBackendMatch(
+      {
+        studyId: action.studyId,
+        operation: action.operation,
+        episodeId: action.episodeId,
+        previousRevision: action.previousRevision,
+      },
+      {
+        studyId: request.studyId,
+        operation: request.operation,
+        episodeId: request.episodeId,
+        previousRevision: request.expectedRevision,
+      },
+      'CandidatePool action does not match its request',
+    )
+    this.announceOnce(this.announcedCandidatePoolActions, agent, action.actionId, () => {
+      this.ctx.emit('prompt-optimization/candidate-pool-committed', action)
+    })
+    return action
+  }
+
+  async requestGate(agent: Agent, request: GateRequest): Promise<EvaluationAction> {
+    const liveGoal = this.liveGoalContext(agent)
+    const evaluator = await this.ctx.promptOptimizationEvaluators.prepare(
+      'authoritative',
+      agent,
+      {
+        evaluationScope: 'protected',
+        evaluationProfile: 'protected-v1',
+        ...request.signal === undefined ? {} : { signal: request.signal },
+      },
+    )
+    const response = await this.rpc(
+      'gate',
+      gateParams(request, liveGoal.controller, evaluator, liveGoal.goalObjectiveSha256),
+      request.signal,
+    )
+    const action = this.parseEvaluationAction(response)
+    assertBackendMatch(
+      {
+        studyId: action.studyId,
+        operation: action.operation,
+        candidateId: action.candidateId,
+        evaluationProfile: action.evaluationProfile,
+        evaluationScope: action.evaluationScope,
+        previousRevision: action.previousRevision,
+      },
+      {
+        studyId: request.studyId,
+        operation: 'request_gate',
+        candidateId: request.candidateId,
+        evaluationProfile: 'protected-v1',
+        evaluationScope: 'protected',
+        previousRevision: request.expectedRevision,
+      },
+      'Gate action does not match its request',
+    )
+    assertEvaluationActionEvaluator(action, evaluator)
+    return this.ensureEvaluationJob(agent, action, liveGoal.controller, request.signal)
+  }
+
+  async authorizeGoalCompletion(
+    agent: Agent,
+    request: GoalCompletionAuthorizationRequest,
+  ): Promise<CompletionCertificate> {
+    const liveGoal = this.liveGoalContext(agent)
+    if (request.goalId !== liveGoal.controller.goal_id
+      || request.goalRevision !== liveGoal.goalRevision) {
+      throw new PromptOptimizationError(
+        'Goal completion authorization does not match the current Goal revision',
+        'INVALID_CONTROLLER_CONTEXT',
+      )
+    }
+    if (liveGoal.controller.goal_phase === 'complete') {
+      throw new PromptOptimizationError(
+        'Prompt Optimization Goal is already complete',
+        'CONTROLLER_GOAL_NOT_WRITABLE',
+      )
+    }
+    const response = await this.rpc('goal_completion_authorization', {
+      ...liveGoal.controller,
+      goal_objective_sha256: liveGoal.goalObjectiveSha256,
+    }, request.signal)
+    let certificate: CompletionCertificate
+    try {
+      certificate = parseCompletionCertificate(response)
+    } catch {
+      throw new PromptOptimizationError(
+        'prompt optimization backend returned an invalid completion certificate',
+        'BACKEND_PROTOCOL_ERROR',
+      )
+    }
+    assertBackendMatch(
+      {
+        goalId: certificate.goalId,
+        goalObjectiveSha256: certificate.goalObjectiveSha256,
+      },
+      {
+        goalId: liveGoal.controller.goal_id,
+        goalObjectiveSha256: liveGoal.goalObjectiveSha256,
+      },
+      'completion certificate does not match the current Goal',
+    )
+    return certificate
   }
 
   async recoverEvaluation(agent: Agent, request: EvaluationRecoveryRequest): Promise<EvaluationAction> {
@@ -351,6 +709,7 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     assertBackendMatch(
       {
         studyId: action.studyId,
+        episodeId: action.episodeId,
         hypothesisId: action.hypothesisId,
         operation: action.operation,
         previousRevision: action.previousRevision,
@@ -359,6 +718,7 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
       },
       {
         studyId: request.studyId,
+        episodeId: request.episodeId,
         hypothesisId: request.hypothesisId,
         operation: request.operation,
         previousRevision: request.expectedRevision,
@@ -375,11 +735,27 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
 
   private async prepareEvaluation(
     agent: Agent,
-    request: ScreenCandidateRequest | EvaluateCandidateRequest,
+    request: ScreenCandidateRequest | EvaluateCandidateRequest | EvaluateFinalistRequest,
     controller: ControllerContextParams,
   ): Promise<EvaluationAction> {
     const evaluator = request.operation === 'evaluate_candidate'
-      ? await this.selectionEvaluator(agent, request.signal)
+      || request.operation === 'evaluate_finalist'
+      || request.evaluationProfile === 'opt-train-screen-v1'
+      ? await this.ctx.promptOptimizationEvaluators.prepare(
+        request.operation === 'screen_candidate'
+          ? request.evidenceGrade ?? 'authoritative'
+          : 'authoritative',
+        agent,
+        {
+          evaluationScope: request.operation === 'screen_candidate'
+            ? 'screen'
+            : request.operation === 'evaluate_finalist'
+              ? 'development'
+              : 'selection',
+          evaluationProfile: request.evaluationProfile as Exclude<typeof request.evaluationProfile, 'static-v1'>,
+          ...request.signal === undefined ? {} : { signal: request.signal },
+        },
+      )
       : undefined
     const response = await this.rpc(
       'experiment',
@@ -401,37 +777,17 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
         operation: request.operation,
         candidateId: request.candidateId,
         evaluationProfile: request.evaluationProfile,
-        evaluationScope: request.operation === 'screen_candidate' ? 'screen' : 'selection',
+        evaluationScope: request.operation === 'screen_candidate'
+          ? 'screen'
+          : request.operation === 'evaluate_finalist'
+            ? 'development'
+            : 'selection',
         previousRevision: request.expectedRevision,
       },
       'Evaluation action does not match its request',
     )
+    assertEvaluationActionEvaluator(action, evaluator)
     return this.ensureEvaluationJob(agent, action, controller, request.signal)
-  }
-
-  private async selectionEvaluator(
-    agent: Agent,
-    signal: AbortSignal | undefined,
-  ): Promise<LlmCallConfig & { maxTokens: number }> {
-    const { provider, model } = agent.options
-    if (provider === undefined || provider.length === 0 || model === undefined || model.length === 0) {
-      throw new PromptOptimizationError(
-        'Selection Evaluation requires the Agent to have an explicit provider and model',
-        'EVALUATOR_ROUTE_REQUIRED',
-      )
-    }
-    const resolved = await this.ctx.llm.resolveCallConfig({
-      provider,
-      model,
-      maxTokens: agent.options.maxTokens ?? this.config.selectionMaxTokens,
-    }, signal)
-    if (resolved.maxTokens === undefined) {
-      throw new PromptOptimizationError(
-        'Selection Evaluation requires a bounded evaluator output-token limit',
-        'EVALUATOR_ROUTE_REQUIRED',
-      )
-    }
-    return { ...resolved, maxTokens: resolved.maxTokens }
   }
 
   private parseEvaluationAction(response: unknown): EvaluationAction {
@@ -477,6 +833,7 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     const launch = this.startEvaluationJob(agent, action, controller, signal)
     this.evaluationLaunches.set(action.actionId, launch)
     void launch.finally(() => {
+      /* v8 ignore next -- a public launch cannot replace its own in-flight action-id entry. */
       if (this.evaluationLaunches.get(action.actionId) === launch) {
         this.evaluationLaunches.delete(action.actionId)
       }
@@ -590,11 +947,12 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     using workerDeadline = deadline(signal, this.config.evaluationTimeoutMs, EVALUATION_TIMEOUT_CODE)
     try {
       const worker = running.evaluationScope === 'screen'
+        && running.evaluationProfile === 'static-v1'
         ? parseEvaluationWorkerResult(await this.rpc('evaluation_execute', {
           study_id: running.studyId,
           evaluation_run_id: running.evaluationRunId,
         }, workerDeadline.signal, { detachedFromProvider: true }))
-        : await this.runSelectionEvaluation(agent, running, jobId, workerDeadline.signal)
+        : await this.runPairedEvaluation(agent, running, jobId, workerDeadline.signal)
       assertBackendMatch(
         {
           studyId: worker.study_id,
@@ -620,14 +978,19 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
         )
       }
       return await this.settleBoundEvaluation(running, jobId, 'completed', undefined, worker)
-    } catch {
+    } catch (error: unknown) {
       const cancelled = isSignalAborted(signal)
       const timedOut = timeoutOf(workerDeadline.signal, EVALUATION_TIMEOUT_CODE) !== undefined
+      const evaluatorCode = typeof error === 'object' && error !== null
+        && 'code' in error && typeof error.code === 'string'
+        && isEvaluatorFailureCode(error.code)
+        ? error.code
+        : undefined
       const reasonCode = cancelled
         ? 'CANCELLED_BY_OWNER'
         : timedOut
           ? 'WORKER_TIMEOUT'
-          : 'WORKER_FAILED'
+          : evaluatorCode ?? 'WORKER_FAILED'
       return await this.settleBoundEvaluation(
         running,
         jobId,
@@ -637,7 +1000,7 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     }
   }
 
-  private async runSelectionEvaluation(
+  private async runPairedEvaluation(
     agent: Agent,
     action: EvaluationAction,
     jobId: JobId,
@@ -649,7 +1012,7 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
       attempt: action.attempt,
       job_id: jobId,
     }
-    const work = parseSelectionWork(await this.rpc(
+    const rawWork = await this.rpc(
       'evaluation_work',
       workerParams,
       signal,
@@ -657,63 +1020,224 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
         detachedFromProvider: true,
         maxOutputBytes: this.config.selectionWorkMaxOutputBytes,
       },
-    ))
+    )
+    const work = action.evaluationScope === 'screen'
+      ? parseScreenWork(rawWork)
+      : action.evaluationScope === 'selection'
+        ? parseSelectionWork(rawWork)
+        : action.evaluationScope === 'development'
+          ? parseDevelopmentWork(rawWork)
+          : parseProtectedWork(rawWork)
     assertBackendMatch(
       {
         studyId: work.study_id,
         evaluationRunId: work.evaluation_run_id,
         candidateId: work.candidate_id,
+        evaluationScope: work.evaluation_scope,
         evaluationProfile: work.evaluation_profile,
       },
       {
         studyId: action.studyId,
         evaluationRunId: action.evaluationRunId,
         candidateId: action.candidateId,
+        evaluationScope: action.evaluationScope,
         evaluationProfile: action.evaluationProfile,
       },
-      'Selection work does not match its Evaluation attempt',
+      'paired Evaluation work does not match its attempt',
     )
-    if (action.selection === undefined) {
-      throw backendProtocolError('Selection action without frozen Selection identities')
+    if (work.evaluation_scope === 'screen') {
+      /* v8 ignore next 3 -- parseEvaluationAction already enforces the exclusive Screen metadata variant. */
+      if (action.screen === undefined || action.selection !== undefined
+        || action.development !== undefined || action.protected !== undefined) {
+        throw backendProtocolError('model-backed Screen action without frozen Screen identities')
+      }
+      assertBackendMatch(
+        {
+          checkpointArtifactRef: work.checkpoint_prompt.artifact_ref,
+          checkpointSha256: work.checkpoint_prompt.sha256,
+          candidateArtifactRef: work.candidate_prompt.artifact_ref,
+          candidateSha256: work.candidate_prompt.sha256,
+          manifestArtifactRef: work.screen_manifest.artifact_ref,
+          manifestSha256: work.screen_manifest.sha256,
+          sampleCount: work.screen_manifest.sample_count,
+          repeatCount: work.screen_manifest.repeat_count,
+          evaluatorBackendId: work.evaluator_backend_id,
+          evaluatorEvidenceGrade: work.evaluator_evidence_grade,
+          evaluatorExecutionMode: work.evaluator_execution_mode,
+          evaluatorExecutionIdentity: work.evaluator_execution_identity,
+          evaluatorProvider: work.evaluator_provider,
+          evaluatorModel: work.evaluator_model,
+          evaluatorMaxTokens: work.evaluator_max_tokens,
+          ...work.evaluator_temperature === undefined
+            ? {}
+            : { evaluatorTemperature: work.evaluator_temperature },
+          ...work.evaluator_reasoning_effort === undefined
+            ? {}
+            : { evaluatorReasoningEffort: work.evaluator_reasoning_effort },
+        },
+        action.screen,
+        'opt_train Screen work identities do not match its prepared action',
+      )
+    } else if (work.evaluation_scope === 'selection') {
+      /* v8 ignore next 3 -- parseEvaluationAction already enforces the exclusive Selection metadata variant. */
+      if (action.selection === undefined || action.screen !== undefined
+        || action.development !== undefined || action.protected !== undefined) {
+        throw backendProtocolError('Selection action without frozen Selection identities')
+      }
+      assertBackendMatch(
+        {
+          checkpointArtifactRef: work.checkpoint_prompt.artifact_ref,
+          checkpointSha256: work.checkpoint_prompt.sha256,
+          candidateArtifactRef: work.candidate_prompt.artifact_ref,
+          candidateSha256: work.candidate_prompt.sha256,
+          manifestArtifactRef: work.selection_manifest.artifact_ref,
+          manifestSha256: work.selection_manifest.sha256,
+          sampleCount: work.selection_manifest.sample_count,
+          repeatCount: work.selection_manifest.repeat_count,
+          evaluatorBackendId: work.evaluator_backend_id,
+          evaluatorEvidenceGrade: work.evaluator_evidence_grade,
+          evaluatorExecutionMode: work.evaluator_execution_mode,
+          evaluatorExecutionIdentity: work.evaluator_execution_identity,
+          evaluatorProvider: work.evaluator_provider,
+          evaluatorModel: work.evaluator_model,
+          evaluatorMaxTokens: work.evaluator_max_tokens,
+          ...work.evaluator_temperature === undefined
+            ? {}
+            : { evaluatorTemperature: work.evaluator_temperature },
+          ...work.evaluator_reasoning_effort === undefined
+            ? {}
+            : { evaluatorReasoningEffort: work.evaluator_reasoning_effort },
+        },
+        action.selection,
+        'Selection work identities do not match its prepared action',
+      )
+    } else if (work.evaluation_scope === 'development') {
+      /* v8 ignore next 3 -- parseEvaluationAction already enforces the exclusive development metadata variant. */
+      if (action.development === undefined || action.screen !== undefined
+        || action.selection !== undefined || action.protected !== undefined) {
+        throw backendProtocolError('dev action without frozen dev identities')
+      }
+      assertBackendMatch(
+        {
+          checkpointArtifactRef: work.checkpoint_prompt.artifact_ref,
+          checkpointSha256: work.checkpoint_prompt.sha256,
+          candidateArtifactRef: work.candidate_prompt.artifact_ref,
+          candidateSha256: work.candidate_prompt.sha256,
+          manifestArtifactRef: work.dev_manifest.artifact_ref,
+          manifestSha256: work.dev_manifest.sha256,
+          sampleCount: work.dev_manifest.sample_count,
+          repeatCount: work.dev_manifest.repeat_count,
+          evaluatorBackendId: work.evaluator_backend_id,
+          evaluatorEvidenceGrade: work.evaluator_evidence_grade,
+          evaluatorExecutionMode: work.evaluator_execution_mode,
+          evaluatorExecutionIdentity: work.evaluator_execution_identity,
+          evaluatorProvider: work.evaluator_provider,
+          evaluatorModel: work.evaluator_model,
+          evaluatorMaxTokens: work.evaluator_max_tokens,
+          ...work.evaluator_temperature === undefined
+            ? {}
+            : { evaluatorTemperature: work.evaluator_temperature },
+          ...work.evaluator_reasoning_effort === undefined
+            ? {}
+            : { evaluatorReasoningEffort: work.evaluator_reasoning_effort },
+        },
+        action.development,
+        'dev work identities do not match its prepared action',
+      )
+    } else {
+      /* v8 ignore next 3 -- parseEvaluationAction already enforces the exclusive protected metadata variant. */
+      if (action.protected === undefined || action.screen !== undefined
+        || action.selection !== undefined || action.development !== undefined) {
+        throw backendProtocolError('protected action without frozen protected execution metadata')
+      }
+      assertBackendMatch(
+        {
+          sampleCount: work.protected_manifest.sample_count,
+          repeatCount: work.protected_manifest.repeat_count,
+          evaluatorBackendId: work.evaluator_backend_id,
+          evaluatorEvidenceGrade: work.evaluator_evidence_grade,
+          evaluatorExecutionMode: work.evaluator_execution_mode,
+          evaluatorExecutionIdentity: work.evaluator_execution_identity,
+          evaluatorProvider: work.evaluator_provider,
+          evaluatorModel: work.evaluator_model,
+          evaluatorMaxTokens: work.evaluator_max_tokens,
+          ...work.evaluator_temperature === undefined
+            ? {}
+            : { evaluatorTemperature: work.evaluator_temperature },
+          ...work.evaluator_reasoning_effort === undefined
+            ? {}
+            : { evaluatorReasoningEffort: work.evaluator_reasoning_effort },
+        },
+        action.protected,
+        'protected work metadata does not match its prepared action',
+      )
     }
-    assertBackendMatch(
-      {
-        checkpointArtifactRef: work.checkpoint_prompt.artifact_ref,
-        checkpointSha256: work.checkpoint_prompt.sha256,
-        candidateArtifactRef: work.candidate_prompt.artifact_ref,
-        candidateSha256: work.candidate_prompt.sha256,
-        manifestArtifactRef: work.selection_manifest.artifact_ref,
-        manifestSha256: work.selection_manifest.sha256,
-        sampleCount: work.selection_manifest.sample_count,
-        repeatCount: work.selection_manifest.repeat_count,
-        evaluatorProvider: work.evaluator_provider,
-        evaluatorModel: work.evaluator_model,
-        evaluatorMaxTokens: work.evaluator_max_tokens,
-        ...work.evaluator_reasoning_effort === undefined
-          ? {}
-          : { evaluatorReasoningEffort: work.evaluator_reasoning_effort },
-      },
-      action.selection,
-      'Selection work identities do not match its prepared action',
-    )
     const callIds = new Set<string>()
     for (const call of work.calls) {
       const expectedCallId = selectionCallId(action.evaluationRunId, call.arm, call.repeat_index)
       if (call.call_id !== expectedCallId || callIds.has(call.call_id)) {
-        throw backendProtocolError('Selection work call plan is inconsistent')
+        throw backendProtocolError('paired Evaluation work call plan is inconsistent')
       }
       callIds.add(call.call_id)
     }
-    for (const call of work.calls) {
+    const metadata = action.screen ?? action.selection ?? action.development ?? action.protected
+    /* v8 ignore next -- the scope-specific checks above require exactly one matching metadata variant. */
+    if (metadata === undefined) throw backendProtocolError('paired Evaluation action omitted evaluator metadata')
+    const manifest = work.evaluation_scope === 'screen'
+      ? work.screen_manifest
+      : work.evaluation_scope === 'selection'
+        ? work.selection_manifest
+        : work.evaluation_scope === 'development'
+          ? work.dev_manifest
+          : work.protected_manifest
+    const evaluation = await this.ctx.promptOptimizationEvaluators.execute({
+      agent,
+      evaluator: {
+        backendId: metadata.evaluatorBackendId,
+        evidenceGrade: metadata.evaluatorEvidenceGrade,
+        executionMode: metadata.evaluatorExecutionMode,
+        executionIdentity: metadata.evaluatorExecutionIdentity,
+      },
+      studyId: action.studyId,
+      evaluationRunId: action.evaluationRunId,
+      candidateId: action.candidateId,
+      evaluationScope: work.evaluation_scope,
+      evaluationProfile: work.evaluation_profile,
+      attempt: action.attempt,
+      requestTemplate: work.request_template,
+      checkpointPrompt: {
+        artifactRef: ArtifactRef(work.checkpoint_prompt.artifact_ref),
+        sha256: work.checkpoint_prompt.sha256,
+        systemPrompt: work.checkpoint_prompt.system_prompt,
+      },
+      candidatePrompt: {
+        artifactRef: ArtifactRef(work.candidate_prompt.artifact_ref),
+        sha256: work.candidate_prompt.sha256,
+        systemPrompt: work.candidate_prompt.system_prompt,
+      },
+      manifest: {
+        artifactRef: ArtifactRef(manifest.artifact_ref),
+        sha256: manifest.sha256,
+        sampleCount: manifest.sample_count,
+        repeatCount: manifest.repeat_count,
+      },
+      userPrompt: work.user_prompt,
+      calls: work.calls.map(call => ({
+        callId: EvaluationCallId(call.call_id),
+        arm: call.arm,
+        repeatIndex: call.repeat_index,
+      })),
+      signal,
+    })
+    for (const call of evaluation.calls) {
       signal.throwIfAborted()
-      const outputText = await this.runSelectionCall(agent, action, work, call, signal)
-      const outputSha256 = createHash('sha256').update(outputText, 'utf8').digest('hex')
+      const outputSha256 = createHash('sha256').update(call.outputText, 'utf8').digest('hex')
       const recorded = parseSelectionCallRecord(await this.rpc(
         'evaluation_record_call',
         {
           ...workerParams,
-          call_id: call.call_id,
-          output_text: outputText,
+          call_id: call.callId,
+          output_text: call.outputText,
         },
         signal,
         { detachedFromProvider: true },
@@ -728,10 +1252,10 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
         {
           studyId: action.studyId,
           evaluationRunId: action.evaluationRunId,
-          callId: call.call_id,
+          callId: call.callId,
           outputSha256,
         },
-        'Selection call record does not match its work item',
+        'paired Evaluation call record does not match its work item',
       )
     }
     return parseEvaluationWorkerResult(await this.rpc(
@@ -740,117 +1264,6 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
       signal,
       { detachedFromProvider: true },
     ))
-  }
-
-  private async runSelectionCall(
-    agent: Agent,
-    action: EvaluationAction,
-    work: SelectionWork,
-    call: SelectionWork['calls'][number],
-    signal: AbortSignal,
-  ): Promise<string> {
-    const prompt = call.arm === 'baseline' ? work.checkpoint_prompt : work.candidate_prompt
-    const proposedConfig: LlmCallConfig = {
-      provider: work.evaluator_provider,
-      model: work.evaluator_model,
-      maxTokens: work.evaluator_max_tokens,
-      ...work.evaluator_reasoning_effort === undefined
-        ? {}
-        : { reasoningEffort: ReasoningEffortId(work.evaluator_reasoning_effort) },
-    }
-    const prepared = await this.ctx.llm.prepareCall(proposedConfig, signal)
-    assertBackendMatch(
-      prepared.config,
-      proposedConfig,
-      'Selection evaluator effective config changed after preparation',
-    )
-    const messages = [createUserMessage({
-      content: [{ type: 'text', text: work.user_prompt }],
-      source: { kind: 'plugin', plugin: 'dsh-prompt-optimization-local' },
-    })]
-    const options: GenerateOptions = deepFreeze({
-      ...prepared.config,
-      messages,
-      system: prompt.system_prompt,
-      sessionId: agent.id,
-      signal,
-    })
-    agent.session.append('prompt-optimization/evaluation-llm-request', {
-      version: 1,
-      studyId: action.studyId,
-      evaluationRunId: action.evaluationRunId,
-      candidateId: action.candidateId,
-      attempt: action.attempt,
-      callId: EvaluationCallId(call.call_id),
-      arm: call.arm,
-      repeatIndex: call.repeat_index,
-      requestTemplate: work.request_template,
-      promptArtifactRef: ArtifactRef(prompt.artifact_ref),
-      selectionManifestRef: ArtifactRef(work.selection_manifest.artifact_ref),
-      selectionManifestSha256: work.selection_manifest.sha256,
-      evaluatorProvider: work.evaluator_provider,
-      evaluatorModel: work.evaluator_model,
-      evaluatorMaxTokens: work.evaluator_max_tokens,
-      ...work.evaluator_reasoning_effort === undefined
-        ? {}
-        : { evaluatorReasoningEffort: work.evaluator_reasoning_effort },
-      systemPromptSha256: createHash('sha256').update(prompt.system_prompt, 'utf8').digest('hex'),
-      userPromptSha256: createHash('sha256').update(work.user_prompt, 'utf8').digest('hex'),
-    })
-    const assembler = new BlockAssembler()
-    const blockTexts = new Map<number, string>()
-    let outputBytes = 0
-    for await (const chunk of prepared.stream(options)) {
-      signal.throwIfAborted()
-      switch (chunk.type) {
-        case 'block-start':
-          if (chunk.blockType !== 'text') {
-            throw new Error('Prompt Optimization Selection evaluator returned non-text content')
-          }
-          break
-        case 'text-delta': {
-          const previous = blockTexts.get(chunk.index) ?? ''
-          const next = previous + chunk.text
-          outputBytes += Buffer.byteLength(next, 'utf8') - Buffer.byteLength(previous, 'utf8')
-          blockTexts.set(chunk.index, next)
-          break
-        }
-        case 'reasoning-delta':
-        case 'tool-call-delta':
-          throw new Error('Prompt Optimization Selection evaluator returned non-text content')
-        case 'block-end': {
-          if (chunk.block.type !== 'text') {
-            throw new Error('Prompt Optimization Selection evaluator returned non-text content')
-          }
-          const previous = blockTexts.get(chunk.index) ?? ''
-          outputBytes += Buffer.byteLength(chunk.block.text, 'utf8') - Buffer.byteLength(previous, 'utf8')
-          blockTexts.set(chunk.index, chunk.block.text)
-          break
-        }
-        case 'usage':
-        case 'finish':
-          break
-        default:
-          assertNever(chunk)
-      }
-      if (outputBytes > MAX_SELECTION_OUTPUT_BYTES) {
-        throw new Error(`Prompt Optimization Selection evaluator output exceeded ${MAX_SELECTION_OUTPUT_BYTES} UTF-8 bytes`)
-      }
-      assembler.push(chunk)
-    }
-    signal.throwIfAborted()
-    const failure = evaluationFinishError(assembler.finish)
-    if (failure !== undefined) throw failure
-    const blocks = assembler.blocks()
-    if (blocks.some(block => block.type !== 'text')) {
-      throw new Error('Prompt Optimization Selection evaluator returned non-text content')
-    }
-    const output = blocks
-      .filter((block): block is Extract<(typeof blocks)[number], { type: 'text' }> => block.type === 'text')
-      .map(block => block.text)
-      .join('')
-    if (output.length === 0) throw new Error('Prompt Optimization Selection evaluator returned no text')
-    return output
   }
 
   private async failUnpublishedEvaluation(
@@ -927,22 +1340,38 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     )
     assertEvaluationSettlementAccounting(settlement, action)
     if (outcome === 'completed') {
+      /* v8 ignore next 3 -- completed settlement is called only with the parsed worker result above. */
       if (workerResult === undefined) {
         throw new Error('completed Evaluation settlement requires its canonical worker result')
       }
-      assertBackendMatch(
-        {
-          metrics: settlement.metrics,
-          evidenceRef: settlement.evidenceRef,
-        },
-        {
-          metrics: Object.entries(workerResult.metrics)
-            .sort(([left], [right]) => left.localeCompare(right))
-            .map(([name, value]) => ({ name, value })),
-          evidenceRef: workerResult.evidence_artifact_ref,
-        },
-        'Evaluation settlement does not match its canonical worker result',
-      )
+      const metrics = Object.entries(workerResult.metrics)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([name, value]) => ({ name, value }))
+      if (action.evaluationScope === 'protected') {
+        /* v8 ignore next 3 -- parseEvaluationWorkerResult requires a Gate decision for protected-v1. */
+        if (workerResult.gate_decision === undefined) {
+          throw backendProtocolError('protected worker result without a Gate decision')
+        }
+        assertBackendMatch(
+          { gateDecision: settlement.gateDecision },
+          {
+            gateDecision: {
+              decision: workerResult.gate_decision.decision,
+              reasonCode: workerResult.gate_decision.reason_code,
+              decisionHash: workerResult.gate_decision.decision_hash,
+              repeatCount: workerResult.gate_decision.repeat_count,
+              promoted: workerResult.gate_decision.promoted,
+            },
+          },
+          'protected Evaluation settlement does not match its canonical worker result',
+        )
+      } else {
+        assertBackendMatch(
+          { metrics: settlement.metrics, evidenceRef: settlement.evidenceRef },
+          { metrics, evidenceRef: workerResult.evidence_artifact_ref },
+          'Evaluation settlement does not match its canonical worker result',
+        )
+      }
     }
     this.announceEvaluationSettlement(settlement)
     return settlement
@@ -1002,6 +1431,7 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     action: EvaluationAction,
     controller: ControllerContextParams,
   ): void {
+    /* v8 ignore next -- parseEvaluationAction requires jobId for every running action. */
     if (action.jobId === undefined) throw backendProtocolError('running Evaluation action without a Job identity')
     const data = {
       version: 1 as const,
@@ -1092,8 +1522,49 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
     }
   }
 
+  /** Resolve the Workspace that owns the exact live Session. */
+  private datasetWorkspace(agent: Agent, workspaceId: WorkspaceId): Workspace {
+    if (this.ctx.agents.get(agent.id) !== agent) {
+      throw new PromptOptimizationError(
+        'Prompt Optimization Agent is not the live registry entry',
+        'CONTROLLER_AGENT_NOT_LIVE',
+      )
+    }
+    const registry = this.ctx.get('workspaceRegistry')
+    if (registry === undefined) {
+      throw new PromptOptimizationError(
+        'Prompt Optimization dataset import requires the Workspace registry',
+        'BACKEND_UNAVAILABLE',
+      )
+    }
+    const workspace = registry.get(workspaceId)
+    if (workspace === undefined || !workspace.sessionIds.includes(agent.session.id)) {
+      throw new PromptOptimizationError(
+        'Prompt Optimization dataset Workspace does not own this Session',
+        'DATASET_SOURCE_OUTSIDE_WORKSPACE',
+      )
+    }
+    return workspace
+  }
+
+  /** Resolve the deployment-owned Study template for human imports. */
+  private requireDatasetImportTemplate(): string {
+    if (this.config.datasetImportTemplateFile === undefined) {
+      throw new PromptOptimizationError(
+        'Prompt Optimization dataset import is not configured with a Study template',
+        'BACKEND_UNAVAILABLE',
+      )
+    }
+    return this.config.datasetImportTemplateFile
+  }
+
   /** Derive trusted controller facts from one exact live Agent and its current Goal. */
   private controllerContext(agent: Agent): ControllerContextParams {
+    return this.liveGoalContext(agent).controller
+  }
+
+  /** Freeze the exact live Goal identity and objective for one provider operation. */
+  private liveGoalContext(agent: Agent): LiveGoalContext {
     if (this.ctx.agents.get(agent.id) !== agent) {
       throw new PromptOptimizationError(
         'Prompt Optimization Agent is not the live registry entry',
@@ -1108,9 +1579,13 @@ export class LocalPromptOptimizationService extends PromptOptimizationService {
       )
     }
     return {
-      harness_session_id: agent.session.id,
-      goal_id: goal.id,
-      goal_phase: goal.phase,
+      controller: {
+        harness_session_id: agent.session.id,
+        goal_id: goal.id,
+        goal_phase: goal.phase,
+      },
+      goalRevision: goal.revision,
+      goalObjectiveSha256: createHash('sha256').update(goal.objective, 'utf8').digest('hex'),
     }
   }
 
@@ -1194,27 +1669,48 @@ function isSignalAborted(signal: AbortSignal): boolean {
   return signal.aborted
 }
 
-function evaluationFinishError(finish: FinishReason): Error | undefined {
-  switch (finish.kind) {
-    case 'stop':
-      return undefined
-    case 'error':
-    case 'aborted': {
-      const error = new Error(finish.failure.message) as Error & { code?: string }
-      error.code = finish.failure.code
-      return error
-    }
-    case 'max-tokens':
-      return new Error('Prompt Optimization Selection evaluator reached its output-token limit')
-    case 'tool-calls':
-      return new Error('Prompt Optimization Selection evaluator unexpectedly requested a tool')
-    default:
-      return new Error(`Prompt Optimization Selection evaluator returned unsupported finish reason "${String((finish as { kind?: unknown }).kind)}"`)
-  }
-}
-
 function assertBackendMatch(actual: unknown, expected: unknown, subject: string): void {
   if (!isDeepStrictEqual(actual, expected)) throw backendProtocolError(subject)
+}
+
+function assertEvaluationActionEvaluator(
+  action: EvaluationAction,
+  evaluator: PreparedEvaluator | undefined,
+): void {
+  const metadata = action.screen ?? action.selection ?? action.development ?? action.protected
+  if (evaluator === undefined) {
+    /* v8 ignore next -- parsed static-v1 actions cannot contain evaluator metadata. */
+    if (metadata !== undefined) throw backendProtocolError('Evaluation action added evaluator metadata')
+    return
+  }
+  /* v8 ignore next -- parsed model-backed actions require their scope-specific evaluator metadata. */
+  if (metadata === undefined) throw backendProtocolError('Evaluation action omitted evaluator metadata')
+  const route = preparedEvaluatorRoute(evaluator)
+  assertBackendMatch(
+    {
+      backendId: metadata.evaluatorBackendId,
+      evidenceGrade: metadata.evaluatorEvidenceGrade,
+      executionMode: metadata.evaluatorExecutionMode,
+      executionIdentity: metadata.evaluatorExecutionIdentity,
+      provider: metadata.evaluatorProvider,
+      model: metadata.evaluatorModel,
+      maxTokens: metadata.evaluatorMaxTokens,
+      ...metadata.evaluatorTemperature === undefined
+        ? {}
+        : { temperature: metadata.evaluatorTemperature },
+      ...metadata.evaluatorReasoningEffort === undefined
+        ? {}
+        : { reasoningEffort: metadata.evaluatorReasoningEffort },
+    },
+    {
+      backendId: evaluator.backendId,
+      evidenceGrade: evaluator.evidenceGrade,
+      executionMode: evaluator.executionMode,
+      executionIdentity: evaluator.executionIdentity,
+      ...route,
+    },
+    'Evaluation action evaluator metadata does not match its request',
+  )
 }
 
 function controllerChangeEvent(action: ControllerLeaseAction) {
@@ -1234,10 +1730,54 @@ function controllerChangeEvent(action: ControllerLeaseAction) {
 }
 
 
+interface FrozenEvaluatorRoute {
+  readonly provider: string
+  readonly model: string
+  readonly maxTokens: number
+  readonly temperature?: number
+  readonly reasoningEffort?: string
+}
+
+function preparedEvaluatorRoute(evaluator: PreparedEvaluator): FrozenEvaluatorRoute {
+  const provider = evaluator.executionIdentity.provider
+  const model = evaluator.executionIdentity.model
+  const maxTokens = evaluator.executionIdentity.max_tokens
+  const temperature = evaluator.executionIdentity.temperature
+  const reasoningEffort = evaluator.executionIdentity.reasoning_effort
+  if (typeof provider !== 'string' || typeof model !== 'string'
+    || !Number.isSafeInteger(maxTokens) || Number(maxTokens) < 1
+    || (temperature !== undefined && (typeof temperature !== 'number' || temperature < 0 || temperature > 2))
+    || (reasoningEffort !== undefined && typeof reasoningEffort !== 'string')) {
+    throw backendProtocolError('invalid frozen evaluator execution identity')
+  }
+  return {
+    provider,
+    model,
+    maxTokens: Number(maxTokens),
+    ...temperature === undefined ? {} : { temperature },
+    ...reasoningEffort === undefined ? {} : { reasoningEffort },
+  }
+}
+
+function evaluatorParams(evaluator: PreparedEvaluator): Record<string, unknown> {
+  const route = preparedEvaluatorRoute(evaluator)
+  return {
+    evaluator_backend_id: evaluator.backendId,
+    evaluator_evidence_grade: evaluator.evidenceGrade,
+    evaluator_execution_mode: evaluator.executionMode,
+    evaluator_execution_identity: evaluator.executionIdentity,
+    evaluator_provider: route.provider,
+    evaluator_model: route.model,
+    evaluator_max_tokens: route.maxTokens,
+    ...route.temperature === undefined ? {} : { evaluator_temperature: route.temperature },
+    ...route.reasoningEffort === undefined ? {} : { evaluator_reasoning_effort: route.reasoningEffort },
+  }
+}
+
 function experimentParams(
   request: ExperimentRequest,
   controller: ControllerContextParams,
-  evaluator?: LlmCallConfig & { readonly maxTokens: number },
+  evaluator?: PreparedEvaluator,
 ): Record<string, unknown> {
   const common = {
     study_id: request.studyId,
@@ -1249,35 +1789,69 @@ function experimentParams(
     ...controller,
   }
   switch (request.operation) {
+    case 'open_episode':
+      return {
+        ...common,
+        hypothesis_id: request.hypothesisId,
+        candidate_limit: request.candidateLimit,
+      }
     case 'materialize_candidate':
       return {
         ...common,
+        episode_id: request.episodeId,
         hypothesis_id: request.hypothesisId,
         parent_candidate_ids: request.parentCandidateIds,
         candidate_prompt: request.candidatePrompt,
       }
     case 'screen_candidate':
+      /* v8 ignore next 3 -- prepareEvaluation always resolves an evaluator for opt-train-screen-v1. */
+      if (request.evaluationProfile === 'opt-train-screen-v1' && evaluator === undefined) {
+        throw new Error('opt_train Screen requires a frozen evaluator route')
+      }
       return {
         ...common,
         candidate_id: request.candidateId,
         evaluation_profile: request.evaluationProfile,
+        ...evaluator === undefined ? {} : evaluatorParams(evaluator),
+      }
+    case 'select_candidates':
+    case 'select_finalist':
+      return {
+        ...common,
+        episode_id: request.episodeId,
       }
     case 'evaluate_candidate':
-      if (evaluator === undefined) throw new Error('Selection Evaluation requires a frozen evaluator route')
+    case 'evaluate_finalist':
+      /* v8 ignore next -- prepareEvaluation always resolves an evaluator for paired Evaluation operations. */
+      if (evaluator === undefined) throw new Error('paired Evaluation requires a frozen evaluator route')
       return {
         ...common,
         candidate_id: request.candidateId,
         evaluation_profile: request.evaluationProfile,
-        evaluator_provider: evaluator.provider,
-        evaluator_model: evaluator.model,
-        evaluator_max_tokens: evaluator.maxTokens,
-        ...evaluator.reasoningEffort === undefined
-          ? {}
-          : { evaluator_reasoning_effort: evaluator.reasoningEffort },
+        ...evaluatorParams(evaluator),
       }
     /* v8 ignore next 2 -- ExperimentRequest is a closed discriminated union. */
     default:
       return assertNever(request)
+  }
+}
+
+function gateParams(
+  request: GateRequest,
+  controller: ControllerContextParams,
+  evaluator: PreparedEvaluator,
+  goalObjectiveSha256: string,
+): Record<string, unknown> {
+  return {
+    study_id: request.studyId,
+    expected_revision: request.expectedRevision,
+    idempotency_key: request.idempotencyKey,
+    candidate_id: request.candidateId,
+    evidence_refs: request.evidenceRefs,
+    rationale: request.rationale,
+    ...evaluatorParams(evaluator),
+    goal_objective_sha256: goalObjectiveSha256,
+    ...controller,
   }
 }
 
@@ -1371,6 +1945,7 @@ function recoveryRequiredOutcome(action: EvaluationAction): JobOutcome {
 function evaluationJobOutcome(settlement: EvaluationSettlement): JobOutcome {
   return {
     status: settlement.status,
+    /* v8 ignore next -- terminal non-completed settlements require reasonCode in the wire schema. */
     ...settlement.status === 'completed'
       ? { detail: `revision ${settlement.newRevision}` }
       : settlement.reasonCode === undefined ? {} : { detail: settlement.reasonCode },
@@ -1380,6 +1955,15 @@ function evaluationJobOutcome(settlement: EvaluationSettlement): JobOutcome {
       status: settlement.status,
       attempt: settlement.attempt,
       ...settlement.evidenceRef === undefined ? {} : { evidence_ref: settlement.evidenceRef },
+      ...settlement.gateDecision === undefined ? {} : {
+        gate_decision: {
+          decision: settlement.gateDecision.decision,
+          reason_code: settlement.gateDecision.reasonCode,
+          decision_hash: settlement.gateDecision.decisionHash,
+          repeat_count: settlement.gateDecision.repeatCount,
+          promoted: settlement.gateDecision.promoted,
+        },
+      },
       ...settlement.reasonCode === undefined ? {} : { reason_code: settlement.reasonCode },
       previous_revision: settlement.previousRevision,
       new_revision: settlement.newRevision,
@@ -1395,7 +1979,7 @@ function resolveConfig(config: Config): ResolvedConfig {
     ?? DEFAULT_SELECTION_WORK_MAX_OUTPUT_BYTES
   const graceMs = config.graceMs ?? DEFAULT_GRACE_MS
   const evaluationTimeoutMs = config.evaluationTimeoutMs ?? DEFAULT_TIMEOUT_MS
-  const selectionMaxTokens = config.selectionMaxTokens ?? DEFAULT_SELECTION_MAX_TOKENS
+  const datasetImportTemplateFile = config.datasetImportTemplateFile ?? config.seedFile
   if (pythonExecutable.trim().length === 0) throw new Error('prompt-optimization-local: pythonExecutable must be non-empty')
   if (config.kernelRoot.trim().length === 0) throw new Error('prompt-optimization-local: kernelRoot must be non-empty')
   if (config.databasePath.trim().length === 0) throw new Error('prompt-optimization-local: databasePath must be non-empty')
@@ -1415,21 +1999,20 @@ function resolveConfig(config: Config): ResolvedConfig {
   if (!Number.isFinite(evaluationTimeoutMs) || evaluationTimeoutMs <= 0 || evaluationTimeoutMs > MAX_TIMER_DELAY_MS) {
     throw new Error('prompt-optimization-local: evaluationTimeoutMs is outside the supported timer range')
   }
-  if (!Number.isSafeInteger(selectionMaxTokens) || selectionMaxTokens <= 0) {
-    throw new Error('prompt-optimization-local: selectionMaxTokens must be a positive safe integer')
-  }
   return {
     pythonExecutable,
     kernelRoot: resolve(config.kernelRoot),
     databasePath: resolve(config.databasePath),
     artifactRoot: resolve(config.artifactRoot),
     ...config.seedFile === undefined ? {} : { seedFile: resolve(config.seedFile) },
+    ...datasetImportTemplateFile === undefined
+      ? {}
+      : { datasetImportTemplateFile: resolve(datasetImportTemplateFile) },
     timeoutMs,
     maxOutputBytes,
     selectionWorkMaxOutputBytes,
     graceMs,
     evaluationTimeoutMs,
-    selectionMaxTokens,
   }
 }
 
@@ -1437,6 +2020,10 @@ function readComplete(reader: SubprocessOutputReader | undefined): string | unde
   if (reader === undefined) return undefined
   const output = reader.readFrom(0)
   return output.lossy ? undefined : output.text
+}
+
+function isEvaluatorFailureCode(code: string): code is PromptOptimizationErrorCode {
+  return EVALUATOR_FAILURE_CODES.has(code as PromptOptimizationErrorCode)
 }
 
 function kernelError(
@@ -1457,6 +2044,26 @@ function kernelError(
     'HYPOTHESIS_NOT_FOUND',
     'HYPOTHESIS_NOT_MUTABLE',
     'HYPOTHESIS_SCHEMA_INVALID',
+    'EPISODE_SCHEMA_INVALID',
+    'INVALID_EPISODE_ID',
+    'EPISODE_NOT_FOUND',
+    'EPISODE_NOT_OPEN',
+    'EPISODE_ALREADY_OPEN',
+    'EPISODE_HYPOTHESIS_MISMATCH',
+    'DIRECTIVE_SCHEMA_INVALID',
+    'DIRECTIVE_NOT_ALLOWED',
+    'DIRECTIVE_EVIDENCE_REQUIRED',
+    'EXHAUSTION_NOT_PROVEN',
+    'EXHAUSTION_REQUIRED',
+    'EPISODE_NOT_CONTINUABLE',
+    'CONTINUATION_DIRECTIVE_REQUIRED',
+    'CANDIDATE_POOL_FULL',
+    'PARETO_POLICY_INVALID',
+    'EPISODE_NOT_SELECTING',
+    'CANDIDATE_NOT_SHORTLISTED',
+    'CANDIDATE_POOL_INCOMPLETE',
+    'CANDIDATE_POOL_INSUFFICIENT',
+    'CANDIDATE_POOL_SCHEMA_INVALID',
     'CANDIDATE_SCHEMA_INVALID',
     'CANDIDATE_ALREADY_EXISTS',
     'INVALID_CANDIDATE_ID',
@@ -1475,10 +2082,21 @@ function kernelError(
     'EVALUATION_CALL_SET_INVALID',
     'EVALUATION_CALL_SET_INCOMPLETE',
     'EVALUATION_CALL_CONFLICT',
+    'SCREEN_MANIFEST_INVALID',
     'SELECTION_MANIFEST_INVALID',
+    'EPISODE_FINALIST_MISMATCH',
+    'CANDIDATE_NOT_FINALIST',
+    'FINALIST_EVIDENCE_INSUFFICIENT',
+    'FINALIST_POLICY_INVALID',
+    'DEV_MANIFEST_INVALID',
     'EVALUATION_ALREADY_RUNNING',
     'EVALUATION_RECOVERY_REQUIRED',
     'EVALUATOR_ROUTE_REQUIRED',
+    'GATE_SCHEMA_INVALID',
+    'CANDIDATE_NOT_GATE_READY',
+    'GATE_FINALIST_INVALID',
+    'CANDIDATE_ALREADY_PROMOTED',
+    'PROTECTED_MANIFEST_INVALID',
     'BUDGET_RESERVATION_INVALID',
     'INVALID_CANDIDATE_PROMPT',
     'CANDIDATE_PROMPT_TOO_LARGE',
@@ -1495,6 +2113,25 @@ function kernelError(
     'ACTION_NOT_ALLOWED',
     'INVALID_STATE',
     'OBSERVATION_LEAK',
+    'COMPLETION_CERTIFICATE_NOT_FOUND',
+    'COMPLETION_CERTIFICATE_INVALID',
+    'COMPLETION_CERTIFICATE_AMBIGUOUS',
+    'GOAL_OBJECTIVE_MISMATCH',
+    'DATASET_SOURCE_NOT_FOUND',
+    'DATASET_SOURCE_OUTSIDE_WORKSPACE',
+    'DATASET_SOURCE_LINK_FORBIDDEN',
+    'DATASET_SOURCE_CHANGED',
+    'DATASET_SOURCE_TOO_LARGE',
+    'DATASET_SOURCE_EXPIRED',
+    'DATASET_ENCODING_INVALID',
+    'DATASET_JSONL_INVALID',
+    'DATASET_SCHEMA_INVALID',
+    'DATASET_BUDGET_INSUFFICIENT',
+    'DATASET_EMPTY',
+    'DATASET_SAMPLE_DUPLICATE',
+    'DATASET_SPLIT_OVERLAP',
+    'DATASET_IMPORT_PREVIEW_STALE',
+    'DATASET_IMPORT_ALREADY_COMMITTED',
     'INVALID_CONTROLLER_CONTEXT',
     'CONTROLLER_GOAL_NOT_WRITABLE',
     'CONTROLLER_LEASE_REQUIRED',

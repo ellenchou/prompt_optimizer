@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type {
   ChatConversationViewNode, ChatSnapshot, ConversationEventInput,
@@ -11,16 +11,18 @@ import type { SessionEvent } from '@deepseek-ai/dsh-session/types'
 import { commandDefinition } from '@deepseek-ai/dsh-client-ui-conversation/src/client/conversation-nodes/command.ts'
 import { chatViewDefinition } from '@deepseek-ai/dsh-client-ui-conversation/src/client/conversation-nodes/chat-snapshot-builder.ts'
 import { PromptOptimizationCommandInputView } from '../src/client/PromptOptimizationCommandInputView.tsx'
+import { PromptOptimizationDatasetImportedRow } from '../src/client/PromptOptimizationDatasetImportedRow.tsx'
 import {
   promptOptimizationCommandInputDefinition, promptOptimizationCommandText,
 } from '../src/client/prompt-optimization-command-input.ts'
+import { promptOptimizationDatasetImportedDefinition } from '../src/client/prompt-optimization-dataset-imported.ts'
 import { zh } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
 class TestEventDefinitions {
   entries(): readonly ConversationNodeDefinition[] {
-    return [commandDefinition, promptOptimizationCommandInputDefinition]
+    return [commandDefinition, promptOptimizationCommandInputDefinition, promptOptimizationDatasetImportedDefinition]
   }
 
   fallbackEntry(): undefined {
@@ -136,5 +138,78 @@ describe('Prompt Optimization command input projection', () => {
 
     expect(bubble.textContent).toBe('/prompt-optimizer status segmentation-v1')
     expect(within(bubble).queryByRole('button')).toBeNull()
+  })
+})
+
+
+describe('Prompt Optimization dataset import projection', () => {
+  it('reconstructs a redacted import row from the durable Session event', () => {
+    const imported = entry(7, 'prompt-optimization/datasets-imported', {
+      version: 1,
+      actionId: `dataset-import-action-${'a'.repeat(64)}`,
+      studyId: 'segmentation-v2',
+      revision: 1,
+      workspaceId: 'workspace-1',
+      sampleCounts: { opt_train: 451, opt_val: 1139, dev: 300, protected: 300 },
+    })
+    const value = snapshot([imported])
+
+    expect(node(value, 'prompt-optimization-dataset-imported')).toMatchObject({
+      anchorSeq: 7,
+      data: {
+        studyId: 'segmentation-v2', revision: 1, workspaceId: 'workspace-1',
+        sampleCounts: { opt_train: 451, opt_val: 1139, dev: 300, protected: 300 },
+      },
+    })
+    expect(JSON.stringify(node(value, 'prompt-optimization-dataset-imported'))).not.toContain('sourceFingerprint')
+    expect(JSON.stringify(node(value, 'prompt-optimization-dataset-imported'))).not.toContain('/private/')
+  })
+
+  it('renders only redacted Study, Workspace, counts, and action identity', () => {
+    const props = {
+      node: {
+        key: 'prompt-optimization-dataset-imported:one',
+        data: {
+          actionId: `dataset-import-action-${'a'.repeat(64)}`,
+          studyId: 'segmentation-v2', revision: 1, workspaceId: 'workspace-1',
+          sampleCounts: { opt_train: 451, opt_val: 1139, dev: 300, protected: 300 },
+          time: 1_700_000_000_000,
+        },
+      },
+      t: makeTranslate(zh),
+    } as unknown as Parameters<typeof PromptOptimizationDatasetImportedRow>[0]
+    const view = render(<PromptOptimizationDatasetImportedRow {...props} />)
+
+    expect(view.getByText('segmentation-v2 · r1 · 四个 split 已持久化')).toBeTruthy()
+    fireEvent.click(view.getByRole('button', { name: /已导入 Prompt Optimization 数据集/ }))
+    expect(view.getByText('451')).toBeTruthy()
+    expect(view.getByText('1139')).toBeTruthy()
+    expect(view.container.textContent).not.toContain('sourceFingerprint')
+  })
+
+  it('covers dataset Definition fallback and explicit-location paths', () => {
+    const imported = entry(7, 'prompt-optimization/datasets-imported', {
+      version: 1,
+      actionId: `dataset-import-action-${'a'.repeat(64)}`,
+      studyId: 'segmentation-v2', revision: 1, workspaceId: 'workspace-1',
+      sampleCounts: { opt_train: 4, opt_val: 3, dev: 2, protected: 1 },
+    })
+    const match = { ...imported, role: 'start' as const, location: { kind: 'session' as const } }
+    const state = promptOptimizationDatasetImportedDefinition.start({} as never, match, {} as never)
+    expect(promptOptimizationDatasetImportedDefinition.update({ state } as never, match)).toBe(state)
+    expect(promptOptimizationDatasetImportedDefinition.buildViewNode!({ state: undefined } as never)).toBeNull()
+    expect(promptOptimizationDatasetImportedDefinition.buildViewNode!({
+      key: 'prompt-optimization-dataset-imported:one', id: String(state.actionId), state,
+      start: { location: { kind: 'session' } },
+    } as never)).toMatchObject({ location: { kind: 'session' } })
+    expect(promptOptimizationDatasetImportedDefinition.buildViewNode!({
+      key: 'prompt-optimization-dataset-imported:one', id: String(state.actionId), state, start: undefined,
+    } as never)).toMatchObject({ location: { kind: 'unresolved' } })
+
+    const unrelated = entry(8, 'command/done', { commandId: 'command-1', kind: 'success' })
+    expect(promptOptimizationDatasetImportedDefinition.match(unrelated.event)).toBeNull()
+    expect(() => promptOptimizationDatasetImportedDefinition.start({} as never, {
+      ...unrelated, role: 'start', location: { kind: 'session' },
+    } as never, {} as never)).toThrow('requires its dataset import event')
   })
 })

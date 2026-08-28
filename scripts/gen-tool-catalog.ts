@@ -48,8 +48,11 @@ import {
   type EvaluationAction,
   type EvaluationRecoveryRequest,
   type ControllerLeaseAction,
+  type ContinuationDirectiveAction,
+  type ContinuationDirectiveRequest,
   type ControllerLeaseRequest,
   type ExperimentRequest,
+  type GateRequest,
   type HypothesisAction,
   type HypothesisRequest,
   type Observation,
@@ -104,6 +107,10 @@ class CatalogAttachmentStore extends AttachmentStore {
 
 /** Schema-harvest Service Provider; execution is unreachable during catalog generation. */
 class CatalogPromptOptimizationService extends PromptOptimizationService {
+  override listDatasetSources(): Promise<never> { return Promise.reject(new Error('unused')) }
+  override previewDatasetImport(): Promise<never> { return Promise.reject(new Error('unused')) }
+  override commitDatasetImport(): Promise<never> { return Promise.reject(new Error('unused')) }
+
   override observe(_agent: Agent, _request: ObserveRequest): Promise<Observation> {
     return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization observation is unreachable during schema harvest'))
   }
@@ -119,8 +126,23 @@ class CatalogPromptOptimizationService extends PromptOptimizationService {
     return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization hypothesis is unreachable during schema harvest'))
   }
 
+  override commitDirective(
+    _agent: Agent,
+    _request: ContinuationDirectiveRequest,
+  ): Promise<ContinuationDirectiveAction> {
+    return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization directive is unreachable during schema harvest'))
+  }
+
   override commitExperiment(_agent: Agent, _request: ExperimentRequest): Promise<ExperimentAction> {
     return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization experiment is unreachable during schema harvest'))
+  }
+
+  override requestGate(_agent: Agent, _request: GateRequest): Promise<EvaluationAction> {
+    return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization Gate is unreachable during schema harvest'))
+  }
+
+  override authorizeGoalCompletion(): Promise<never> {
+    return Promise.reject(new Error('gen-tool-catalog: Prompt Optimization Goal authorization is unreachable during schema harvest'))
   }
 
   override recoverEvaluation(_agent: Agent, _request: EvaluationRecoveryRequest): Promise<EvaluationAction> {
@@ -472,7 +494,7 @@ const TOOL_PACKAGES: ToolPackage[] = [
       await ctx.plugin(ToolPromptOptimization)
     },
     note:
-      'Controller-owned mode exposes blind observation, one atomic hypothesis write, and bounded Candidate materialization; a human attaches or transfers the Study before the current Session and active Goal receive execute authority.',
+      'Controller-owned mode exposes blind observation, atomic hypothesis, CandidatePool, and Candidate writes, asynchronous Screen, Selection, and dev evaluation, evidence-grounded continuation directives, and a human-approved protected Gate; the Kernel retains deterministic scoring, budgets, recovery, and promotion authority.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-session-query',

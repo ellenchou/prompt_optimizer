@@ -31,7 +31,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-lsp` | `lsp` | `ctx.tools`, `ctx.lsp`, `ctx.systemPrompt` | `tool/call`, `tool/result` | - | The lsp tool keeps provider selection and language-server subprocesses behind ctx.lsp, so its model-visible schema stays stable across providers. Requires a registered provider (e.g. `@deepseek-ai/dsh-lsp-stdio`) at runtime; without one, a query returns the structured `LSP_UNAVAILABLE` error rather than changing the schema. |
 | `@deepseek-ai/dsh-tool-ralph` | `ralph` | `ctx.tools`, `ctx.workflowEngine`, `ctx.subagents`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents every fresh round)` | `tool/call`, `tool/result`, `workflow and child session events during execution` | - | A fixed foreground workflow starts one fresh structured child per round; the model selects only the immutable objective and an optional round cap. |
 | `@deepseek-ai/dsh-tool-skill` | `skill` | `ctx.tools`, `ctx.agents`, `ctx.skills` | `tool/call`, `tool/result`, `user/message replacement catalogs via agent.inject()` | - | - |
-| `@deepseek-ai/dsh-tool-prompt-optimization` | `prompt_optimization_experiment`, `prompt_optimization_hypothesis`, `prompt_optimization_observe`, `prompt_optimization_recover` | `ctx.tools`, `ctx.promptOptimization`, `ctx.systemPrompt`, `a calling Agent with a current Goal` | `tool/call`, `tool/result containing a blind observation or committed action` | - | Controller-owned mode exposes blind observation, one atomic hypothesis write, and bounded Candidate materialization; a human attaches or transfers the Study before the current Session and active Goal receive execute authority. |
+| `@deepseek-ai/dsh-tool-prompt-optimization` | `prompt_optimization_directive`, `prompt_optimization_experiment`, `prompt_optimization_hypothesis`, `prompt_optimization_observe`, `prompt_optimization_recover`, `prompt_optimization_request_gate` | `ctx.tools`, `ctx.promptOptimization`, `ctx.systemPrompt`, `a calling Agent with a current Goal` | `tool/call`, `tool/result containing a blind observation or committed action` | - | Controller-owned mode exposes blind observation, atomic hypothesis, CandidatePool, and Candidate writes, asynchronous Screen, Selection, and dev evaluation, evidence-grounded continuation directives, and a human-approved protected Gate; the Kernel retains deterministic scoring, budgets, recovery, and promotion authority. |
 | `@deepseek-ai/dsh-tool-session-query` | `session_event_read`, `session_event_search`, `session_event_trace`, `session_search`, `session_trace` | `ctx.tools`, `ctx.systemPrompt`, `ctx.sessionQuery`, `a calling Agent for workspace authority` | `tool/call`, `tool/result` | - | The five read-only tools hide provider cursors and authorize every result from the immutable calling agent session. The package is opt-in; compositions that need enforced deadlines or bounded inline output also mount the generic timeout or spill policies. |
 | `@deepseek-ai/dsh-tool-subagent` | `subagent` | `ctx.tools`, `ctx.subagents`, `ctx.systemPrompt` | `tool/call`, `tool/result`, `child session events through the chosen provider` | `subagent`, `subagent_fork` | The registered tool name is the load-time `toolName` config (default `subagent`); the schema above is that default. The shipped compositions load this package once per subagent backend, so the model additionally sees `subagent_fork` bound to the fork backend. Each instance's description, `run_in_background` parameter, and system-prompt policy follow its own `backgroundMode` and `enableRunInBackground`, so the two shipped schemas are not identical: `subagent` is `continuable` and defaults omitted calls to background with automatic settlement delivery, while `subagent_fork` stays `one-shot` and defaults them to foreground — see `packages/bundle/base/cordis.patch.yml` and `examples/acp-agent/cordis.yml`. |
 | `@deepseek-ai/dsh-tool-subagent-control` | `interrupt_agent`, `list_agents`, `send_message` | `ctx.tools`, `ctx.subagents`, `ctx.agents and ctx.sessionProjections (list_agents only)` | `tool/call`, `tool/result`, `child session events through ctx.subagents` | - | The globally named control tools over continuable background subagents: provider-bound `tool-subagent` instances register distinct delegation tools, while this package registers `send_message` and `interrupt_agent` once, plus `list_agents` from its separately loaded `/list-agents` plugin (whose catalog rows use the sessionProjections and live Agent registries). |
@@ -1238,9 +1238,77 @@ Source: [`packages/skill/tool-skill/src/index.ts`](../packages/skill/tool-skill/
 
 ## `@deepseek-ai/dsh-tool-prompt-optimization`
 
+### `prompt_optimization_directive`
+
+Commit exactly one evidence-grounded strategic decision after a settled CandidatePool Episode. This records continue, reframe_hypothesis, switch_domain, or mark_exhausted and returns control to the Agent; it never creates a Hypothesis, Episode, Candidate, Evaluation, Gate, or promotion automatically.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "study_id": {
+      "type": "string",
+      "description": "Study receiving the directive."
+    },
+    "expected_revision": {
+      "type": "integer",
+      "description": "Current positive Study revision."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Retry-stable identity for exactly-once persistence."
+    },
+    "operation": {
+      "type": "string",
+      "description": "One strategic decision; its recommended next action remains a separate tool call.",
+      "enum": [
+        "continue",
+        "reframe_hypothesis",
+        "switch_domain",
+        "mark_exhausted"
+      ]
+    },
+    "episode_id": {
+      "type": "string",
+      "description": "Settled Episode supplying the decision evidence."
+    },
+    "target_cluster_ids": {
+      "type": "array",
+      "description": "Known aggregate failure clusters for every operation except mark_exhausted, which requires an empty array.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "description": "CandidatePool, opt_val causal, or finalist report references from the Episode.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Non-sensitive rationale for this strategic decision."
+    }
+  },
+  "required": [
+    "study_id",
+    "expected_revision",
+    "idempotency_key",
+    "operation",
+    "episode_id",
+    "target_cluster_ids",
+    "evidence_refs",
+    "rationale"
+  ]
+}
+```
+
+Source: [`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
+
 ### `prompt_optimization_experiment`
 
-Commit exactly one Prompt Optimization experiment action. materialize_candidate persists a bounded Candidate Prompt. screen_candidate starts deterministic structural validation. evaluate_candidate compares a screened Candidate with the frozen checkpoint through a Harness background Job on trusted selection-v1 data. Re-observe after the Job completion notice before choosing another research action.
+Commit exactly one Prompt Optimization experiment action. Open a bounded Episode, materialize and screen multiple Candidates, deterministically select the Screen Top-K, evaluate each shortlisted Candidate on opt_val, select one Pareto finalist, then run independent dev validation. Supply only the operation-specific fields named by each parameter description and omit every other operation-specific field. Re-observe after every mutation or Job completion before choosing another research action.
 
 ```json
 {
@@ -1260,38 +1328,59 @@ Commit exactly one Prompt Optimization experiment action. materialize_candidate 
     },
     "operation": {
       "type": "string",
-      "description": "Materialize one Candidate, start a deterministic Screen, or start a paired Selection Evaluation.",
+      "description": "Open an Episode, materialize or screen a Candidate, commit Screen Top-K, start opt_val Evaluation, commit a Pareto finalist, or run its independent dev-v1 Evaluation.",
       "enum": [
+        "open_episode",
         "materialize_candidate",
         "screen_candidate",
-        "evaluate_candidate"
+        "select_candidates",
+        "evaluate_candidate",
+        "select_finalist",
+        "evaluate_finalist"
       ]
+    },
+    "episode_id": {
+      "type": "string",
+      "description": "Use only with materialize_candidate, select_candidates, or select_finalist. Omit for open_episode, screen_candidate, evaluate_candidate, and evaluate_finalist."
+    },
+    "candidate_limit": {
+      "type": "integer",
+      "description": "Use only with open_episode: maximum CandidatePool size from 2 through 8. Omit for every other operation."
     },
     "hypothesis_id": {
       "type": "string",
-      "description": "Required only for materialize_candidate: existing mutable Hypothesis tested by the Candidate."
+      "description": "Use only with open_episode or materialize_candidate: existing mutable Hypothesis tested by the Episode and Candidate. Omit for every other operation."
     },
     "parent_candidate_ids": {
       "type": "array",
-      "description": "Required only for materialize_candidate: ordered in-Study parents; empty creates generation one.",
+      "description": "Use only with materialize_candidate: ordered in-Study parents; empty creates generation one. Omit for every other operation.",
       "items": {
         "type": "string"
       }
     },
     "candidate_prompt": {
       "type": "string",
-      "description": "Required only for materialize_candidate: bounded Prompt persisted as a private Artifact."
+      "description": "Use only with materialize_candidate: bounded Prompt persisted as a private Artifact. Omit for every other operation."
     },
     "candidate_id": {
       "type": "string",
-      "description": "Required for screen_candidate and evaluate_candidate: materialized Candidate identity."
+      "description": "Use only with screen_candidate, evaluate_candidate, or evaluate_finalist: materialized Candidate identity. Omit for open_episode, materialize_candidate, select_candidates, and select_finalist."
     },
     "evaluation_profile": {
       "type": "string",
-      "description": "Required for evaluation actions: static-v1 for Screen or selection-v1 for paired quality comparison.",
+      "description": "Use only with screen_candidate, evaluate_candidate, or evaluate_finalist: respectively opt-train-screen-v1, selection-v1, or dev-v1. Omit for open_episode, materialize_candidate, select_candidates, and select_finalist.",
       "enum": [
-        "static-v1",
-        "selection-v1"
+        "opt-train-screen-v1",
+        "selection-v1",
+        "dev-v1"
+      ]
+    },
+    "evidence_grade": {
+      "type": "string",
+      "description": "Use only with screen_candidate. advisory runs a low-cost probe that cannot unlock Top-K; authoritative produces funnel-eligible evidence. Omit to request authoritative.",
+      "enum": [
+        "advisory",
+        "authoritative"
       ]
     },
     "evidence_refs": {
@@ -1420,7 +1509,7 @@ Source: [`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](.
 
 ### `prompt_optimization_recover`
 
-Start a new Harness Job attempt for one durable non-terminal Evaluation Run whose recorded process-local Job no longer exists. The Kernel preserves the same Evaluation Run and budget reservation, marks the prior attempt lost, and advances the Study revision.
+Start a new Harness Job attempt for one durable Evaluation Run after its process-local Job is lost or its terminal failure is safely retryable. The Kernel preserves the Run, frozen evaluator route, completed private calls, and budget accounting, then advances the Study revision.
 
 ```json
 {
@@ -1444,7 +1533,7 @@ Start a new Harness Job attempt for one durable non-terminal Evaluation Run whos
     },
     "rationale": {
       "type": "string",
-      "description": "Non-sensitive reason the prior Harness Job is considered lost."
+      "description": "Non-sensitive reason the prior Job was lost or its terminal attempt should be retried."
     }
   },
   "required": [
@@ -1459,7 +1548,56 @@ Start a new Harness Job attempt for one durable non-terminal Evaluation Run whos
 
 Source: [`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
 
-Controller-owned mode exposes blind observation, one atomic hypothesis write, and bounded Candidate materialization; a human attaches or transfers the Study before the current Session and active Goal receive execute authority.
+### `prompt_optimization_request_gate`
+
+Request one human-approved protected Gate for the sole gate-ready finalist. Approval occurs before the service call, so rejection consumes no Gate or protected-run budget. The evaluator route and protected manifest are deployment-owned; the tool accepts no path, sample, threshold, evaluator, or direct-promotion override. The returned Harness Job exposes only aggregate pass/veto and promotion status after completion.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "study_id": {
+      "type": "string",
+      "description": "Study containing the sole gate-ready finalist."
+    },
+    "expected_revision": {
+      "type": "integer",
+      "description": "Current positive Study revision."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Retry-stable identity for this Gate request."
+    },
+    "candidate_id": {
+      "type": "string",
+      "description": "Sole gate-ready Candidate identity."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "description": "One or more in-Study aggregate evidence references supporting Gate readiness.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Non-sensitive rationale shown in the durable Gate audit."
+    }
+  },
+  "required": [
+    "study_id",
+    "expected_revision",
+    "idempotency_key",
+    "candidate_id",
+    "evidence_refs",
+    "rationale"
+  ]
+}
+```
+
+Source: [`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
+
+Controller-owned mode exposes blind observation, atomic hypothesis, CandidatePool, and Candidate writes, asynchronous Screen, Selection, and dev evaluation, evidence-grounded continuation directives, and a human-approved protected Gate; the Kernel retains deterministic scoring, budgets, recovery, and promotion authority.
 
 <a id="deepseek-aidsh-tool-session-query"></a>
 

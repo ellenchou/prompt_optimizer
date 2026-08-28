@@ -72,6 +72,8 @@ describe('scoped-dispatch invariants', () => {
     const rows: Array<[string, unknown[]]> = [
       ...Object.entries(agentRows),
       ['approval/request', [{ agent, toolName: 'echo' }, () => Promise.resolve('unavailable')]],
+      ['goal-round/admit', [{ agent, goal: { id: 'goal-a', revision: 1 }, round: 1 }, () => Promise.resolve({ kind: 'allow' })]],
+      ['goal-round/wake', [{ agent }]],
       ['goal/changed', [{ agent, change: { operation: 'create', ref: { id: 'goal-a', revision: 1 } } }]],
       ['system-prompt/assemble', [[], { scope: agent }]],
       ['tools/code-dispatch-log', [{ exec: { callId: 'c', name: 't', arguments: {} }, agent, subCallId: 'c:code:1', name: 't', isError: false, content: [] }, () => Promise.resolve([])]],

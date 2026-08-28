@@ -33,7 +33,7 @@
 | `@deepseek-ai/dsh-tool-lsp` | `lsp` | `ctx.tools`、`ctx.lsp`、`ctx.systemPrompt` | `tool/call`、`tool/result` | - | lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，因此其模型可见 schema 在更换提供方时保持稳定。运行时要求已注册提供方，例如 `@deepseek-ai/dsh-lsp-stdio`；如果没有提供方，查询会返回结构化 `LSP_UNAVAILABLE` 错误，而不会改变 schema。 |
 | `@deepseek-ai/dsh-tool-ralph` | `ralph` | `ctx.tools`、`ctx.workflowEngine`、`ctx.subagents`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents every fresh round)` | `tool/call`、`tool/result`、`workflow and child session events during execution` | - | 固定的前台工作流会在每个 Round 启动一个全新的结构化子级；模型只能选择不可变目标和可选的 Round 上限。 |
 | `@deepseek-ai/dsh-tool-skill` | `skill` | `ctx.tools`、`ctx.agents`、`ctx.skills` | `tool/call`、`tool/result`、`user/message replacement catalogs via agent.inject()` | - | - |
-| `@deepseek-ai/dsh-tool-prompt-optimization` | `prompt_optimization_experiment`、`prompt_optimization_hypothesis`、`prompt_optimization_observe`、`prompt_optimization_recover` | `ctx.tools`、`ctx.promptOptimization`、`ctx.systemPrompt`、`a calling Agent with a current Goal` | `tool/call`、`tool/result containing a blind observation or committed action` | - | Controller 所有模式提供盲化观测、原子假设写入、有界 Candidate 物化、静态 Screen 和显式 recovery；人类 attach 或 transfer Study 后，当前 Session 与 active Goal 才会获得 execute 权限。 |
+| `@deepseek-ai/dsh-tool-prompt-optimization` | `prompt_optimization_directive`、`prompt_optimization_experiment`、`prompt_optimization_hypothesis`、`prompt_optimization_observe`、`prompt_optimization_recover`、`prompt_optimization_request_gate` | `ctx.tools`、`ctx.promptOptimization`、`ctx.systemPrompt`、`a calling Agent with a current Goal` | `tool/call`、`tool/result containing a blind observation or committed action` | - | Controller 所有模式提供盲化观测，以及原子 Hypothesis、CandidatePool 与 Candidate 写入、异步 Screen、Selection 与 dev Evaluation、基于证据的 continuation directive 和需要人工批准的 protected Gate；Kernel 保留确定性评分、预算、恢复和 promotion 权威。 |
 | `@deepseek-ai/dsh-tool-session-query` | `session_event_read`、`session_event_search`、`session_event_trace`、`session_search`、`session_trace` | `ctx.tools`、`ctx.systemPrompt`、`ctx.sessionQuery`、`a calling Agent for workspace authority` | `tool/call`、`tool/result` | - | 这 5 个只读工具会隐藏提供方游标，并根据不可变的调用 agent 会话为每个结果授权。该包需要选择启用；需要强制截止时间或限制行内输出的组合还会挂载通用超时或 spill 策略。 |
 | `@deepseek-ai/dsh-tool-subagent` | `subagent` | `ctx.tools`、`ctx.subagents`、`ctx.systemPrompt` | `tool/call`、`tool/result`、`child session events through the chosen provider` | `subagent`、`subagent_fork` | 注册的工具名称取决于加载时 `toolName` 配置（默认为 `subagent`）；上述 schema 对应默认值。随产品发布的组合会为每个 subagent 后端加载一次该包，因此模型还会看到绑定到 fork 后端的 `subagent_fork`。每个实例的描述、`run_in_background` 参数与 system prompt 策略取决于它自己的 `backgroundMode` 和 `enableRunInBackground`，因此两个随附 schema 并不相同：`subagent` 为 `continuable`，省略参数时默认后台运行，并由 runtime 自动投递结束结果；`subagent_fork` 保持 `one-shot`，省略参数时默认前台运行。详见 `packages/bundle/base/cordis.patch.yml` 和 `examples/acp-agent/cordis.yml`。 |
 | `@deepseek-ai/dsh-tool-subagent-control` | `interrupt_agent`、`list_agents`、`send_message` | `ctx.tools`、`ctx.subagents`、`ctx.agents and ctx.sessionProjections (list_agents only)` | `tool/call`、`tool/result`、`child session events through ctx.subagents` | - | 这些是控制可继续后台 subagent 的全局命名工具：绑定提供方的 `tool-subagent` 实例注册不同的委派工具；本包注册一次 `send_message` 和 `interrupt_agent`，另由 `list_agents` 通过单独加载的 `/list-agents` 插件提供，其目录行使用 sessionProjections 和实时 Agent 注册表。 |
@@ -1242,9 +1242,77 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 ## `@deepseek-ai/dsh-tool-prompt-optimization`
 
+### `prompt_optimization_directive`
+
+在 CandidatePool Episode 结算后，提交且仅提交一个基于 evidence 的战略 decision。该操作记录 continue、reframe_hypothesis、switch_domain 或 mark_exhausted，并把控制权交还 Agent；它绝不会自动创建 Hypothesis、Episode、Candidate、Evaluation、Gate 或 promotion。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "study_id": {
+      "type": "string",
+      "description": "Study receiving the directive."
+    },
+    "expected_revision": {
+      "type": "integer",
+      "description": "Current positive Study revision."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Retry-stable identity for exactly-once persistence."
+    },
+    "operation": {
+      "type": "string",
+      "description": "One strategic decision; its recommended next action remains a separate tool call.",
+      "enum": [
+        "continue",
+        "reframe_hypothesis",
+        "switch_domain",
+        "mark_exhausted"
+      ]
+    },
+    "episode_id": {
+      "type": "string",
+      "description": "Settled Episode supplying the decision evidence."
+    },
+    "target_cluster_ids": {
+      "type": "array",
+      "description": "Known aggregate failure clusters for every operation except mark_exhausted, which requires an empty array.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "description": "CandidatePool, opt_val causal, or finalist report references from the Episode.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Non-sensitive rationale for this strategic decision."
+    }
+  },
+  "required": [
+    "study_id",
+    "expected_revision",
+    "idempotency_key",
+    "operation",
+    "episode_id",
+    "target_cluster_ids",
+    "evidence_refs",
+    "rationale"
+  ]
+}
+```
+
+来源：[`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
+
 ### `prompt_optimization_experiment`
 
-提交一个 Prompt Optimization 实验动作。`materialize_candidate` 持久化有界 Candidate Prompt 并消耗一个 `candidates` 预算单位；`screen_candidate` 预留一个 `episodes` 预算单位，并启动 Harness 后台 Job 生成确定性静态结构证据。收到 Job 完成通知后，先重新观测再选择下一个研究动作。
+提交且仅提交一个 Prompt Optimization 实验动作。打开有界 Episode，物化并筛选多个 Candidate，确定性选择 Screen Top-K，在 opt_val 上评估每个 shortlisted Candidate，选择一个 Pareto finalist，再执行独立 dev 验证。仅提供各参数说明中为当前 operation 指定的字段，并省略其他所有 operation 专用字段。每次 mutation 或 Job 完成后都要重新观测，再选择下一研究动作。
 
 ```json
 {
@@ -1264,38 +1332,59 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
     },
     "operation": {
       "type": "string",
-      "description": "Materialize one Candidate, start a deterministic Screen, or start a paired Selection Evaluation.",
+      "description": "Open an Episode, materialize or screen a Candidate, commit Screen Top-K, start opt_val Evaluation, commit a Pareto finalist, or run its independent dev-v1 Evaluation.",
       "enum": [
+        "open_episode",
         "materialize_candidate",
         "screen_candidate",
-        "evaluate_candidate"
+        "select_candidates",
+        "evaluate_candidate",
+        "select_finalist",
+        "evaluate_finalist"
       ]
+    },
+    "episode_id": {
+      "type": "string",
+      "description": "Use only with materialize_candidate, select_candidates, or select_finalist. Omit for open_episode, screen_candidate, evaluate_candidate, and evaluate_finalist."
+    },
+    "candidate_limit": {
+      "type": "integer",
+      "description": "Use only with open_episode: maximum CandidatePool size from 2 through 8. Omit for every other operation."
     },
     "hypothesis_id": {
       "type": "string",
-      "description": "Required only for materialize_candidate: existing mutable Hypothesis tested by the Candidate."
+      "description": "Use only with open_episode or materialize_candidate: existing mutable Hypothesis tested by the Episode and Candidate. Omit for every other operation."
     },
     "parent_candidate_ids": {
       "type": "array",
-      "description": "Required only for materialize_candidate: ordered in-Study parents; empty creates generation one.",
+      "description": "Use only with materialize_candidate: ordered in-Study parents; empty creates generation one. Omit for every other operation.",
       "items": {
         "type": "string"
       }
     },
     "candidate_prompt": {
       "type": "string",
-      "description": "Required only for materialize_candidate: bounded Prompt persisted as a private Artifact."
+      "description": "Use only with materialize_candidate: bounded Prompt persisted as a private Artifact. Omit for every other operation."
     },
     "candidate_id": {
       "type": "string",
-      "description": "Required for screen_candidate and evaluate_candidate: materialized Candidate identity."
+      "description": "Use only with screen_candidate, evaluate_candidate, or evaluate_finalist: materialized Candidate identity. Omit for open_episode, materialize_candidate, select_candidates, and select_finalist."
     },
     "evaluation_profile": {
       "type": "string",
-      "description": "Required for evaluation actions: static-v1 for Screen or selection-v1 for paired quality comparison.",
+      "description": "Use only with screen_candidate, evaluate_candidate, or evaluate_finalist: respectively opt-train-screen-v1, selection-v1, or dev-v1. Omit for open_episode, materialize_candidate, select_candidates, and select_finalist.",
       "enum": [
-        "static-v1",
-        "selection-v1"
+        "opt-train-screen-v1",
+        "selection-v1",
+        "dev-v1"
+      ]
+    },
+    "evidence_grade": {
+      "type": "string",
+      "description": "Use only with screen_candidate. advisory runs a low-cost probe that cannot unlock Top-K; authoritative produces funnel-eligible evidence. Omit to request authoritative.",
+      "enum": [
+        "advisory",
+        "authoritative"
       ]
     },
     "evidence_refs": {
@@ -1325,7 +1414,7 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 ### `prompt_optimization_hypothesis`
 
-在严格的 revision fence 与幂等键下提交一个原子假设 operation。确定性 Kernel 校验有界请求字段、Study 内引用、生命周期状态和动作权限。该调用返回已持久化动作及 revision 转换，不执行实验，也不会运行 Candidate。
+在严格的 revision fence 与幂等键下提交一个原子假设 operation。确定性 Kernel 校验有界请求字段、Study 内引用、lifecycle 状态和动作权限。该调用返回已持久化动作及 revision 转换，不执行实验，也不会运行 Candidate。
 
 ```json
 {
@@ -1399,7 +1488,7 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 ### `prompt_optimization_observe`
 
-读取一个带 revision fence 的盲化 Prompt Optimization Study 快照。结果包含聚合指标、失败簇、假设摘要、Candidate identity 与 lineage、Evaluation Run、硬预算计数、当前动作权限和 opaque Artifact reference。它绝不返回 Candidate Prompt 内容、原始 dev/protected 样本、逐样本输出、protected 指标、worker 诊断或文件系统路径。
+读取一个带 revision fence 的盲化 Prompt Optimization Study 快照。结果包含聚合指标、失败簇、假设摘要、CandidatePool Episode 与 ranking、Candidate identity 与 lineage、持久化 Evaluation、causal 与 finalist decision、continuation directive、硬预算计数、当前动作权限和 opaque Artifact reference。它绝不返回 Candidate Prompt 内容、可信评估样本、逐调用输出、protected 指标或文件系统路径。
 
 ```json
 {
@@ -1424,7 +1513,7 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 ### `prompt_optimization_recover`
 
-为一个已记录进程内 Job 不再存在的持久化非终态 Evaluation Run 启动新的 Harness Job attempt。Kernel 会保留同一个 Evaluation Run 与预算 reservation，将前一 attempt 标记为 lost，并推进 Study revision。
+在进程内 Job 丢失或终态失败可安全重试后，为持久化 Evaluation Run 启动新的 Harness Job attempt。Kernel 会保留 Run、冻结 evaluator route、已完成的私有调用和预算账目，然后推进 Study revision。
 
 ```json
 {
@@ -1448,7 +1537,7 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
     },
     "rationale": {
       "type": "string",
-      "description": "Non-sensitive reason the prior Harness Job is considered lost."
+      "description": "Non-sensitive reason the prior Job was lost or its terminal attempt should be retried."
     }
   },
   "required": [
@@ -1463,7 +1552,56 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 来源：[`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
 
-Controller 所有模式提供盲化观测、原子假设写入、有界 Candidate 物化、静态 Screen 和显式 recovery；人类 attach 或 transfer Study 后，当前 Session 与 active Goal 才会获得 execute 权限。
+### `prompt_optimization_request_gate`
+
+为唯一 gate-ready finalist 请求一次需要人工批准的 protected Gate。审批发生在 Service 调用前，因此拒绝不会消费 Gate 或 protected-run 预算。Evaluator route 与 protected manifest 由部署拥有；工具不接受路径、样本、阈值、evaluator 或直接 promotion override。返回的 Harness Job 在完成后只暴露聚合 pass/veto 与 promotion 状态。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "study_id": {
+      "type": "string",
+      "description": "Study containing the sole gate-ready finalist."
+    },
+    "expected_revision": {
+      "type": "integer",
+      "description": "Current positive Study revision."
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Retry-stable identity for this Gate request."
+    },
+    "candidate_id": {
+      "type": "string",
+      "description": "Sole gate-ready Candidate identity."
+    },
+    "evidence_refs": {
+      "type": "array",
+      "description": "One or more in-Study aggregate evidence references supporting Gate readiness.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "description": "Non-sensitive rationale shown in the durable Gate audit."
+    }
+  },
+  "required": [
+    "study_id",
+    "expected_revision",
+    "idempotency_key",
+    "candidate_id",
+    "evidence_refs",
+    "rationale"
+  ]
+}
+```
+
+来源：[`packages/prompt-optimization/tool-prompt-optimization/src/index.ts`](../packages/prompt-optimization/tool-prompt-optimization/src/index.ts)
+
+Controller 所有模式提供盲化观测，以及原子 Hypothesis、CandidatePool 与 Candidate 写入、异步 Screen、Selection 与 dev Evaluation、基于证据的 continuation directive 和需要人工批准的 protected Gate；Kernel 保留确定性评分、预算、恢复和 promotion 权威。
 
 <a id="deepseek-aidsh-tool-session-query"></a>
 

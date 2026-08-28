@@ -197,9 +197,11 @@ describe('dsh-agent-spine-demo bundle', () => {
     })
     const agent = ctx.agents.list()[0]
     if (agent === undefined) throw new Error('configured goal test has no live agent')
-    expect(ctx.goals.create(agent, { objective: 'configured' })).toMatchObject({
+    const created = ctx.goals.create(agent, { objective: 'configured' })
+    expect(created).toMatchObject({
       objective: 'configured', maxGoalRounds: 17,
     })
+    ctx.goals.pause(agent, { id: created.id, revision: created.revision })
     expect(['create_goal', 'get_goal', 'update_goal'].map(name => ctx.tools.get(name)?.name))
       .toEqual(['create_goal', 'get_goal', 'update_goal'])
     expect((await ctx.systemPrompt.assemble()).sections.find(section => section.name === 'tool:goal')?.text)

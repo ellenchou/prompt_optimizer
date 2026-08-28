@@ -6,10 +6,12 @@
 import { isDeepStrictEqual } from 'node:util'
 import { FiberState } from '@deepseek-ai/cordis'
 import type { Context } from '@deepseek-ai/cordis'
+import { agentEvents } from '@deepseek-ai/dsh-agent'
 import type { Agent, PreStepDecision } from '@deepseek-ai/dsh-agent'
 import type { GoalMessageSource, GoalRef, GoalView } from '@deepseek-ai/dsh-goal'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import type { ContentBlock, MessageId, MessageSource } from '@deepseek-ai/dsh-llm'
+import type { Scoped } from '@deepseek-ai/dsh-scope'
 import type { Session, SessionEvent, UserMessage } from '@deepseek-ai/dsh-session'
 import { renderGoalRoundPrompt } from './prompt.ts'
 
@@ -17,6 +19,46 @@ export { renderGoalRoundPrompt } from './prompt.ts'
 
 export const name = 'goal-round-driver'
 export const inject = ['agents', 'goals', 'sessions']
+
+/** Policy decision made before the driver reserves one automatic Goal Round. */
+export type GoalRoundAdmission =
+  | { readonly kind: 'allow' }
+  | { readonly kind: 'defer' }
+  | { readonly kind: 'block'; readonly code: string; readonly message: string }
+
+/** Exact live Goal and proposed round supplied to admission policies. */
+export interface GoalRoundAdmissionRequest {
+  readonly agent: Agent
+  readonly goal: GoalView
+  readonly round: number
+}
+
+declare module '@deepseek-ai/cordis' {
+  interface Events {
+    /**
+     * Decide whether the driver may reserve one automatic Goal Round. A policy
+     * returns `defer` when an external state change must wake the driver, or
+     * `block` when the Goal cannot continue without intervention.
+     * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+     * @param payload - exact live Agent, Goal projection, and proposed round.
+     * @param next - delegate to the next admission policy.
+     * @mode waterfall
+     */
+    'goal-round/admit'(
+      this: Scoped<Agent>,
+      payload: GoalRoundAdmissionRequest,
+      next: () => Promise<GoalRoundAdmission>,
+    ): Promise<GoalRoundAdmission>
+    /**
+     * Notify the driver that external state relevant to deferred admission changed.
+     * The notification only schedules a recheck; it does not grant continuation.
+     * Scope-filtered dispatch (`@deepseek-ai/dsh-scope`): agent-scoped listeners receive only that agent.
+     * @param payload.agent - exact live Agent whose Goal should be reconsidered.
+     * @mode emit
+     */
+    'goal-round/wake'(this: Scoped<Agent>, payload: { readonly agent: Agent }): void
+  }
+}
 
 /** Identity reserved before a goal continuation enters the agent inbox. */
 interface RoundIdentity {
@@ -70,6 +112,11 @@ function goalRef(goal: GoalView): GoalRef {
 /** Human-readable unexpected values for logs. */
 function renderThrown(value: unknown): string {
   return value instanceof Error ? value.message : String(value)
+}
+
+/* v8 ignore next 3 -- TypeScript closes the admission union. */
+function assertNever(value: never): never {
+  throw new Error(`unsupported Goal Round admission: ${String(value)}`)
 }
 
 /** Install automatic same-session continuation and its race fences. */
@@ -172,14 +219,42 @@ export function apply(ctx: Context): void {
     }
 
     const round = goal.roundsStarted + 1
-    const content = renderGoalRoundPrompt(goal, round)
+    const admission = await agentEvents(ctx, agent).waterfall(
+      'goal-round/admit',
+      { goal, round },
+      () => Promise.resolve({ kind: 'allow' }),
+    )
+    const admittedGoal = currentGoal(state)
+    if (!readyAfterCheckpoint(state)
+      || admittedGoal === undefined
+      || admittedGoal.id !== goal.id
+      || admittedGoal.revision !== goal.revision
+      || admittedGoal.phase !== 'active'
+      || admittedGoal.activation !== 'armed') return
+    switch (admission.kind) {
+      case 'allow':
+        break
+      case 'defer':
+        return
+      case 'block':
+        ctx.goals.block(agent, goalRef(admittedGoal), {
+          code: admission.code,
+          message: admission.message,
+        })
+        return
+      /* v8 ignore next 2 -- GoalRoundAdmission is a closed union. */
+      default:
+        return assertNever(admission)
+    }
+
+    const content = renderGoalRoundPrompt(admittedGoal, round)
     const message = createUserMessage({
       content,
-      source: { kind: 'goal', goalId: goal.id, revision: goal.revision, round },
+      source: { kind: 'goal', goalId: admittedGoal.id, revision: admittedGoal.revision, round },
     })
     const reservation: RoundAttempt = {
-      goalId: goal.id,
-      revision: goal.revision,
+      goalId: admittedGoal.id,
+      revision: admittedGoal.revision,
       round,
       messageId: message.id,
       content,
@@ -194,7 +269,7 @@ export function apply(ctx: Context): void {
       state.attempt = undefined
       ctx.logger.warn(`goal-round-driver: could not queue round ${round} for agent "${agent.id}": ${renderThrown(error)}`)
       const latest = currentGoal(state)
-      if (latest !== undefined && latest.id === goal.id && latest.revision === goal.revision
+      if (latest !== undefined && latest.id === admittedGoal.id && latest.revision === admittedGoal.revision
         && latest.phase === 'active' && latest.activation === 'armed') {
         ctx.goals.block(agent, goalRef(latest), {
           code: 'queue-failed',
@@ -279,6 +354,11 @@ export function apply(ctx: Context): void {
       const state = stateFor(agent)
       state.needsCheckpoint = true
       requestDrive(state)
+    })
+
+    ctx.on('goal-round/wake', ({ agent }) => {
+      if (ctx.agents.get(agent.id) !== agent) return
+      requestDrive(stateFor(agent))
     })
 
     ctx.on('agent/inbox/inserted', ({ agent, message }) => {
